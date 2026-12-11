@@ -8,6 +8,8 @@ O aplicativo respeita diferentes formas de comunicação, incluindo símbolos, f
 
 **[Abrir a Jornada de Bia](https://rafaelrmayer.github.io/jornada-de-Bia_Sakura_V_9.1/)**
 
+**Para começar:** abra **Comunicação**, escolha o cartão **Quero água** e toque para ouvir a mensagem. As funções locais estão disponíveis sem conta.
+
 ## Começar a usar
 
 1. Abra o aplicativo e explore **Comunicação**. As funções locais não exigem conta Google.

@@ -1,4 +1,4 @@
-const CACHE = 'jornada-bia-sakura-v9-6-67';
+const CACHE = 'jornada-bia-sakura-v9-6-68';
 const CORE = [
   './',
   './index.html', './js/pictogram-board.js', './css/pictogram-board.css', './js/arasaac.js', './css/arasaac.css', './css/theme-contrast.css',
