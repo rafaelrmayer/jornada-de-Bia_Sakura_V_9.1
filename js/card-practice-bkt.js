@@ -46,7 +46,7 @@
     const cards = [
         {label: 'Água', image: 'assets/pequenas-girafas/agua-copo.svg', correct: true},
         {label: 'Música', image: 'assets/arasaac/2746.png', correct: false},
-        {label: 'Brincar', image: 'assets/arasaac/6537.png', correct: false},
+        {label: 'Brincar', image: 'assets/pictogramas/brincar.svg', correct: false},
     ];
     let active = false;
     let assisted = false;

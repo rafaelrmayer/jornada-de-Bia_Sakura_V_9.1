@@ -1,12 +1,14 @@
 /* Prancha pessoal estável: escolhas explícitas, sem reordenação por uso ou IA. */
 (function(root){
 'use strict';
-const fixed={banheiro:['Banheiro',15814],brincar:['Brincar',6537],musica:['Música',2746],feliz:['Feliz',9907],triste:['Triste',35545],cansado:['Cansado',35537]};
+const originalPicture=typeof module!=='undefined'?require('./original-pictograms.js'):root.JBOriginalPictogram;
+const fixed={musica:['Música',2746],feliz:['Feliz',9907],triste:['Triste',35545],cansado:['Cansado',35537]};
 function stableCategory(symbols,category){return symbols.filter(s=>s.category===category);}
 function favorites(symbols,ids){const seen=new Set();return ids.map(id=>symbols.find(s=>String(s.id)===String(id))).filter(s=>s&&!seen.has(s.id)&&seen.add(s.id));}
 function staticPicture(symbol){
- if(symbol?.id==='agua'&&symbol.label==='Beber água')return 'assets/pequenas-girafas/agua-copo.svg';
- const match=fixed[symbol?.id];return match&&symbol.label===match[0]?'assets/arasaac/'+match[1]+'.png':null;}
+ const match=fixed[symbol?.id];
+ return originalPicture(symbol)||(match&&symbol.label===match[0]?'assets/arasaac/'+match[1]+'.png':null);
+}
 const api={stableCategory,favorites,staticPicture};if(typeof module!=='undefined')module.exports=api;
 if(!root.document)return;
 const $=id=>document.getElementById(id),bridge=root.JBPictogramBridge;if(!$('pictogramBoard')||!bridge)return;
