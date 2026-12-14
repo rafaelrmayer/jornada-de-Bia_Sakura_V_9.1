@@ -66,7 +66,29 @@
         // DADOS DOS RESPONSÁVEIS (COMEÇA VAZIO)
         // ============================================
         const defaultGuardians = [];
-        let guardians = readStored('guardians',defaultGuardians);
+        function uniqueGuardianId(used) {
+            let id = Date.now();
+            while (used.has(id)) id++;
+            return id;
+        }
+
+        // Preserva os contatos antigos e grava os IDs reparados na próxima alteração.
+        function loadGuardians() {
+            const rows = readStored('guardians', defaultGuardians);
+            if (!Array.isArray(rows)) return [];
+            const reserved = new Set(rows.map(row => Number(row?.id)));
+            const seen = new Set();
+            return rows.filter(row => row && typeof row === 'object').map(row => {
+                let id = Number(row.id);
+                if (!Number.isSafeInteger(id) || id <= 0 || seen.has(id)) {
+                    id = uniqueGuardianId(reserved);
+                    reserved.add(id);
+                }
+                seen.add(id);
+                return {...row, id};
+            });
+        }
+        let guardians = loadGuardians();
         let editingGuardianId = null;
         let editingSymbolId = null;
 
@@ -1791,7 +1813,7 @@
                 if (index < 0) return showToast('Responsável não encontrado.');
                 next[index] = {...next[index], ...fields};
             } else {
-                next.push({id:Date.now(), ...fields});
+                next.push({id:uniqueGuardianId(new Set(next.map(g => g.id))), ...fields});
             }
             if (!persistGuardians(next)) return;
             closeGuardianModal();
@@ -2512,16 +2534,57 @@
             const ni=document.getElementById('childName'); if(ni) ni.value=childProfile.name||'';
             const gi=document.getElementById('childGreetingInput'); if(gi) gi.value=childProfile.greeting||'';
         }
-        function saveChildProfile(){
-            if (!requireAdminAccess()) return;
-            childProfile.name=(document.getElementById('childName')?.value||'Bia').trim()||'Bia';
-            childProfile.greeting=(document.getElementById('childGreetingInput')?.value||`Olá, ${childProfile.name}! 🌻`).trim();
-            StorageService.setItem('childProfile',JSON.stringify(childProfile)); renderChildProfile(); showToast('🌻 Perfil salvo');
+        let photoRequest = 0;
+        function persistChildProfile(next, message, keepDraft = false) {
+            if (!StorageService.setItem('childProfile', JSON.stringify(next))) {
+                showToast('Não foi possível salvar o perfil. Confira o espaço e as permissões do navegador.');
+                return false;
+            }
+            childProfile = next;
+            const inputs = [...document.querySelectorAll('#childName, #childGreetingInput')];
+            const draft = inputs.map(input => input.value);
+            renderChildProfile();
+            if (keepDraft) inputs.forEach((input, i) => { input.value = draft[i]; });
+            showToast(message);
+            return true;
         }
-        function resetChildProfile(){
-            if (!requireAdminAccess()) return; childProfile={name:'Bia',greeting:'Olá! 🌻 Vamos conversar?',photo:''}; StorageService.setItem('childProfile',JSON.stringify(childProfile)); renderChildProfile(); showToast('↩️ Perfil restaurado'); }
-        function handleChildPhoto(e){
-            if (!requireAdminAccess()) return; const file=e.target.files?.[0]; if(!file)return; if(file.size>2*1024*1024){showToast('⚠️ Escolha uma foto de até 2 MB');return;} const r=new FileReader(); r.onload=()=>{childProfile.photo=r.result; StorageService.setItem('childProfile',JSON.stringify(childProfile));renderChildProfile();showToast('📷 Foto atualizada')}; r.readAsDataURL(file); }
+
+        function saveChildProfile() {
+            if (!requireAdminAccess()) return;
+            const name = document.getElementById('childName').value.trim() || 'Bia';
+            const greeting = document.getElementById('childGreetingInput').value.trim() || `Olá, ${name}! 🌻`;
+            persistChildProfile({...childProfile, name, greeting}, '🌻 Perfil salvo');
+        }
+
+        function resetChildProfile() {
+            if (!requireAdminAccess()) return;
+            if (persistChildProfile({name:'Bia', greeting:'Olá! 🌻 Vamos conversar?', photo:''}, '↩️ Perfil restaurado')) {
+                photoRequest++;
+            }
+        }
+
+        function handleChildPhoto(e) {
+            if (!requireAdminAccess()) return;
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const request = ++photoRequest;
+            e.target.value = '';
+            if (file.size > 2*1024*1024) return showToast('Escolha uma foto de até 2 MB.');
+            if (!/^image\/(png|jpe?g|webp|gif)$/i.test(file.type)) return showToast('Use PNG, JPEG, WebP ou GIF.');
+            const reader = new FileReader();
+            const failed = () => {
+                if (request === photoRequest) showToast('Não foi possível ler a foto. Escolha outra imagem.');
+            };
+            reader.onerror = failed;
+            reader.onload = async () => {
+                const image = new Image();
+                image.src = reader.result;
+                try { await image.decode(); } catch { return failed(); }
+                if (request !== photoRequest || !requireAdminAccess()) return;
+                persistChildProfile({...childProfile, photo:reader.result}, '📷 Foto atualizada', true);
+            };
+            reader.readAsDataURL(file);
+        }
         const intentCards = {
             quero: [
                 ['agua', 'Quero água.', 'Beber água'], [2746, 'Quero ouvir música.', 'Ouvir música'], ['brincar', 'Quero brincar.', 'Brincar'],

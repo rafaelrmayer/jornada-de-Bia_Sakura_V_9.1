@@ -49,6 +49,8 @@ const assert = require('node:assert/strict');
         assert.deepEqual(await page.evaluate(() => [guardians.length,guardianModal.classList.contains('active'),guardianName.value]),[0,true,'Teste']);
         await page.evaluate(() => {
             blocked = false;
+            const now = Date.now;
+            Date.now = () => 1700000000000;
             saveGuardian();
             openAddGuardian();
             guardianName.value = 'Outro';
@@ -56,9 +58,11 @@ const assert = require('node:assert/strict');
             guardianPhone.value = '11900000000';
             guardianPrimary.checked = true;
             saveGuardian();
+            Date.now = now;
         });
         const before = await page.evaluate(() => guardians);
         assert.equal(before.length,2);
+        assert.notEqual(before[0].id, before[1].id);
         await page.evaluate(() => {
             blocked = true;
             window.confirm = () => true;

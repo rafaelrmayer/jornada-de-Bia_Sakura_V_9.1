@@ -1,4 +1,4 @@
-const CACHE = 'jornada-bia-sakura-v9-6-69-responsaveis-sos';
+const CACHE = 'jornada-bia-sakura-v9-6-70-perfil-offline';
 const CORE = [
   './', './privacy.html', './LICENSE', './NOTICE',
   './index.html', './js/original-pictograms.js',
@@ -58,6 +58,15 @@ self.addEventListener('activate', e => e.waitUntil(
 ));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  const scope = new URL(self.registration.scope);
+  if (e.request.mode === 'navigate' && url.origin === scope.origin &&
+      (url.pathname === scope.pathname || url.pathname === scope.pathname + 'index.html')) {
+    // O navegador conserva os parâmetros. O HTML de entrada é o mesmo.
+    e.respondWith(caches.match(new URL('index.html', scope).href, {cacheName:CACHE})
+      .then(page => page || fetch(e.request)));
+    return;
+  }
   e.respondWith(
     caches.match(e.request).then(cached => cached || fetch(e.request).then(r => {
       if (r.ok && new URL(e.request.url).origin === location.origin) {

@@ -84,7 +84,7 @@ assert.equal(await p.locator('.wg-review').count(),0);
 assert.deepEqual(await p.evaluate(()=>JBHealthCare.getFields()),[]);
 await p.evaluate(()=>setGuardianMode(true));
 await nav('settings',null);
-assert.equal(await p.locator('.support-block').count(),4);assert.equal(await p.locator('.support-block[open]').count(),0);
+assert.equal(await p.locator('.settings-container .support-block').count(),4);assert.equal(await p.locator('.settings-container .support-block[open]').count(),0);
 assert.equal(await p.locator('#clearAllDataBtn').isVisible(),false);
 if(process.env.BIA_SUPPORT_SCREENSHOT)await p.locator('.settings-container').screenshot({path:process.env.BIA_SUPPORT_SCREENSHOT});
 await nav('settings','appearance');await p.locator('#biaA11yLarge').check();assert.equal(await p.locator('#biaA11yLarge').isChecked(),true);await p.locator('#biaA11yLarge').uncheck();
