@@ -1,4 +1,4 @@
-const CACHE = 'jornada-bia-sakura-v9-6-68-foco-editor';
+const CACHE = 'jornada-bia-sakura-v9-6-68-pictograma-agua';
 const CORE = [
   './',
   './index.html', './js/pictogram-board.js', './css/pictogram-board.css', './js/arasaac.js', './css/arasaac.css', './css/theme-contrast.css',
@@ -11,6 +11,7 @@ const CORE = [
   './js/card-model.js',
   './css/card-suggestions.css',
   './css/sakura-friendly.css', './css/sakura-board.css?v=collapsed-cards',
+  './assets/pequenas-girafas/agua-copo.svg', './assets/pequenas-girafas/NOTICE.txt',
   './assets/arasaac/5441.png', './assets/arasaac/37160.png', './assets/arasaac/11476.png',
   './assets/arasaac/2276.png', './assets/arasaac/2746.png', './assets/arasaac/6537.png',
   './assets/arasaac/7171.png', './assets/arasaac/15814.png', './assets/arasaac/36109.png',

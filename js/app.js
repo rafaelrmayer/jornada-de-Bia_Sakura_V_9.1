@@ -1100,9 +1100,12 @@
             if (count) count.textContent = `${totalShown} cartões · até 15 por categoria`;
         }
 
+        const waterPicture = 'assets/pequenas-girafas/agua-copo.svg';
+
         function symbolVisual(symbol) {
             const picture=window.JBArasaac?.validPicture(symbol?.pictogram);
-            return picture?`<img class="symbol-pictogram" src="${picture.image}" alt="">`:escapeHtml(symbol?.emoji||'🔣');
+            const image = picture?.image || (symbol?.id === 'agua' && symbol.label === 'Beber água' ? waterPicture : null);
+            return image ? `<img class="symbol-pictogram" src="${image}" alt="">` : escapeHtml(symbol?.emoji || '🔣');
         }
 
         function renderSymbols() {
@@ -2506,7 +2509,7 @@
             if (!requireAdminAccess()) return; const file=e.target.files?.[0]; if(!file)return; if(file.size>2*1024*1024){showToast('⚠️ Escolha uma foto de até 2 MB');return;} const r=new FileReader(); r.onload=()=>{childProfile.photo=r.result; StorageService.setItem('childProfile',JSON.stringify(childProfile));renderChildProfile();showToast('📷 Foto atualizada')}; r.readAsDataURL(file); }
         const intentCards = {
             quero: [
-                [2276, 'Quero água.', 'Beber água'], [2746, 'Quero ouvir música.', 'Ouvir música'], [6537, 'Quero brincar.', 'Brincar'],
+                [waterPicture, 'Quero água.', 'Beber água'], [2746, 'Quero ouvir música.', 'Ouvir música'], [6537, 'Quero brincar.', 'Brincar'],
                 ['🍎', 'Quero comer.'], ['🏠', 'Quero ir para casa.'], ['➕', 'Quero mais.'],
                 ['❌', 'Não quero.']
             ],
@@ -2565,10 +2568,12 @@
                 card.type = 'button';
                 card.dataset.phrase = text;
                 card.setAttribute('aria-pressed', 'false');
-                const pictogram = document.createElement(typeof symbol === 'number' ? 'img' : 'span');
+                const image = typeof symbol === 'number' ? `assets/arasaac/${symbol}.png`
+                    : symbol === waterPicture ? waterPicture : null;
+                const pictogram = document.createElement(image ? 'img' : 'span');
                 pictogram.className = 'sakura-board-pictogram';
-                if (typeof symbol === 'number') {
-                    pictogram.src = `assets/arasaac/${symbol}.png`;
+                if (image) {
+                    pictogram.src = image;
                     pictogram.alt = '';
                 } else {
                     pictogram.textContent = symbol;

@@ -8,5 +8,5 @@ test('favoritos seguem seleção explícita, ignoram duplicados e símbolos remo
  const symbols=[{id:'a'},{id:'b'},{id:'c'}];assert.deepEqual(favorites(symbols,['b','a','b','removed']).map(s=>s.id),['b','a']);
 });
 test('pictogramas locais só correspondem ao rótulo padrão, sem trocar imagens de personalizados',()=>{
- assert.equal(staticPicture({id:'agua',label:'Beber água'}),'assets/arasaac/2276.png');assert.equal(staticPicture({id:'agua',label:'Suco'}),null);assert.equal(staticPicture({id:'custom',label:'Beber água'}),null);
+ assert.equal(staticPicture({id:'agua',label:'Beber água'}),'assets/pequenas-girafas/agua-copo.svg');assert.equal(staticPicture({id:'banheiro',label:'Banheiro'}),'assets/arasaac/15814.png');assert.equal(staticPicture({id:'agua',label:'Suco'}),null);assert.equal(staticPicture({id:'custom',label:'Beber água'}),null);
 });
