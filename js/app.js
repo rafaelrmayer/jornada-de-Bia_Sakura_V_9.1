@@ -596,6 +596,7 @@
         const quickContactFab = document.getElementById('quickContactFab');
         const addSymbolBtn = document.getElementById('addSymbolBtn');
         const symbolModal = document.getElementById('symbolModal');
+        let symbolModalOpener = null;
         const symbolModalCancel = document.getElementById('symbolModalCancel');
         const symbolModalSave = document.getElementById('symbolModalSave');
         const editSymbolCount = document.getElementById('editSymbolCount');
@@ -1157,7 +1158,7 @@
                     <span class="label">${escapeHtml(symbol.label)}</span>
                     <span class="category-badge">${escapeHtml(symbol.category)}</span>
                     <div class="edit-actions">
-                        <button class="edit-btn" onclick="openEditSymbol('${symbol.id}')" title="Editar" aria-label="Editar símbolo ${escapeHtml(symbol.label)}">✏️</button>
+                        <button class="edit-btn" data-edit-symbol-id="${escapeHtml(symbol.id)}" onclick="openEditSymbol('${symbol.id}', this)" title="Editar" aria-label="Editar símbolo ${escapeHtml(symbol.label)}">✏️</button>
                         <button class="delete-btn" onclick="deleteSymbol('${symbol.id}')" title="Excluir" aria-label="Excluir símbolo ${escapeHtml(symbol.label)}">🗑️</button>
                     </div>
                 `;
@@ -2014,7 +2015,16 @@
         // FUNÇÕES DE EDIÇÃO DE SÍMBOLOS
         // ============================================
 
-        function openAddSymbol() {
+        function showSymbolModal(opener) {
+            if (symbolModal.open) return;
+            symbolModalOpener = opener;
+            document.getElementById('symbolModalStatus').textContent = '';
+            symbolModal.classList.add('active');
+            symbolModal.showModal();
+            document.getElementById('symbolModalTitle').focus({preventScroll: true});
+        }
+
+        function openAddSymbol(opener = document.activeElement) {
             if (!requireAdminAccess()) return;
             editingSymbolId = null;
             window.JBArasaac?.reset();
@@ -2024,10 +2034,10 @@
             setEmojiPickerOpen(false);
             document.getElementById('symbolLabel').value = '';
             document.getElementById('symbolCategory').value = 'comer';
-            symbolModal.classList.add('active');
+            showSymbolModal(opener);
         }
 
-        function openEditSymbol(id) {
+        function openEditSymbol(id, opener = document.activeElement) {
             if (!requireAdminAccess()) return;
             const symbol = symbolsData.find(s => s.id === id);
             if (!symbol) return;
@@ -2039,45 +2049,59 @@
             setEmojiPickerOpen(false);
             document.getElementById('symbolLabel').value = symbol.label || '';
             document.getElementById('symbolCategory').value = symbol.category || 'comer';
-            symbolModal.classList.add('active');
+            showSymbolModal(opener);
         }
 
         function closeSymbolModal() {
+            if (!symbolModal.open) return;
+            const opener = symbolModalOpener;
+            const editId = editingSymbolId;
+            symbolModalOpener = null;
+            editingSymbolId = null;
             setEmojiPickerOpen(false);
             symbolModal.classList.remove('active');
-            editingSymbolId = null;
+            symbolModal.close();
+
+            // Salvar pode recriar o botão de edição ou mover o cartão de categoria.
+            const replacement = editId && Array.from(document.querySelectorAll('[data-edit-symbol-id]'))
+                .find(button => button.dataset.editSymbolId === editId);
+            const target = [opener, replacement, addSymbolBtn].find(
+                element => element?.isConnected && !element.disabled && element.getClientRects().length,
+            );
+            (target || document.getElementById('mainContent')).focus({preventScroll: true});
         }
 
         function saveSymbol() {
             if (!requireAdminAccess()) return;
-            if(window.JBArasaac?.isPreparing()){showToast('Aguarde a imagem terminar de carregar.');return;}
+            const status = document.getElementById('symbolModalStatus');
+            if(window.JBArasaac?.isPreparing()){status.textContent = 'Aguarde a imagem terminar de carregar.';return;}
             const pictogram=window.JBArasaac?.getSelected()||null;
             const emoji = document.getElementById('symbolEmoji').value.trim()||(pictogram?'🖼️':'');
             const label = document.getElementById('symbolLabel').value.trim();
             const category = document.getElementById('symbolCategory').value;
             if (!emoji) {
                 playErrorSound();
-                showToast('⚠️ Por favor, informe o emoji');
+                status.textContent = 'Por favor, informe o emoji.';
                 document.getElementById('symbolEmoji').focus();
                 return;
             }
             if (!label) {
                 playErrorSound();
-                showToast('⚠️ Por favor, informe o nome do símbolo');
+                status.textContent = 'Por favor, informe o nome do símbolo.';
                 document.getElementById('symbolLabel').focus();
                 return;
             }
             const targetCategoryCount = symbolsData.filter(s => s.category === category && s.id !== editingSymbolId).length;
             if (targetCategoryCount >= 15) {
                 playErrorSound();
-                showToast(`⚠️ A categoria já tem 15 cartões. Remova um cartão ou escolha outra categoria.`);
+                status.textContent = 'A categoria já tem 15 cartões. Remova um cartão ou escolha outra categoria.';
                 document.getElementById('symbolCategory').focus();
                 return;
             }
             const next=symbolsData.map(item=>({...item}));
             if(editingSymbolId){const index=next.findIndex(s=>s.id===editingSymbolId);if(index<0)return;next[index]={...next[index],emoji,label,category,pictogram};}
             else{const newId='symbol_'+crypto.randomUUID();next.push({id:newId,emoji,label,category,pictogram,custom:true});}
-            if(!StorageService.setItem('symbolsData',JSON.stringify(next))){showToast('Não foi possível salvar o símbolo. A imagem e os campos foram mantidos para tentar novamente.');return;}
+            if(!StorageService.setItem('symbolsData',JSON.stringify(next))){status.textContent = 'Não foi possível salvar o símbolo. A imagem e os campos foram mantidos para tentar novamente.';return;}
             symbolsData=next;playSuccessSound();showToast('✅ Símbolo salvo neste aparelho.');
             predictor.cleanOrphanReferences();
             renderSymbols();
@@ -2209,10 +2233,8 @@
         addGuardianBtn.addEventListener('click', openAddGuardian);
         document.getElementById('modalCancel').addEventListener('click', closeGuardianModal);
         document.getElementById('modalSave').addEventListener('click', saveGuardian);
-        addSymbolBtn.addEventListener('click', openAddSymbol);
-        document.getElementById('homeCreateSymbolBtn')?.addEventListener('click', () => {
-            openAddSymbol();
-        });
+        addSymbolBtn.addEventListener('click', event => openAddSymbol(event.currentTarget));
+        document.getElementById('homeCreateSymbolBtn')?.addEventListener('click', event => openAddSymbol(event.currentTarget));
         symbolModalCancel.addEventListener('click', closeSymbolModal);
         symbolModalSave.addEventListener('click', saveSymbol);
 
@@ -2370,6 +2392,10 @@
             if (e.target === e.currentTarget) closeGuardianModal();
         });
 
+        symbolModal.addEventListener('cancel', event => {
+            event.preventDefault();
+            closeSymbolModal();
+        });
         symbolModal.addEventListener('click', (e) => {
             if (e.target === e.currentTarget) closeSymbolModal();
         });
@@ -2729,6 +2755,7 @@
             if (status) status.textContent = unlocked ? '🔓 Administração desbloqueada' : '🔒 Administração bloqueada';
             document.querySelectorAll('.admin-protected').forEach(el => { el.hidden = !unlocked; });
             document.querySelectorAll('#page-edit-symbols input,#page-edit-symbols button.add-symbol-btn').forEach(el => el.disabled = !unlocked);
+            if (!unlocked) closeSymbolModal();
             document.dispatchEvent(new CustomEvent('bia:admin-access-changed'));
         }
         // Ponte explícita para o módulo de expiração por inatividade.
@@ -2736,7 +2763,7 @@
         document.addEventListener('jornadaBia:sessionExpired', () => {
             if (['medical', 'edit-symbols'].includes(currentPage)) showPage('settings');
             document.getElementById('guardianModal')?.classList.remove('active');
-            document.getElementById('symbolModal')?.classList.remove('active');
+            closeSymbolModal();
             showToast('🔒 Acesso administrativo expirado');
         });
 
@@ -3103,7 +3130,7 @@
         document.dispatchEvent(new Event('bia:personal-content-changed'));
         const showAll=el('myCommShowAll'); if(showAll){showAll.classList.toggle('is-active',activeCategory==='*');showAll.textContent=activeCategory==='*'?'Todas as frases':'Ver todas as frases';}
     }
-    el('myCommAddSymbol')?.addEventListener('click',()=>openAddSymbol());
+    el('myCommAddSymbol')?.addEventListener('click', event => openAddSymbol(event.currentTarget));
     el('myCommAddPhrase')?.addEventListener('click',()=>{editingId=null;el('myCommPhraseForm').reset();syncCategorySelect();if(activeCategory!=='*'&&data.categories.includes(activeCategory))el('myCommPhraseCategory').value=activeCategory;el('myCommPhraseForm').hidden=false;el('myCommPhraseText').focus();});
     el('myCommCancelPhrase')?.addEventListener('click',()=>{el('myCommPhraseForm').hidden=true;editingId=null;});
     el('myCommPhraseForm')?.addEventListener('submit',e=>{e.preventDefault();const text=el('myCommPhraseText').value.trim();if(!text)return;const category=el('myCommPhraseCategory').value||'Geral';if(editingId){const item=data.phrases.find(p=>p.id===editingId);if(item){item.text=text;item.category=category;}}else data.phrases.push({id:`phrase-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,text,category});activeCategory=category;save();el('myCommPhraseForm').hidden=true;editingId=null;render();});

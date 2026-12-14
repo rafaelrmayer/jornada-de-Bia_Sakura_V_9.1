@@ -971,9 +971,9 @@
         </div>
 
         <!-- ===== MODAL DE EDIÇÃO DE SÍMBOLO ===== -->
-        <div class="symbol-modal" id="symbolModal">
+        <dialog class="symbol-modal" id="symbolModal" aria-labelledby="symbolModalTitle">
             <div class="symbol-modal-content">
-                <h3 id="symbolModalTitle">➕ Adicionar Símbolo</h3>
+                <h3 id="symbolModalTitle" tabindex="-1" autofocus>➕ Adicionar Símbolo</h3>
                 <p class="modal-subtitle" id="symbolModalSubtitle">Preencha os dados do novo símbolo</p>
                 
                 <div class="form-group symbol-emoji-group">
@@ -1058,12 +1058,13 @@
                     </select>
                 </div>
                 
+                <p id="symbolModalStatus" role="status" aria-atomic="true"></p>
                 <div class="symbol-modal-actions">
                     <button class="btn-cancel" id="symbolModalCancel" aria-label="Cancelar">Cancelar</button>
                     <button class="btn-save" id="symbolModalSave" aria-label="Salvar símbolo">💾 Salvar</button>
                 </div>
             </div>
-        </div>
+        </dialog>
 
         <!-- ===== MODAL SELETOR DE ALERGIAS ===== -->
         <div class="selector-modal" id="allergiesModal">
