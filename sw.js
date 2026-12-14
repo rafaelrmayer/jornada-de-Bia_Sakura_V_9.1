@@ -1,7 +1,8 @@
-const CACHE = 'jornada-bia-sakura-v9-6-68-treino-cartoes';
+const CACHE = 'jornada-bia-sakura-v9-6-68-pictogramas-cotidiano';
 const CORE = [
   './', './privacy.html', './LICENSE', './NOTICE',
-  './index.html', './js/pictogram-board.js', './css/pictogram-board.css', './js/arasaac.js', './css/arasaac.css', './css/theme-contrast.css',
+  './index.html', './js/original-pictograms.js',
+  './assets/pictogramas/banheiro.svg', './assets/pictogramas/dormir.svg', './assets/pictogramas/brincar.svg', './js/pictogram-board.js', './css/pictogram-board.css', './js/arasaac.js', './css/arasaac.css', './css/theme-contrast.css',
   './js/guided-voice.js', './css/guided-voice.css',
   './js/google-access.js', './js/data-api-client.js', './js/data-account.js', './css/data-account.css', './css/support-settings.css?v=health-backup',
   './js/card-practice-bkt.js', './js/word-practice.js', './js/word-goals.js', './js/word-summary.js?v=identificacao', './js/word-report.js?v=identificacao', './css/word-goals.css?v=identificacao',
