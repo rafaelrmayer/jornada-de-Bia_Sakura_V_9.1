@@ -5822,3 +5822,22 @@ html body .sos-floating-button {
 @media(min-width:360px) and (max-width:620px){.my-comm-used-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .my-comm-panel>summary{font-size:1.05rem;font-weight:700;cursor:pointer;min-height:44px;padding-block:8px}
+
+#helpDialog {
+    margin: auto; width: min(92vw, 26rem); max-height: 88dvh; overflow: auto;
+    padding: 1.25rem; border: 0; border-radius: 1.25rem;
+    background: #fff; color: #282040; font-size: 1.1rem; line-height: 1.5;
+}
+#helpDialog::backdrop { background: rgba(25,18,43,.65); }
+#helpDialog form, #helpContacts { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; margin-top: 1rem; }
+#helpContacts strong { grid-column: 1/-1; overflow-wrap: anywhere; }
+#helpDialog button, #helpDialog a {
+    display: grid; place-items: center; min-height: 48px; padding: .5rem;
+    border: 0; border-radius: .8rem; background: #493572; color: white;
+    font: inherit; font-weight: bold; text-decoration: none; cursor: pointer;
+}
+#helpDialog a { background: #076259; }
+#helpDialog :focus-visible { outline: solid 3px #bd4400; outline-offset: 2px; }
+@media (max-width: 350px) {
+    #helpDialog form, #helpContacts { grid-template-columns: 1fr; }
+}

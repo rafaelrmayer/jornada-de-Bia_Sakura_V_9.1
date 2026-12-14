@@ -1731,6 +1731,7 @@
             document.getElementById('guardianEmail').value = '';
             document.getElementById('guardianObservations').value = '';
             document.getElementById('guardianPrimary').checked = false;
+            document.getElementById('guardianError').textContent = '';
             document.getElementById('guardianModal').classList.add('active');
         }
 
@@ -1747,6 +1748,7 @@
             document.getElementById('guardianEmail').value = guardian.email || '';
             document.getElementById('guardianObservations').value = guardian.observations || '';
             document.getElementById('guardianPrimary').checked = guardian.isPrimary || false;
+            document.getElementById('guardianError').textContent = '';
             document.getElementById('guardianModal').classList.add('active');
         }
 
@@ -1763,6 +1765,7 @@
             const email = document.getElementById('guardianEmail').value.trim();
             const observations = document.getElementById('guardianObservations').value.trim();
             const isPrimary = document.getElementById('guardianPrimary').checked;
+            document.getElementById('guardianError').textContent = '';
             if (!name) {
                 playErrorSound();
                 showToast('⚠️ Por favor, informe o nome do responsável');
@@ -1775,29 +1778,37 @@
                 document.getElementById('guardianRelationship').focus();
                 return;
             }
-            if (!phone) {
-                playErrorSound();
-                showToast('⚠️ Por favor, informe o telefone');
+            if (!contactNumber(phone)) {
+                document.getElementById('guardianError').textContent = 'Confira o telefone com DDD. Para outro país, comece com + e o código do país.';
                 document.getElementById('guardianPhone').focus();
                 return;
             }
-            if (isPrimary) guardians = guardians.map(g => ({ ...g, isPrimary: false }));
-            if (editingGuardianId) {
-                const index = guardians.findIndex(g => g.id === editingGuardianId);
-                if (index !== -1) {
-                    guardians[index] = { ...guardians[index], name, relationship, phone, email: email || '', observations: observations || '', isPrimary };
-                }
-                playSuccessSound();
-                showToast('✅ Responsável atualizado com sucesso!');
+            const editing = editingGuardianId != null;
+            const next = guardians.map(g => isPrimary ? {...g, isPrimary:false} : g);
+            const fields = {name, relationship, phone, email, observations, isPrimary};
+            if (editing) {
+                const index = next.findIndex(g => g.id === editingGuardianId);
+                if (index < 0) return showToast('Responsável não encontrado.');
+                next[index] = {...next[index], ...fields};
             } else {
-                const newGuardian = { id: Date.now(), name, relationship, phone, email: email || '', observations: observations || '', isPrimary };
-                guardians.push(newGuardian);
-                playSuccessSound();
-                showToast('✅ Responsável adicionado com sucesso!');
+                next.push({id:Date.now(), ...fields});
             }
-            StorageService.setItem('guardians', JSON.stringify(guardians));
-            renderGuardians();
+            if (!persistGuardians(next)) return;
             closeGuardianModal();
+            playSuccessSound();
+            showToast(editing ? 'Responsável atualizado!' : 'Responsável adicionado!');
+        }
+
+        function persistGuardians(next) {
+            if (!StorageService.setItem('guardians', JSON.stringify(next))) {
+                const message = 'Não foi possível salvar. Verifique o espaço e as permissões do navegador e tente de novo.';
+                document.getElementById('guardianError').textContent = message;
+                showToast(message);
+                return false;
+            }
+            guardians = next;
+            renderGuardians();
+            return true;
         }
 
         function deleteGuardian(id) {
@@ -1805,18 +1816,16 @@
             const guardian = guardians.find(g => g.id === id);
             if (!guardian) return;
             if (!confirm(`Tem certeza que deseja excluir ${guardian.name}?`)) return;
-            guardians = guardians.filter(g => g.id !== id);
-            StorageService.setItem('guardians', JSON.stringify(guardians));
-            renderGuardians();
+            if (!persistGuardians(guardians.filter(g => g.id !== id))) return;
             playErrorSound();
             showToast('🗑️ Responsável removido');
         }
 
         function togglePrimary(id) {
             if (!requireAdminAccess()) return;
-            guardians = guardians.map(g => ({ ...g, isPrimary: g.id === id }));
-            StorageService.setItem('guardians', JSON.stringify(guardians));
-            renderGuardians();
+            const selected = guardians.find(g => g.id === id);
+            if (!contactNumber(selected?.phone)) return showToast('Corrija o telefone antes de escolher o principal.');
+            if (!persistGuardians(guardians.map(g => ({...g, isPrimary:g.id === id})))) return;
             playSuccessSound();
             showToast('⭐ Responsável principal atualizado!');
         }
@@ -1833,27 +1842,36 @@
         // FUNÇÕES WHATSAPP
         // ============================================
 
+        // Retorna os dígitos internacionais. O DDD 55 também é válido no Brasil.
+        function contactNumber(phone) {
+            const raw = String(phone ?? '').trim();
+            if (!/^\+?[\d().\s-]+$/.test(raw)) return '';
+            let digits = raw.replace(/\D/g, '');
+            if (raw.startsWith('+') && !digits.startsWith('55')) {
+                return /^[1-9]\d{7,14}$/.test(digits) ? digits : '';
+            }
+            if (!raw.startsWith('+')) digits = digits.replace(/^0/, '');
+            if (digits.length >= 12 || raw.startsWith('+')) {
+                if (!digits.startsWith('55')) return '';
+                digits = digits.slice(2);
+            }
+            const ddd = /^(1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|6[1-9]|7[134579]|8[1-9]|9[1-9])$/;
+            if (!ddd.test(digits.slice(0,2)) || !/^(?:[2-5]\d{7}|9\d{8})$/.test(digits.slice(2))) return '';
+            return '55' + digits;
+        }
+
+        function whatsappLink(number, message) {
+            return 'https://wa.me/' + number + '?text=' + encodeURIComponent(message);
+        }
+
         function openWhatsApp(phone, message = '') {
-            if (!phone) {
-                playErrorSound();
-                showToast('⚠️ Número de telefone não disponível');
-                return;
+            const number = contactNumber(phone);
+            if (!number) {
+                showToast('Confira o telefone do responsável com DDD.');
+                return false;
             }
-            let cleanPhone = phone.replace(/\D/g, '');
-            if (!cleanPhone.startsWith('55') && cleanPhone.length <= 11) {
-                if (cleanPhone.startsWith('0')) cleanPhone = cleanPhone.substring(1);
-                cleanPhone = '55' + cleanPhone;
-            }
-            const encodedMessage = encodeURIComponent(message);
-            const webUrl = `https://wa.me/${cleanPhone}?text=${encodedMessage}`;
-            const appUrl = `whatsapp://send?phone=${cleanPhone}&text=${encodedMessage}`;
-            try {
-                window.location.href = appUrl;
-                const timeoutId = setTimeout(() => { window.open(webUrl, '_blank'); }, 2000);
-                document.addEventListener('visibilitychange', function onVisibility() {
-                    if (document.hidden) { clearTimeout(timeoutId); document.removeEventListener('visibilitychange', onVisibility); }
-                });
-            } catch (e) { window.open(webUrl, '_blank'); }
+            window.open(whatsappLink(number, message), '_blank', 'noopener,noreferrer');
+            return true;
         }
 
         function contactGuardian(id, method) {
@@ -1871,11 +1889,11 @@
                 message += 'Olá! Estou usando o Jornada de Bia para me comunicar.';
             }
             if (method === 'whatsapp') {
-                openWhatsApp(guardian.phone, message);
-                closeContactModal();
+                if (openWhatsApp(guardian.phone, message)) closeContactModal();
             } else if (method === 'call') {
-                const cleanPhone = guardian.phone.replace(/\D/g, '');
-                window.location.href = `tel:${cleanPhone}`;
+                const number = contactNumber(guardian.phone);
+                if (!number) return showToast('Confira o telefone do responsável com DDD.');
+                window.location.href = 'tel:+' + number;
                 closeContactModal();
             }
         }
@@ -1913,8 +1931,7 @@
             }
             const fullMessage = `🌻∞ Mensagem da Jornada de Bia:\n\n${message}`;
             playClickSound();
-            openWhatsApp(primary.phone, fullMessage);
-            closeContactModal();
+            if (openWhatsApp(primary.phone, fullMessage)) closeContactModal();
         }
 
         // ============================================
@@ -2630,12 +2647,48 @@
             if(!selectedSymbols.length)return;
             const generated=phraseGenerator.generatePhrase(selectedSymbols); speakText(generated?.text || selectedSymbols.map(s=>s.label).join(' '));
         }
-        function emergencyHelp(){
-            const name=childProfile.name||'Bia';
-            const msg=`${name} precisa de ajuda agora. Por favor, venha me ajudar.`;
-            speakText(msg,true); playErrorSound(); if(navigator.vibrate)navigator.vibrate([80,60,120,60,180]);
-            const primary=guardians.find(g=>g.isPrimary)||guardians[0];
-            if(primary?.phone && confirm('Deseja abrir o contato do responsável principal?')) openWhatsApp(primary.phone,`🆘 ${msg}`);
+        function emergencyHelp() {
+            const dialog = document.getElementById('helpDialog');
+            const list = document.getElementById('helpContacts');
+            const status = document.getElementById('helpStatus');
+            const message = (childProfile.name || 'Bia') + ' precisa de ajuda agora. Por favor, venha me ajudar.';
+            list.replaceChildren();
+            const contacts = guardians.filter(g => contactNumber(g?.phone))
+                .sort((a,b) => Number(!!b.isPrimary) - Number(!!a.isPrimary));
+            status.textContent = contacts.length
+                ? 'Escolha como pedir ajuda. No WhatsApp, toque em Enviar. Se ninguém responder, tente ligar ou escolha outra pessoa.'
+                : 'Sem telefone válido. Mostre esta tela a alguém por perto. Peça a um adulto para conferir os responsáveis em Apoio.';
+            if (contacts.length && navigator.onLine === false) {
+                status.textContent = 'Sem internet. Tente ligar ou mostre esta tela a alguém por perto.';
+            }
+            for (const contact of contacts) {
+                const number = contactNumber(contact.phone);
+                const title = document.createElement('strong');
+                title.textContent = contact.name + (contact.isPrimary ? ' • Principal' : '');
+                list.append(title);
+                for (const [label, url] of [['Ligar', 'tel:+' + number], ['WhatsApp', whatsappLink(number, '🆘 ' + message)]]) {
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.textContent = label;
+                    link.setAttribute('aria-label', label + ' • ' + contact.name);
+                    if (label === 'WhatsApp') {
+                        link.target = '_blank';
+                        link.rel = 'noopener noreferrer';
+                    }
+                    link.onclick = () => {
+                        status.textContent = label === 'Ligar'
+                            ? 'Confirme a ligação no telefone. Se não conseguir, peça ajuda a alguém por perto.'
+                            : 'Confirme o envio no WhatsApp. Se não abrir ou ficar sem internet, tente ligar.';
+                    };
+                    list.append(link);
+                }
+            }
+            const repeat = document.getElementById('helpRepeat');
+            repeat.onclick = () => speakText(message, true);
+            if (!dialog.open) dialog.showModal();
+            playErrorSound();
+            repeat.click();
+            navigator.vibrate?.([80,60,120,60,180]);
         }
         function rateAI(kind){ aiFeedback[kind]=(aiFeedback[kind]||0)+1; StorageService.setItem('aiFeedback',JSON.stringify(aiFeedback)); showToast(kind==='like'?'👍 Obrigado! Vou valorizar esse tipo de sugestão.':'👎 Obrigado! Vou evitar esse tipo de sugestão.'); }
         function collectBackupData() {

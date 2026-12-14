@@ -980,6 +980,7 @@
                     </div>
                 </div>
                 
+                <p id="guardianError" role="alert"></p>
                 <div class="guardian-modal-actions">
                     <button class="btn-cancel" id="modalCancel" aria-label="Cancelar">Cancelar</button>
                     <button class="btn-save" id="modalSave" aria-label="Salvar responsável">💾 Salvar</button>
@@ -1305,5 +1306,14 @@
     <script src="js/guided-voice.js"></script>
 
 <!-- Service Worker registrado centralmente por js/app.js -->
+    <dialog id="helpDialog" aria-labelledby="helpTitle" aria-describedby="helpStatus">
+        <h2 id="helpTitle">Preciso de ajuda agora</h2>
+        <p id="helpStatus" role="status"></p>
+        <form method="dialog">
+            <button type="button" id="helpRepeat">Falar de novo</button>
+            <button>Fechar</button>
+        </form>
+        <div id="helpContacts"></div>
+    </dialog>
 </body>
 </html>
