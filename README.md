@@ -155,3 +155,17 @@ Arquivos `CHANGELOG_*`, `NOTAS_*` e documentos de versões anteriores registram 
 [GitHub](https://github.com/rafaelrmayer) · [LinkedIn](https://www.linkedin.com/in/rafael-ricardo-mayer-478647a4/) · [Portfólio](https://rafaelrmayer.github.io/)
 
 **Comunicação é um direito. A tecnologia deve ajudar a torná-lo acessível.**
+
+## Versão de testes no Render
+
+O piloto usa um site estático separado. Configure o comando de build como
+`python3 scripts/build-render-pilot.py` e o diretório publicado como
+`dist-render-pilot`. Use uma branch de homologação com deploy manual.
+
+A compilação adiciona um aviso de teste e restringe conexões do aplicativo à
+origem do piloto. Controles de conta e compartilhamento ficam ocultos. Faça os
+testes com dados fictícios. O piloto é acessível por URL pública.
+
+A homologação cobre comunicação por cartões, composição de frases,
+preferências, voz disponível no dispositivo e funcionamento da PWA. Após o
+deploy, confira esses fluxos no Android, incluindo navegação com TalkBack.

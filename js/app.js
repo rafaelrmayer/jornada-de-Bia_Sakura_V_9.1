@@ -711,17 +711,29 @@
             return score;
         }
 
-        function getBestVoice() {
+        function availableVoices() {
             const voices = window.speechSynthesis.getVoices();
+            return voiceSelect.dataset?.localOnly === 'true' ? voices.filter(voice => voice.localService) : voices;
+        }
+
+        function getBestVoice() {
+            const voices = availableVoices();
             if (!voices.length) return null;
             const pt = voices.filter(v => /^pt(-|_)/i.test(v.lang));
             return (pt.length ? pt : voices).slice().sort((a,b) => voiceScore(b)-voiceScore(a))[0] || null;
         }
 
         function loadVoices() {
-            const preferredVoice = StorageService.getItem('selectedVoice') || 'edge-francisca';
-            const voices = window.speechSynthesis.getVoices();
-            voiceSelect.innerHTML = '<option value="default">✨ Melhor voz disponível (navegador)</option><option value="edge-francisca">🌷 Francisca Neural (online)</option>'; 
+            const localOnly = voiceSelect.dataset?.localOnly === 'true';
+            const preferredVoice = StorageService.getItem('selectedVoice') || (localOnly ? 'default' : 'edge-francisca');
+            const voices = availableVoices();
+            voiceSelect.innerHTML = '<option value="default">✨ Melhor voz disponível (navegador)</option>';
+            if (!localOnly) {
+                const option = document.createElement('option');
+                option.value = 'edge-francisca';
+                option.textContent = '🌷 Francisca Neural (online)';
+                voiceSelect.appendChild(option);
+            }
             const sorted = voices.slice().sort((a,b) => voiceScore(b)-voiceScore(a));
             const ptVoices = sorted.filter(v => /^pt(-|_)/i.test(v.lang));
             const otherVoices = sorted.filter(v => !/^pt(-|_)/i.test(v.lang));
@@ -740,7 +752,7 @@
         }
 
         function getSelectedVoice() {
-            const voices = window.speechSynthesis.getVoices();
+            const voices = availableVoices();
             if (voiceSelect.value === 'edge-francisca') return null;
             if (voiceSelect.value !== 'default') return voices.find(v => v.name === voiceSelect.value) || getBestVoice();
             return getBestVoice();
@@ -1464,6 +1476,10 @@
             synthesis.cancel();
             const utterance = new SpeechSynthesisUtterance(phrase);
             const selectedVoice = getSelectedVoice() || getBestVoice();
+            if (!selectedVoice && voiceSelect.dataset?.localOnly === 'true') {
+                edgeVoiceStatus('Nenhuma voz local está disponível neste aparelho.', true);
+                return;
+            }
             utterance.lang = selectedVoice?.lang || 'pt-BR';
             if (selectedVoice) utterance.voice = selectedVoice;
             // Ritmo um pouco mais calmo e entonação acolhedora para palavras e frases curtas.
@@ -2074,8 +2090,12 @@
             const symbol = symbolsData.find(s => s.id === id);
             if (!symbol) return;
             if (!confirm(`Tem certeza que deseja excluir o símbolo "${symbol.label}"?`)) return;
-            symbolsData = symbolsData.filter(s => s.id !== id);
-            StorageService.setItem('symbolsData', JSON.stringify(symbolsData));
+            const next = symbolsData.filter(s => s.id !== id);
+            if (!StorageService.setItem('symbolsData', JSON.stringify(next))) {
+                showToast('Não foi possível excluir o símbolo. O cartão foi mantido.');
+                return;
+            }
+            symbolsData = next;
             predictor.cleanOrphanReferences();
             renderSymbols();
             renderCategories();
@@ -2359,18 +2379,21 @@
         });
 
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closeGuardianModal();
-                closeContactModal();
-                closeSymbolModal();
-                closeAllergiesModal();
+            const dialogs = [
+                [document.getElementById('guardianModal'), closeGuardianModal],
+                [contactModal, closeContactModal],
+                [symbolModal, closeSymbolModal],
+                [allergiesModal, closeAllergiesModal],
+            ];
+            const activeDialogs = dialogs.filter(([dialog]) => dialog?.classList.contains('active'));
+            if (activeDialogs.length) {
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    activeDialogs.forEach(([, close]) => close());
+                }
+                return;
             }
-            if (e.key === 'Enter' && document.getElementById('guardianModal').classList.contains('active')) {
-                saveGuardian();
-            }
-            if (e.key === 'Enter' && symbolModal.classList.contains('active')&&!e.target.closest('#arasaacPicker')) {
-                saveSymbol();
-            }
+            if (e.defaultPrevented || e.isComposing) return;
             if (e.key === 'Escape') clearMessage();
             if (e.key === 'Enter' && e.ctrlKey) speakMessage();
             if (e.key === 's' && e.ctrlKey) { 
@@ -2623,34 +2646,38 @@
                 if (preImportPassword === null) { showToast('Importação cancelada'); return; }
                 if (preImportPassword.length < 8) { showToast('A senha deve ter pelo menos 8 caracteres'); return; }
                 if(!await BackupService.export(collectBackupData(), { preImport: true, password: preImportPassword,canDownload:canContinue })||!canContinue())return;
-                const d=p.data;
-                if(!Array.isArray(d.symbolsData)) throw new Error('Backup inválido');
-                StorageService.setItem('symbolsData',JSON.stringify(d.symbolsData));
-                if(p.type !== 'configuration') {
-                    if(!Array.isArray(d.guardians)) throw new Error('Backup inválido');
-                    StorageService.setItem('guardians',JSON.stringify(d.guardians));
+                const d = p.data;
+                if (!Array.isArray(d.symbolsData)) throw new Error('Backup inválido');
+                const values = {symbolsData: JSON.stringify(d.symbolsData)};
+                if (p.type !== 'configuration') {
+                    if (!Array.isArray(d.guardians)) throw new Error('Backup inválido');
+                    values.guardians = JSON.stringify(d.guardians);
                 }
                 // Saúde é exclusiva deste aparelho; backups antigos não a sobrescrevem.
-                if(d.history)StorageService.setItem('symbolHistory',JSON.stringify(Array.isArray(d.history)?d.history.slice(-50):[]));
-                if(d.favoriteIds)StorageService.setItem('favoriteIds',JSON.stringify(Array.isArray(d.favoriteIds)?d.favoriteIds:[]));
-                if(d.symbolUsage)StorageService.setItem('symbolUsage',JSON.stringify(d.symbolUsage));
-                if(d.childProfile)StorageService.setItem('childProfile',JSON.stringify(d.childProfile));
-                if(d.aiFeedback)StorageService.setItem('aiFeedback',JSON.stringify(d.aiFeedback));
-                if(d.predictorData)StorageService.setItem('predictorData',JSON.stringify(d.predictorData));
-                if(d.predictivePhraseData)StorageService.setItem('predictivePhraseData',JSON.stringify(d.predictivePhraseData));
-                if(d.phraseUsage)StorageService.setItem('phraseUsage',JSON.stringify(d.phraseUsage));
-                if(d.myCommunicationData)StorageService.setItem('myCommunicationData',JSON.stringify(d.myCommunicationData));
-                if(d.contextBrainData)StorageService.setItem('contextBrainData',JSON.stringify(d.contextBrainData));
-                if(typeof d.environmentContext==='string')StorageService.setItem('environmentContext',d.environmentContext);
-                if(typeof d.theme==='string')StorageService.setItem('theme',d.theme);
-                if(typeof d.voiceRate==='number')StorageService.setItem('voiceRate',String(d.voiceRate));
-                if(typeof d.voicePitch==='number')StorageService.setItem('voicePitch',String(d.voicePitch));
-                if(typeof d.autoSpeak==='boolean')StorageService.setItem('autoSpeak',String(d.autoSpeak));
-                if(p.type!=='configuration'&&d.moduleData)JornadaModuleData.restore(localStorage,d.moduleData);
+                if (d.history) values.symbolHistory = JSON.stringify(Array.isArray(d.history) ? d.history.slice(-50) : []);
+                if (d.favoriteIds) values.favoriteIds = JSON.stringify(Array.isArray(d.favoriteIds) ? d.favoriteIds : []);
+                for (const key of ['symbolUsage', 'childProfile', 'aiFeedback', 'predictorData',
+                    'predictivePhraseData', 'phraseUsage', 'myCommunicationData', 'contextBrainData']) {
+                    if (d[key]) values[key] = JSON.stringify(d[key]);
+                }
+                for (const [key, type] of Object.entries({
+                    environmentContext: 'string', theme: 'string', voiceRate: 'number',
+                    voicePitch: 'number', autoSpeak: 'boolean',
+                })) {
+                    if (typeof d[key] === type) values[key] = String(d[key]);
+                }
+                StorageService.restoreBackup(values, p.type === 'configuration' ? undefined : d.moduleData);
                 const backupStatus=document.getElementById('backupLocalStatus');if(backupStatus)backupStatus.textContent='Backup restaurado. Reabrindo o aplicativo…';
                 showToast('⬆️ Backup validado e importado. Recarregando...');
                 setTimeout(()=>location.reload(),700);
-            } catch(err) { console.error(err);const backupStatus=document.getElementById('backupLocalStatus');if(backupStatus)backupStatus.textContent='Não foi possível restaurar esse arquivo. Confira o backup e a senha.'; showToast('❌ Backup inválido ou corrompido'); }
+            } catch (err) {
+                console.error(err);
+                const writeError = ['BACKUP_WRITE_FAILED', 'BACKUP_ROLLBACK_FAILED'].includes(err.code);
+                const message = writeError ? err.message : 'Não foi possível restaurar esse arquivo. Confira o backup e a senha.';
+                const backupStatus = document.getElementById('backupLocalStatus');
+                if (backupStatus) backupStatus.textContent = message;
+                showToast(message);
+            }
             finally { e.target.value=''; }
         }
 
