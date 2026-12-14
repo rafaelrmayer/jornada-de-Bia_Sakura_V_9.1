@@ -18,7 +18,9 @@ def build():
         'frame-src \'none\'; form-action \'self\'; base-uri \'self\'">\n'
         '    <meta name="robots" content="noindex, nofollow">\n'
         '    <style>\n'
-        '        [aria-labelledby="dataAccountTitle"], .support-sharing { display: none !important; }\n'
+        '        [aria-labelledby="dataAccountTitle"], .support-sharing, #experimentalCardsAdmin,'
+        ' #arasaacPicker > p:first-of-type, #arasaacPicker > label, #arasaacQuery,'
+        ' #arasaacSearch, #arasaacStatus, #arasaacResults { display: none !important; }\n'
         '    </style>\n'
     )
     notice = (
@@ -30,6 +32,16 @@ def build():
     if source.count(head) != 1 or source.count(main) != 1:
         raise RuntimeError("Revise os pontos de inserção do piloto no index.html.")
     html = source.replace(head, head + policy).replace(main, main + notice)
+    html = html.replace('id="voiceSelect"', 'id="voiceSelect" data-local-only="true"')
+    html = "\n".join(
+        line for line in html.split("\n")
+        if 'fonts.googleapis.com' not in line and 'fonts.gstatic.com' not in line
+        and '<option value="edge-francisca">' not in line
+    )
+    html = html.replace(
+        "Francisca usa internet e envia o texto ao serviço de voz. Para falar sem internet, escolha uma voz do aparelho.",
+        "O piloto usa apenas vozes locais disponíveis neste aparelho.",
+    )
 
     OUTPUT.mkdir(exist_ok=True)
     (OUTPUT / "index.html").write_text(html, encoding="utf-8")

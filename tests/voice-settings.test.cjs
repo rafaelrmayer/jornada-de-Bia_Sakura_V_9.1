@@ -4,11 +4,11 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync(require('node:path').join(__dirname, '../js/app.js'), 'utf8');
 
-function setup(saved, available) {
+function setup(saved, available, localOnly = false) {
   let voices = available;
   const select = {
-    value: 'default', options: [],
-    set innerHTML(value) { this.options = [{value: 'default'}, {value: 'edge-francisca'}]; this.value = 'default'; },
+    value: 'default', options: [], dataset: {localOnly: String(localOnly)},
+    set innerHTML(value) { this.options = [{value: 'default'}]; this.value = 'default'; },
     appendChild(option) { this.options.push(option); }
   };
   const writes = [];
@@ -46,4 +46,12 @@ test('mantém Francisca como preferência inicial e quando escolhida', () => {
     const app = setup(saved, [localVoice]);
     app.load(); assert.equal(app.select.value, 'edge-francisca');
   }
+});
+
+test('o piloto oferece somente vozes locais, mesmo com Francisca salva', () => {
+  const local = {...localVoice, localService: true};
+  const app = setup('edge-francisca', [local, {name: 'Voz remota', lang: 'pt-BR', localService: false}], true);
+  app.load();
+  assert.equal(app.select.value, 'default');
+  assert.deepEqual(app.select.options.map(option => option.value), ['default', local.name]);
 });
