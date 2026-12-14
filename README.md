@@ -81,6 +81,12 @@ O laboratório fica oculto para contas comuns e depende da autorização especí
 
 ## Privacidade, saúde e backups
 
+A [página de privacidade e licenças](https://rafaelrmayer.github.io/jornada-de-Bia_Sakura_V_9.1/privacy.html) explica
+quais dados ficam no aparelho, quais serviços recebem dados e como apagar ou exportar informações.
+O código e os materiais próprios usam a [PolyForm Noncommercial 1.0.0](LICENSE),
+com [aviso de autoria](NOTICE). Pictogramas e demais componentes de terceiros
+mantêm suas condições próprias.
+
 - Não há campos de CPF, endereço ou documentos no formulário de Saúde e cuidados.
 - Saúde permanece no aparelho e exige desbloqueio administrativo para acesso pela interface. Não é enviada à conta nem incluída nos novos backups gerais.
 - O importador descarta saúde de backups antigos. Arquivos já exportados anteriormente não são alterados por uma atualização do app.
