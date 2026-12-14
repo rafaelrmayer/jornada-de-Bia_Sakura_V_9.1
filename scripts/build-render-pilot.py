@@ -6,7 +6,7 @@ import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "dist-render-pilot"
-FILES = ("icon.svg", "manifest.json", "sw.js")
+FILES = ("icon.svg", "manifest.json", "sw.js", "privacy.html", "LICENSE", "NOTICE")
 DIRECTORIES = ("assets", "css", "icons", "js")
 
 

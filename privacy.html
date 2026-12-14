@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Privacidade e licenças · Jornada de Bia</title>
+    <style>
+        :root { color-scheme: light dark; }
+        body { margin: 0; font: 1rem/1.65 system-ui, sans-serif; }
+        main { max-width: 68ch; margin: auto; padding: 1.5rem 1rem 3rem; }
+        h1, h2 { line-height: 1.25; }
+        a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+    </style>
+</head>
+<body>
+<main>
+    <p><a href="./">Voltar à Jornada de Bia</a></p>
+    <h1>Privacidade e licenças</h1>
+    <p>Você pode usar a comunicação e os recursos locais sem criar uma conta.
+        Esta página explica o que fica no aparelho e o que os recursos online podem enviar.</p>
+
+    <h2>O que fica neste aparelho</h2>
+    <p>Cartões, frases, preferências, histórico de comunicação e aprendizado local
+        ficam no perfil do navegador. Dados de Saúde e cuidados ficam neste aparelho
+        e o aplicativo pede o PIN administrativo para mostrar ou editar esses dados.
+        O PIN protege a interface. Os dados locais do navegador não são criptografados pelo PIN.</p>
+    <p>As sugestões locais usam o histórico deste aparelho. Esse histórico não integra
+        uma base global de treinamento. Se o dispositivo for compartilhado, proteja o acesso
+        ao perfil do navegador.</p>
+
+    <h2>Conta Google e compartilhamento</h2>
+    <p>Entrar com o Google é opcional. Ao conectar a conta, o Google autentica a pessoa
+        e a Data API da Jornada de Bia valida a credencial e abre uma sessão do aplicativo.
+        A API é hospedada no Render e os dados da conta são armazenados em PostgreSQL no Neon.</p>
+    <p>Ao escolher guardar frases na conta, frases e categorias são enviadas à API.
+        Cartões e categorias da família podem ser compartilhados com pessoas convidadas,
+        de acordo com a permissão concedida. Saúde e cuidados, Jardim e relatórios ficam fora
+        desse compartilhamento. Revogar um convite ou acesso não apaga cópias já recebidas.</p>
+
+    <h2>Outros serviços online</h2>
+    <ul>
+        <li>Escolher a voz online Francisca Neural envia ao serviço de síntese o texto solicitado para leitura.
+            As vozes indicadas como locais usam os recursos do aparelho.</li>
+        <li>Buscar imagens no ARASAAC envia o termo digitado. Use palavras genéricas, como “água”.</li>
+        <li>Se estiver configurado, o laboratório administrativo pode enviar o período do dia
+            e o último cartão escolhido no próprio painel de demonstração ao pedir sugestões externas.</li>
+        <li>Links como WhatsApp levam a serviços de terceiros. A hospedagem e os serviços
+            acessados podem receber IP e informações técnicas da requisição. A versão pública
+            também solicita a fonte da interface ao Google Fonts.</li>
+    </ul>
+    <p>O piloto do Render desativa conta, compartilhamento e chamadas dos recursos online.
+        Use dados fictícios nesse ambiente.</p>
+
+    <h2>Apagar, exportar e restaurar</h2>
+    <p>Em <strong>Apoio</strong>, a opção de apagar os dados locais remove os registros
+        do aplicativo neste perfil. Limpar os dados do site no navegador também pode
+        removê-los. Dados da conta, arquivos já baixados e cópias compartilhadas são separados.</p>
+    <p>Os backups atuais por arquivo são protegidos por senha. A exportação geral
+        deixa Saúde e cuidados de fora. Existe um backup de saúde separado, também
+        protegido por senha. Relatórios são gerados no aparelho e podem incluir campos
+        de saúde que a pessoa responsável selecionar na prévia. Proteja e apague
+        separadamente os relatórios e arquivos que baixar.</p>
+
+    <h2>Licenças e créditos</h2>
+    <ul>
+        <li>Código e materiais próprios da Jornada de Bia, de Rafael Ricardo Mayer.
+            <a href="LICENSE">PolyForm Noncommercial 1.0.0</a> e
+            <a href="NOTICE">aviso de autoria</a>.</li>
+        <li>Pictogramas ARASAAC, de Sergio Palao, Governo de Aragão.
+            <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br">CC BY-NC-SA 4.0</a> e
+            <a href="https://arasaac.org/terms-of-use">condições do ARASAAC</a>.</li>
+        <li>Copo de água do Pequenas Girafas, de Rafael Ricardo Mayer.
+            <a href="assets/pequenas-girafas/NOTICE.txt">Aviso de autoria do Pequenas Girafas</a> e
+            <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a>.</li>
+    </ul>
+    <p>Essas licenças se aplicam aos materiais indicados. Serviços, vozes e outros
+        componentes de terceiros seguem os termos de seus fornecedores.</p>
+
+    <h2>Contato</h2>
+    <p>Para dúvidas sobre os dados ou o projeto, acesse o
+        <a href="https://github.com/rafaelrmayer">perfil do responsável pelo projeto</a>.
+        Evite publicar informações pessoais ou de saúde em espaços públicos.</p>
+</main>
+</body>
+</html>
