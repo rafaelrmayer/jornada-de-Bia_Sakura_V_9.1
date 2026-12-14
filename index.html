@@ -528,6 +528,22 @@
             <div class="bia-feature">
 <p id="wgStatus" class="bia-hint" role="status" aria-live="polite"></p>
 <div id="wgRoot"></div>
+<details id="cardPracticeBkt" class="support-block">
+    <summary>Praticar com cartões</summary>
+    <div class="support-block-body">
+        <p>Atividade opcional e experimental. A primeira escolha sem dica fica neste aparelho
+            e pode gerar uma sugestão para praticar novamente.</p>
+        <p id="cardPracticeSuggestion" hidden>Sugestão de prática: revisitar o cartão de água.</p>
+        <button type="button" class="wg-btn" id="cardPracticeStart">Começar atividade</button>
+        <div id="cardPracticeExercise" hidden>
+            <h3 id="cardPracticePrompt" tabindex="-1">Qual cartão mostra água?</h3>
+            <div id="cardPracticeChoices" class="pictogram-grid" role="group" aria-labelledby="cardPracticePrompt"></div>
+            <button type="button" class="wg-btn" id="cardPracticeHint">Quero uma dica</button>
+            <button type="button" class="wg-btn" id="cardPracticeCancel">Encerrar atividade</button>
+        </div>
+        <p id="cardPracticeFeedback" role="status" aria-atomic="true"></p>
+    </div>
+</details>
 <button type="button" class="wg-btn" id="wgSummaryToggle" aria-expanded="false" aria-controls="wgSummary">📋 Resumo para a fono</button>
 <section id="wgSummary" hidden aria-label="Resumo semanal para a fono"></section>
 </div></section>
@@ -1278,6 +1294,7 @@
     <script src="js/accessibility-v9-2-9.js"></script>
     <script src="js/word-practice.js"></script>
     <script src="js/word-goals.js"></script>
+    <script src="js/card-practice-bkt.js"></script>
     <script src="js/word-report.js?v=identificacao"></script>
     <script src="js/word-summary.js?v=identificacao"></script>
     <script src="js/data-api-client.js"></script>
