@@ -74,3 +74,31 @@ test('Escape fecha o diálogo sem apagar a frase e Enter fica com o controle em 
     handler({key: 'Escape'});
     assert.equal(cleared, 1);
 });
+
+test('o editor abre com foco no título e devolve o foco ao botão recriado após salvar', () => {
+    const callOrder = [];
+    const editor = {
+        open: false,
+        classList: {add() {}, remove() {}},
+        showModal() { this.open = true; callOrder.push('modal'); },
+        close() { this.open = false; },
+    };
+    const oldButton = {isConnected: false};
+    const newButton = {
+        isConnected: true, dataset: {editSymbolId: 'cartao'},
+        getClientRects: () => [{}], focus: () => callOrder.push('botão'),
+    };
+    const context = vm.createContext({
+        symbolModal: editor, symbolModalOpener: null, editingSymbolId: 'cartao',
+        addSymbolBtn: null, oldButton, setEmojiPickerOpen() {},
+        document: {
+            getElementById: id => id === 'symbolModalTitle' ? {focus: () => callOrder.push('título')} : {},
+            querySelectorAll: () => [newButton],
+        },
+    });
+    const open = app.slice(app.indexOf('        function showSymbolModal('), app.indexOf('        function openAddSymbol('));
+    const close = app.slice(app.indexOf('        function closeSymbolModal('), app.indexOf('        function saveSymbol('));
+    vm.runInContext(open + close + '\nshowSymbolModal(oldButton); closeSymbolModal();', context);
+    assert.deepEqual(callOrder, ['modal', 'título', 'botão']);
+    assert.equal(editor.open, false);
+});
