@@ -1,4 +1,4 @@
-const CACHE = 'jornada-bia-sakura-v9-6-81-historico';
+const CACHE = 'jornada-bia-sakura-v9-6-82-privacidade';
 const CORE = [
   './', './privacy.html', './LICENSE', './NOTICE',
   './index.html', './js/original-pictograms.js',

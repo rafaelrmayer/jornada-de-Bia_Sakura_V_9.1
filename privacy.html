@@ -7,7 +7,7 @@
     <style>
         :root { color-scheme: light dark; }
         body { margin: 0; font: 1rem/1.65 system-ui, sans-serif; }
-        main { max-width: 68ch; margin: auto; padding: 1.5rem 1rem 3rem; }
+        main { overflow-wrap: anywhere; max-width: 68ch; margin: auto; padding: 1.5rem 1rem 3rem; }
         h1, h2 { line-height: 1.25; }
         a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
     </style>
@@ -19,6 +19,26 @@
     <p>Você pode usar a comunicação e os recursos locais sem criar uma conta.
         Esta página explica o que fica no aparelho e o que os recursos online podem enviar.</p>
 
+    <h2>Para quem usa os cartões</h2>
+    <p>Você escolhe o que quer dizer. O aplicativo pode lembrar suas escolhas para sugerir
+        frases. Você pode ignorar uma sugestão. Se quiser parar de guardar essas escolhas,
+        peça ajuda a um adulto de confiança para pausar o aprendizado.</p>
+    <p>Quem usa o mesmo aparelho pode ver suas mensagens. Na versão de teste, invente
+        nomes e histórias. Não coloque sua foto, seu telefone ou informações sobre sua saúde.
+        Se algo incomodar você, pare e peça ajuda.</p>
+
+    <h2>Antes de testar no piloto do Render</h2>
+    <p><strong>Use somente dados fictícios.</strong> O piloto serve para testar a comunicação,
+        a acessibilidade e o funcionamento sem internet. Não use dados reais de crianças
+        ou familiares, mesmo nos campos opcionais. As orientações abaixo sobre conta,
+        busca online de imagens e voz Francisca valem para versões com esses serviços ativos.</p>
+    <p>No piloto, a conta Google, a sincronização familiar, a busca online do ARASAAC
+        e a voz Francisca estão desativadas. Ao acessar o site, a hospedagem pode receber
+        seu IP e dados técnicos do navegador. Links externos, ligações e o WhatsApp continuam
+        disponíveis. Em testes, não ligue nem envie mensagens a terceiros.</p>
+    <p>Rafael Ricardo Mayer, em nome próprio, é o controlador das operações de tratamento
+        que decide no piloto. <a href="#direitos">Veja como fazer um pedido de privacidade</a>.</p>
+
     <h2>O que fica neste aparelho</h2>
     <p>Cartões, frases, preferências, histórico de comunicação e aprendizado local
         ficam no perfil do navegador. Dados de Saúde e cuidados ficam neste aparelho
@@ -27,6 +47,15 @@
     <p>As sugestões locais usam o histórico deste aparelho. Esse histórico não integra
         uma base global de treinamento. Se o dispositivo for compartilhado, proteja o acesso
         ao perfil do navegador.</p>
+
+    <p>O perfil pode conter nome e foto. Os contatos ajudam a pedir apoio. A ficha de saúde
+        registra cuidados indicados pela família. Mesmo uma frase, uma rotina ou um registro de
+        emoção pode revelar informações sobre saúde. Use apenas o necessário e proteja o aparelho
+        com bloqueio de tela. Em aparelhos compartilhados, prefira um perfil de navegador separado.</p>
+    <p>O histórico mantém até 50 mensagens salvas e o registro de emoções, até 30 entradas.
+        Ao atingir esses limites, novos registros substituem os mais antigos. Esses limites
+        não são prazos em dias. Perfil, contatos e ficha de saúde podem permanecer no navegador
+        até serem alterados ou apagados. O navegador também pode remover dados locais.</p>
 
     <h2>Memória de frases e sugestões</h2>
     <p>O aplicativo usa as sequências de símbolos, as frases escolhidas, os horários,
@@ -85,8 +114,7 @@
             acessados podem receber IP e informações técnicas da requisição. A versão pública
             também solicita a fonte da interface ao Google Fonts.</li>
     </ul>
-    <p>O piloto do Render desativa conta, compartilhamento e chamadas dos recursos online.
-        Use dados fictícios nesse ambiente.</p>
+
 
     <h2>Apagar, exportar e restaurar</h2>
     <p>Em <strong>Apoio</strong>, a opção de apagar os dados locais remove os registros
@@ -97,6 +125,23 @@
         protegido por senha. Relatórios são gerados no aparelho e podem incluir campos
         de saúde que a pessoa responsável selecionar na prévia. Proteja e apague
         separadamente os relatórios e arquivos que baixar.</p>
+
+    <h2 id="direitos">Seus direitos e contato privado</h2>
+    <p>Você ou seu representante legal pode escrever gratuitamente a Rafael Ricardo Mayer em
+        <a href="mailto:rafael10mayer@gmail.com">rafael10mayer@gmail.com</a>.
+        Informe qual versão usou e o que deseja resolver. Por exemplo, “Quero saber quais
+        dados meus estão com o projeto”. O endereço de e-mail e o conteúdo do pedido serão
+        usados para atender à solicitação.</p>
+    <p><strong>Não envie PIN, senha, backup, laudo, foto ou ficha da criança.</strong>
+        Não publique dados pessoais no GitHub. Se for preciso confirmar a representação
+        legal, combine primeiro uma forma segura de fazer isso.</p>
+    <p>Você pode pedir confirmação, acesso, correção e informações sobre compartilhamento.
+        Conforme o caso, pode solicitar portabilidade, anonimização, bloqueio ou eliminação,
+        manifestar oposição e revogar o consentimento. Pode também pedir informações sobre
+        a possibilidade de recusar o consentimento e as consequências dessa escolha.</p>
+    <p>O projeto não consegue apagar à distância o que está apenas no seu navegador.
+        Podemos orientar a limpeza local. Se a resposta não resolver seu pedido, você pode
+        apresentar uma petição à <a href="https://www.gov.br/anpd/pt-br" rel="noreferrer">ANPD</a>.</p>
 
     <h2>Licenças e créditos</h2>
     <ul>
@@ -113,10 +158,6 @@
     <p>Essas licenças se aplicam aos materiais indicados. Serviços, vozes e outros
         componentes de terceiros seguem os termos de seus fornecedores.</p>
 
-    <h2>Contato</h2>
-    <p>Para dúvidas sobre os dados ou o projeto, acesse o
-        <a href="https://github.com/rafaelrmayer">perfil do responsável pelo projeto</a>.
-        Evite publicar informações pessoais ou de saúde em espaços públicos.</p>
 </main>
 </body>
 </html>

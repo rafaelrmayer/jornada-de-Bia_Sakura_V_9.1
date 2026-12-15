@@ -81,6 +81,8 @@ O laboratório fica oculto para contas comuns e depende da autorização especí
 
 ## Privacidade, saúde e backups
 
+Consulte o [registro de privacidade do piloto](docs/privacidade-piloto.md) para revisar o uso de dados fictícios, o atendimento de pedidos e a resposta a incidentes.
+
 A [página de privacidade e licenças](https://rafaelrmayer.github.io/jornada-de-Bia_Sakura_V_9.1/privacy.html) explica
 quais dados ficam no aparelho, quais serviços recebem dados e como apagar ou exportar informações.
 O código e os materiais próprios usam a [PolyForm Noncommercial 1.0.0](LICENSE),

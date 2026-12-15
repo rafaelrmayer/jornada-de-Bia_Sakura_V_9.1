@@ -1,0 +1,45 @@
+const {chromium} = require('playwright');
+const assert = require('node:assert/strict');
+
+(async () => {
+  const browser = await chromium.launch({executablePath:process.env.BIA_CHROMIUM_PATH || undefined});
+  try {
+    const site = new URL(process.env.BIA_TEST_SITE || 'http://127.0.0.1:8189/');
+    const context = await browser.newContext({viewport:{width:320,height:568}});
+    const external = new Set();
+    context.on('request', req => {
+      const url = new URL(req.url());
+      if (/^https?:$/.test(url.protocol) && url.origin !== site.origin) external.add(url.origin);
+    });
+    const page = await context.newPage();
+    await page.goto(site.href);
+    await page.waitForFunction(() => navigator.serviceWorker.controller);
+    assert.equal(await page.locator('#voiceSelect').getAttribute('data-local-only'), 'true');
+    assert.equal(await page.locator('#voiceSelect option[value="edge-francisca"]').count(),0);
+    await page.evaluate(async () => {
+      setGuardianMode(true);
+      for (const el of document.querySelectorAll('[id^=page-]')) {
+        showPage(el.id.slice(5));
+        await new Promise(requestAnimationFrame);
+      }
+      showPage('home');
+    });
+    const notice = page.getByRole('link',{name:'Privacidade e contato'});
+    assert.ok(await notice.isVisible());
+    await context.setOffline(true);
+    await notice.click();
+    await page.waitForURL('**/privacy.html');
+    await page.reload();
+    assert.equal(await page.locator('a[href^="mailto:"]').getAttribute('href'),'mailto:rafael10mayer@gmail.com');
+    assert.match(await page.locator('main').innerText(),/Use somente dados fictícios/);
+    await page.locator('a[href="#direitos"]').click();
+    assert.ok(await page.locator('#direitos').isVisible());
+    for (const width of [320,360,844]) {
+      await page.setViewportSize({width,height:568});
+      await page.evaluate(() => document.documentElement.style.fontSize='200%');
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    assert.deepEqual([...external],[]);
+    console.log('OK — aviso do piloto, navegação local, política offline, contato e ampliação.');
+  } finally { await browser.close(); }
+})();
