@@ -121,6 +121,15 @@
             'Outra alergia'
         ];
 
+        // Marcadores sem dados pessoais permitem detectar exclusões mesmo em abas suspensas.
+        const resetVersion = StorageService.getItem('resetVersion');
+        let healthVersion = StorageService.getItem('healthVersion');
+        const sessionVersionKey = 'jornadaBia:sessionVersion';
+        if (sessionStorage.getItem(sessionVersionKey) !== resetVersion) {
+            StorageService.clearSession();
+        }
+        if (resetVersion) sessionStorage.setItem(sessionVersionKey, resetVersion);
+
         let medicalData = StorageService.getJSON('medicalData', defaultMedical) || defaultMedical;
 
         // ============================================
@@ -902,6 +911,60 @@
         // FUNÇÕES MÉDICAS (NOVA VERSÃO)
         // ============================================
 
+        function deletionVersion() {
+            return crypto.getRandomValues(new Uint32Array(4)).join('-');
+        }
+
+        // Serializa a gravação final com as exclusões. Não segure o bloqueio
+        // durante a leitura de arquivos ou a digitação de senhas.
+        function withHealthLock(action) {
+            return navigator.locks?.request
+                ? navigator.locks.request('jornadaBia:health', action)
+                : action();
+        }
+
+        function discardHealthForm() {
+            medicalData = defaultMedical;
+            closeAllergiesModal();
+            selectedAllergies = [];
+            document.getElementById('allergiesSearch').value = '';
+            allergiesList.replaceChildren();
+            document.getElementById('medicalBackupForm')?.reset();
+            document.getElementById('medicalBackupStatus').textContent = '';
+            document.querySelector('dialog.wg-review')?.remove();
+            document.getElementById('wgPrintReport')?.remove();
+            document.body.classList.remove('wg-printing');
+            renderMedical();
+        }
+
+        let resetting = false;
+        function syncDeletions() {
+            if (resetting) return false;
+            if (resetVersion !== StorageService.getItem('resetVersion')) {
+                resetting = true;
+                setGuardianMode(false);
+                StorageService.clearSession();
+                discardHealthForm();
+                location.reload();
+                return false;
+            }
+            const latest = StorageService.getItem('healthVersion');
+            if (latest !== healthVersion) {
+                healthVersion = latest;
+                discardHealthForm();
+                showToast('Dados de saúde apagados em outra aba.');
+                return false;
+            }
+            return true;
+        }
+        window.addEventListener('storage', event => {
+            if (event.key === null || ['jornadaBia:resetVersion','jornadaBia:healthVersion'].includes(event.key)) syncDeletions();
+        });
+        window.addEventListener('pageshow', syncDeletions);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) syncDeletions();
+        });
+
         function renderMedical() {
 
             document.getElementById('medSupportLevel').value = medicalData.supportLevel || '';
@@ -915,14 +978,14 @@
         }
 
         window.JBHealthCare={getFields(){
-            if(!guardianUnlocked||!SecurityService.isUnlocked())return [];
+            if(!guardianUnlocked||!SecurityService.isUnlocked()||!syncDeletions())return [];
             const sp=medicalData.sensoryPreferences||{};
             const senses=[['sound','Sons'],['light','Luzes'],['touch','Contato físico'],['smells','Cheiros'],['crowds','Ambientes cheios'],['fabrics','Tecidos/roupas']].filter(([k])=>sp[k]).map(([,label])=>label);
             return [['allergies','Alergias',Array.isArray(medicalData.allergies)?medicalData.allergies.join(', '):medicalData.allergies],['supportLevel','Nível de suporte informado',medicalData.supportLevel],['signal','Como sinaliza',medicalData.signal],['gesture','Qual é o gesto',medicalData.gesture],['meaning','Significado segundo o responsável',medicalData.meaning],['sensoryBothers','O que incomoda',[senses.join(', '),medicalData.sensoryBothers].filter(Boolean).join(' — ')],['sensoryHelps','O que ajuda',[...(Array.isArray(sp.helps)?sp.helps:[]),medicalData.sensoryHelps].filter(Boolean).join(' — ')],['care','Cuidados no atendimento',medicalData.care],['updatedAt','Atualizado pelo responsável',medicalData.updatedAt?new Date(medicalData.updatedAt).toLocaleString('pt-BR'):'']].filter(([, ,value])=>typeof value==='string'&&value.trim()).map(([key,label,value])=>({key,label,value}));
         }};
 
-        function saveMedicalData() {
-            if (!requireAdminAccess()) return;
+        function saveMedicalData(expectedVersion) {
+            if (!requireAdminAccess() || expectedVersion !== healthVersion) return;
 
             const supportLevel = document.getElementById('medSupportLevel').value;
             const allergies = document.getElementById('medAllergies').value.split(',').map(v => v.trim()).filter(Boolean);
@@ -2104,7 +2167,13 @@
             if (!confirm('Isso apaga dados de saúde, histórico, símbolos, responsáveis, preferências e aprendizado local. A conta na nuvem e os backups baixados permanecem. Confirmar?')) return;
             // Apaga somente dados pertencentes à Jornada de Bia; preserva outras aplicações
             // que compartilhem a mesma origem. Também encerra a sessão de responsáveis.
-            const localCleared = StorageService.clear();
+            withHealthLock(clearConfirmedData);
+        }
+
+        function clearConfirmedData() {
+            if (!requireAdminAccess()) return;
+            const localCleared = StorageService.clear() &&
+                StorageService.setItem('resetVersion', deletionVersion());
             // Encerra também o estado de segurança em memória (timer/modo responsável).
             try { window.JornadaBiaSecurity?.lock?.(); } catch (e) { /* falha será refletida pela limpeza de sessão */ }
             const sessionCleared = StorageService.clearSession();
@@ -2382,7 +2451,10 @@
             emojiPickerToggle.focus();
             playClickSound();
         });
-        medicalSaveBtn.addEventListener('click', saveMedicalData);
+        medicalSaveBtn.addEventListener('click', () => {
+            const expectedVersion = healthVersion;
+            withHealthLock(() => saveMedicalData(expectedVersion));
+        });
 
         const medicalBackupForm = document.getElementById('medicalBackupForm');
         if (medicalBackupForm) {
@@ -2396,6 +2468,10 @@
             medicalBackupForm.addEventListener('submit', async event => {
                 event.preventDefault();
                 if (controls.disabled || !requireAdminAccess()) return;
+                const expectedVersion = healthVersion;
+                const accessRevision = guardianAccessRevision;
+                const stillCurrent = () => requireAdminAccess() &&
+                    expectedVersion === healthVersion && accessRevision === guardianAccessRevision;
                 const restoring = event.submitter?.value === 'restore';
                 const file = fileInput.files[0];
                 const saved = StorageService.getItem('medicalData');
@@ -2416,29 +2492,32 @@
                 status.textContent = restoring ? 'Verificando o backup de saúde…' : 'Preparando o backup de saúde…';
                 try {
                     if (!restoring) {
-                        const downloaded = await BackupService.exportHealth(JSON.parse(saved), password, requireAdminAccess);
+                        const downloaded = await BackupService.exportHealth(JSON.parse(saved), password, stillCurrent);
                         if (downloaded) status.textContent = 'Backup de saúde baixado. Guarde a senha separadamente.';
                         return;
                     }
 
                     const restored = await BackupService.readHealth(file, password);
-                    if (!requireAdminAccess()) return;
+                    if (!stillCurrent()) return;
                     if (!confirm('Substituir os dados de Saúde e cuidados neste aparelho pelos dados do arquivo?')) {
                         status.textContent = 'Restauração cancelada.';
                         return;
                     }
-                    if (StorageService.getItem('medicalData') !== saved) {
-                        status.textContent = 'Os dados de saúde mudaram durante a restauração. Revise os dados atuais e tente novamente.';
-                        return;
-                    }
-                    if (!StorageService.setJSON('medicalData', restored)) {
-                        status.textContent = 'Não foi possível salvar os dados de saúde neste aparelho.';
-                        return;
-                    }
-                    medicalData = restored;
-                    renderMedical();
-                    fileInput.value = '';
-                    status.textContent = 'Dados de saúde restaurados. Confira os campos antes de usá-los.';
+                    await withHealthLock(() => {
+                        if (!stillCurrent()) return;
+                        if (StorageService.getItem('medicalData') !== saved) {
+                            status.textContent = 'Os dados de saúde mudaram durante a restauração. Revise os dados atuais e tente novamente.';
+                            return;
+                        }
+                        if (!StorageService.setJSON('medicalData', restored)) {
+                            status.textContent = 'Não foi possível salvar os dados de saúde neste aparelho.';
+                            return;
+                        }
+                        medicalData = restored;
+                        renderMedical();
+                        fileInput.value = '';
+                        status.textContent = 'Dados de saúde restaurados. Confira os campos antes de usá-los.';
+                    });
                 } catch {
                     status.textContent = restoring
                         ? 'Não foi possível abrir este backup de saúde. Confira o arquivo e a senha.'
@@ -2452,13 +2531,18 @@
             erase.addEventListener('click', () => {
                 if (erase.disabled || !requireAdminAccess()) return;
                 if (!confirm('Apagar todos os dados de Saúde e cuidados salvos neste aparelho?')) return;
-                if (!StorageService.removeItem('medicalData')) {
-                    status.textContent = 'Não foi possível apagar os dados de saúde neste aparelho.';
-                    return;
-                }
-                medicalData = defaultMedical;
-                renderMedical();
-                status.textContent = 'Dados de saúde apagados deste aparelho.';
+                const expectedVersion = healthVersion;
+                withHealthLock(() => {
+                    if (!requireAdminAccess() || expectedVersion !== healthVersion) return;
+                    const next = deletionVersion();
+                    if (!StorageService.removeItem('medicalData') || !StorageService.setItem('healthVersion', next)) {
+                        status.textContent = 'Não foi possível concluir a exclusão em todas as abas.';
+                        return;
+                    }
+                    healthVersion = next;
+                    discardHealthForm();
+                    status.textContent = 'Dados de saúde apagados deste aparelho.';
+                });
             });
 
             document.addEventListener('bia:admin-access-changed', () => {
@@ -2863,7 +2947,7 @@
         }
         async function exportBackup(options = {}) {
             if (!requireAdminAccess()) return;
-            const revision=guardianAccessRevision,canContinue=()=>guardianUnlocked&&SecurityService.isUnlocked()&&revision===guardianAccessRevision;
+            const revision=guardianAccessRevision,canContinue=()=>syncDeletions()&&guardianUnlocked&&SecurityService.isUnlocked()&&revision===guardianAccessRevision;
             try {
                 const payload = collectBackupData();
                 const password = prompt('Crie uma senha para proteger este backup (mínimo 8 caracteres):');
@@ -2881,7 +2965,7 @@
 
         async function importBackupFile(e){
             if (!requireAdminAccess()) return;
-            const revision=guardianAccessRevision,canContinue=()=>guardianUnlocked&&SecurityService.isUnlocked()&&revision===guardianAccessRevision;
+            const revision=guardianAccessRevision,canContinue=()=>syncDeletions()&&guardianUnlocked&&SecurityService.isUnlocked()&&revision===guardianAccessRevision;
             const file=e.target.files?.[0]; if(!file)return;
             try {
                 const p=await BackupService.readAndValidate(file);
@@ -2955,6 +3039,7 @@
 
 
         function requireAdminAccess() {
+            if (!syncDeletions()) return false;
             if (guardianUnlocked && SecurityService.isUnlocked()) return true;
             if (guardianUnlocked) setGuardianMode(false);
             showToast('🔐 Ação protegida: desbloqueie em Configurações');

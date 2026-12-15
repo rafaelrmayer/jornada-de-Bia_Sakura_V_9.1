@@ -60,6 +60,7 @@ await p.locator('#medGesture').fill('Aponta para a cabeça');
 await p.locator('#medMeaning').fill('Pode indicar dor de cabeça, segundo o responsável');
 await p.locator('#medSensoryHelps').fill('Silêncio e pausas');
 await p.locator('#medicalSaveBtn').click();
+await p.waitForFunction(() => document.getElementById('medicalUpdated').textContent.includes('Última atualização'), null, {timeout:5000});
 assert.match(await p.locator('#medicalUpdated').innerText(),/Última atualização/);
 assert.equal(await p.evaluate(()=>JSON.parse(StorageService.getItem('medicalData')).gesture),'Aponta para a cabeça');
 await nav('word-goals');await p.locator('#wgSummaryToggle').click();
