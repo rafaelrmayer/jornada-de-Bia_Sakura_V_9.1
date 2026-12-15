@@ -2856,7 +2856,12 @@
                 if(!await BackupService.export(payload, { configurationOnly: !!options.configurationOnly, password,canDownload:canContinue }))return;
                 const backupStatus=document.getElementById('backupLocalStatus');if(backupStatus)backupStatus.textContent='Arquivo de backup gerado. Guarde a senha separadamente.';
                 showToast(options.configurationOnly ? '⬇️ Backup de configuração exportado' : '⬇️ Backup completo exportado');
-            } catch (err) { console.error(err);const backupStatus=document.getElementById('backupLocalStatus');if(backupStatus)backupStatus.textContent='Não foi possível gerar o backup. Confira a senha e tente novamente.'; showToast('❌ Não foi possível exportar o backup'); }
+            } catch (err) {
+                const message=err.code==='BACKUP_TOO_LARGE'?err.message:'Não foi possível gerar o backup. Confira os dados e a senha.';
+                const status=document.getElementById('backupLocalStatus');
+                if(status)status.textContent=message;
+                showToast(message);
+            }
         }
 
         async function importBackupFile(e){
@@ -2896,7 +2901,7 @@
                 setTimeout(()=>location.reload(),700);
             } catch (err) {
                 console.error(err);
-                const writeError = ['BACKUP_WRITE_FAILED', 'BACKUP_ROLLBACK_FAILED'].includes(err.code);
+                const writeError = ['BACKUP_WRITE_FAILED', 'BACKUP_ROLLBACK_FAILED', 'BACKUP_TOO_LARGE'].includes(err.code);
                 const message = writeError ? err.message : 'Não foi possível restaurar esse arquivo. Confira o backup e a senha.';
                 const backupStatus = document.getElementById('backupLocalStatus');
                 if (backupStatus) backupStatus.textContent = message;
