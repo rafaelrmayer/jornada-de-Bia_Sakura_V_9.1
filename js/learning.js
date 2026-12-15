@@ -56,5 +56,5 @@
             throw error;
         }
     }
-    root.BiaLearning={rank,recent,adjust,clear};
+    root.BiaLearning={rank,recent,adjust,clear,sharedKeys:new Set(Object.values(groups).flat())};
 })(window);
