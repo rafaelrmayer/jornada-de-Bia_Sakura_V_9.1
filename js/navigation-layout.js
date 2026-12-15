@@ -13,5 +13,14 @@
     if (banner) observer.observe(banner);
   }
   window.addEventListener('resize', update);
+  // Ao navegar por Tab, mantenha o foco acima dos atalhos e da barra fixa.
+  document.addEventListener("focusin", ({target}) => {
+    if (target.tabIndex < 0 || !target.matches(":focus-visible") || target.closest("dialog, [role=dialog], #quickContactFab, #installBanner, #sosBtn, .visual-bottom-nav")) return;
+    const limit = (banner?.offsetHeight ? banner : nav)?.getBoundingClientRect().top ?? innerHeight;
+    const rect = target.getBoundingClientRect();
+    if (rect.bottom > limit - 84 || rect.top < 0) {
+      target.scrollIntoView({block:"center", inline:"nearest", behavior:"instant"});
+    }
+  });
   update();
 })();
