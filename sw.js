@@ -1,4 +1,4 @@
-const CACHE = 'jornada-bia-sakura-v9-6-76-backup';
+const CACHE = 'jornada-bia-sakura-v9-6-77-pictogramas';
 const CORE = [
   './', './privacy.html', './LICENSE', './NOTICE',
   './index.html', './js/original-pictograms.js',
@@ -44,6 +44,10 @@ const CORE = [
   './icons/feel.svg',
   './icons/add.svg'
 ];
+// O Render varia imagens por Accept. Só os pictogramas estáticos do catálogo
+// podem reutilizar a resposta pré-carregada com outro cabeçalho.
+const catalogImages = new Set(CORE.filter(path => path.startsWith('./assets/arasaac/') && path.endsWith('.png'))
+  .map(path => new URL(path, self.registration.scope).href));
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE)
     .then(cache => cache.addAll([...new Set(CORE)].map(url => new Request(url, { cache: 'reload' }))))
@@ -68,7 +72,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   e.respondWith(
-    caches.match(e.request, {cacheName:CACHE}).then(cached => cached || fetch(e.request).then(r => {
+    caches.match(e.request, {cacheName:CACHE, ignoreVary:catalogImages.has(url.href)}).then(cached => cached || fetch(e.request).then(r => {
       if (r.ok && new URL(e.request.url).origin === location.origin) {
         const clone = r.clone();
         caches.open(CACHE).then(c => c.put(e.request, clone));
