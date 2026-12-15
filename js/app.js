@@ -160,7 +160,6 @@
             }
             recordSequence(symbols) {
                 if(!symbols.length)return;
-                this.interactions++;
                 const ids=symbols.map(s=>s.id);
                 for(let n=1;n<=Math.min(3,ids.length-1);n++){
                     for(let i=0;i+n<ids.length;i++){
@@ -177,7 +176,8 @@
             }
             recordPhrase(text){
                 if(!text)return;
-                this.phraseUsage[text]=(this.phraseUsage[text]||0)+1;
+                const count=this.phraseUsage[text];
+                Object.defineProperty(this.phraseUsage,text,{value:(Number.isSafeInteger(count)?count:0)+1,enumerable:true,writable:true,configurable:true});
                 this.interactions++;
                 this.saveToStorage(); this.updateStats();
             }
@@ -361,8 +361,7 @@
             }
             save(){
                 try{
-                    const entries=Object.entries(this.data).sort((a,b)=>b[1].count-a[1].count).slice(0,500);
-                    this.data=Object.fromEntries(entries);
+                    this.data=BiaLearning.recent(this.data,500);
                     StorageService.setItem('predictivePhraseData',JSON.stringify(this.data));
                 }catch(e){}
             }
@@ -374,7 +373,7 @@
                 const hours=[new Date().getHours()];
                 const key=this.key(ids);
                 const old=this.data[key]||{count:0,text:text,emoji:symbols.map(s=>s.emoji).join(' '),hours:[]};
-                old.count++;
+                old.count++; old.lastUsed=Date.now();
                 old.text=text;
                 old.emoji=symbols.map(s=>s.emoji).join(' ');
                 old.hours=Array.isArray(old.hours)?old.hours:[];
@@ -396,7 +395,7 @@
                     const prefix=seq.slice(0,ids.length);
                     if(ids.length && prefix.join('|')!==ids.join('|'))continue;
                     const hourBonus=Array.isArray(v.hours)&&v.hours.includes(now)?2:0;
-                    const score=(v.count*3)+hourBonus+(ids.length*2);
+                    const score=contextBrain.weight(v.text,BiaLearning.rank(v.count,v.lastUsed)*3+hourBonus+ids.length*2);
                     const symbols=seq.map(id=>symbolsData.find(s=>s.id===id)).filter(Boolean);
                     if(symbols.length===seq.length)rows.push({text:v.text,emoji:v.emoji,symbols,score,count:v.count});
                 }
@@ -411,7 +410,7 @@
                     if(ids.length && seq.slice(0,ids.length).join('|')!==ids.join('|'))continue;
                     const h=Array.isArray(v.hours)&&v.hours.includes(now)?4:0;
                     const ctx=(v.contexts||{}); const c=ctx[[env,bucket,intent||'nenhuma'].join('|')]||0;
-                    const score=(v.count||0)*3+h+c*5+ids.length*2;
+                    const score=contextBrain.weight(v.text,BiaLearning.rank(v.count,v.lastUsed)*3+h+Math.log2(1+c)*5+ids.length*2);
                     const symbols=seq.map(id=>symbolsData.find(s=>s.id===id)).filter(Boolean);
                     if(symbols.length===seq.length)rows.push({text:v.text,emoji:v.emoji,symbols,score,count:v.count});
                 }
@@ -432,7 +431,45 @@
         class ContextBrain {
             constructor(){
                 this.environment=StorageService.getItem('environmentContext')||'auto';
-                this.lastPrediction=''; this.lastScore=0; this.randomForestModel=null; this.randomForestSignature=''; this.neuralModel=null; this.neuralSignature=''; this.load();
+                this.lastPrediction='';
+                this.request=0;
+                this.load();
+            }
+            voteKey(text){return JSON.stringify([this.contextKey(),selectedSymbols.map(s=>s.id),text]);}
+            weight(text,score){return BiaLearning.adjust(score,aiFeedback.votes,this.voteKey(text));}
+            stop(){
+                this.request++;
+                this.worker?.terminate();
+                this.worker=null;
+            }
+            observe(){
+                const memory=window.JornadaContextRecords.summary(this.stats);
+                const panel=document.getElementById('biaAssistantSummary');
+                const stats=document.getElementById('biaAiStats');
+                if(stats)stats.textContent=memory.verifiedChoices+' escolhas registradas · '+memory.legacyRows+' registros antigos sem contagem verificada.';
+                if(!panel)return;
+                if(memory.rows<8||memory.classes<2){
+                    panel.textContent='Comparação em observação. São necessários 8 registros distintos e 2 frases.';
+                    return;
+                }
+                const id=++this.request;
+                const unavailable=()=>{
+                    if(id!==this.request)return;
+                    this.stop();
+                    panel.textContent='Comparação indisponível. A comunicação continua disponível.';
+                };
+                try{
+                    const fresh=!this.worker;
+                    if(fresh)this.worker=new Worker('js/learning-worker.js');
+                    this.worker.onerror=unavailable;
+                    this.worker.onmessage=({data})=>{
+                        if(data.id!==this.request)return;
+                        panel.textContent='Em observação · Random Forest — '+(data.rf||'indisponível')+' · Rede neural — '+(data.nn||'indisponível');
+                    };
+                    panel.textContent='Comparando modelos em segundo plano…';
+                    const seq=selectedSymbols.map(s=>s.id).join(',')||'none';
+                    this.worker.postMessage({id,key:this.contextKey()+'|'+seq,records:fresh?this.trainingRecords():undefined});
+                }catch{unavailable();}
             }
             load(){try{const data=JSON.parse(StorageService.getItem('contextBrainData')||'{}');this.stats=data&&typeof data==='object'&&!Array.isArray(data)?data:{};}catch(e){this.stats={};}}
             save(){try{StorageService.setItem('contextBrainData',JSON.stringify(this.stats));}catch(e){}}
@@ -449,7 +486,7 @@
                 const key=this.contextKey(), rows=[];
                 for(const v of Object.values(this.trainingRecords())){
                     if(!v.contextKey.startsWith(key+'|')) continue;
-                    if(v?.text) rows.push({text:v.text,count:v.count||1,score:(v.count||1)*4});
+                    if(v?.text) rows.push({text:v.text,count:v.count||1,score:this.weight(v.text,BiaLearning.rank(v.count,v.lastUsed)*4)});
                 }
                 return rows.sort((a,b)=>b.score-a.score);
             }
@@ -458,67 +495,25 @@
                 const time=this.timeLabel(), env=this.environmentLabel(), intent=this.intentLabel();
                 const learned=predictiveEngine.suggestContextual(selectedSymbols,this.environment,time,selectedIntent,4);
                 const contextual=this.candidateRows();
-                const fallback=getContextualPhrases();
+                const fallback=getContextualPhrases().sort((a,b)=>this.weight(b,1)-this.weight(a,1));
                 let prediction=learned[0]?.text||contextual[0]?.text||fallback[0]||'';
                 if(selectedSymbols.length && !learned.length){const generated=phraseGenerator.generatePhrase(selectedSymbols);if(generated)prediction=generated.text;}
                 const score=learned[0]?.score||0;
-                // Random Forest experimental, local-only. Reuse the model until local learning data changes.
-                // Observação: o resultado não substitui a frase do motor contextual.
-                try {
-                    const records = this.trainingRecords();
-                    const recordCount = Object.values(records).filter(v => v && typeof v === 'object' && typeof v.text === 'string' && v.text.trim()).length;
-                    if (window.JornadaRandomForest && recordCount >= 8) {
-                        const signature = window.JornadaContextRecords.signature(this.stats);
-                        if (!this.randomForestModel || this.randomForestSignature !== signature) {
-                            const rf = new window.JornadaRandomForest({trees: 21, seed: 731});
-                            const trained = rf.train(records);
-                            this.randomForestModel = trained.ready ? rf : null;
-                            this.randomForestSignature = signature;
-                        }
-                        const seq = selectedSymbols.map(s=>s.id).join(',') || 'none';
-                        const rfResult = this.randomForestModel?.predict(this.contextKey() + '|' + seq, {seq});
-                        // V8: Random Forest em observação até consenso e validação.
-                    } else {
-                        this.randomForestModel = null;
-                        this.randomForestSignature = '';
-                    }
-                } catch (e) { /* keep the established prediction path if RF cannot run */ }
-
-                // Rede neural local separada da Neural API: comparação offline, sem alterar a frase.
-                try {
-                    const records=this.trainingRecords();
-                    const rows=Object.values(records).filter(v=>v&&typeof v.text==='string'&&v.text.trim());
-                    const signature=window.JornadaContextRecords.signature(this.stats);
-                    let nnResult=null,rfResult=null;
-                    if(window.JornadaNeuralAssistant&&rows.length>=8){
-                        if(!this.neuralModel||this.neuralSignature!==signature){
-                            const nn=new window.JornadaNeuralAssistant();
-                            this.neuralModel=nn.train(records).ready?nn:null;this.neuralSignature=signature;
-                        }
-                        const seq=selectedSymbols.map(s=>s.id).join(',')||'none';
-                        const key=this.contextKey()+'|'+seq;
-                        nnResult=this.neuralModel?.predict(key);
-                        rfResult=this.randomForestModel?.predict(key,{seq});
-                        // V8: comparar sem alterar a frase nem automatizar comunicação.
-                    }
-                    const memory=window.JornadaContextRecords.summary(this.stats);
-                    const stats=document.getElementById('biaAiStats');if(stats)stats.textContent='Escolhas registradas após a atualização: '+memory.verifiedChoices+' · Registros antigos (contagem não verificada): '+memory.legacyRows+' · Random Forest: '+(this.randomForestModel?.model?.length?'disponível (observação)':'aguardando')+' · Rede neural local: '+(nnResult?'disponível (observação)':'aguardando')+'.';
-                    const panel=document.getElementById('biaAssistantSummary');
-                    if(panel){panel.textContent=nnResult&&rfResult?
-                        'Random Forest: '+rfResult.text+' · Rede neural: '+nnResult.text+'. '+(nnResult.text===rfResult.text?'Os modelos concordam.':'Os modelos divergem; sugestões conservadoras mantidas.'):
-                        'Aprendizado local em andamento. Para comparar os dois modelos, são necessários ao menos 8 registros e 2 frases diferentes.';}
-                }catch(e){/* Falha da rede neural nunca bloqueia comunicação. */}
-                this.lastPrediction=prediction; this.lastScore=score;
-                return {time,env,intent,detected:context.context||'Em aberto',confidence:context.confidence||0,prediction,recent:this.recentPhrase(),score,learned:this.learnedCount()};
+                this.observe();
+                this.lastScore=score;
+                return {uses:learned[0]?.count||(!selectedSymbols.length&&contextual[0]?.count)||0,time,env,intent,detected:context.context||'Em aberto',confidence:context.confidence||0,prediction,recent:this.recentPhrase(),score,learned:this.learnedCount()};
             }
             render(){
                 const grid=document.getElementById('contextBrainGrid'), box=document.getElementById('contextBrainPrediction'), status=document.getElementById('brainStatus'); if(!grid||!box)return;
                 const d=this.infer();
                 grid.innerHTML=`<div class="context-chip"><strong>🕐 HORÁRIO</strong>${escapeHtml(d.time)}</div><div class="context-chip"><strong>📍 AMBIENTE</strong>${escapeHtml(d.env)}</div><div class="context-chip"><strong>💬 INTENÇÃO</strong>${escapeHtml(d.intent)}</div><div class="context-chip"><strong>🧠 CONTEXTO</strong>${escapeHtml(d.detected)}</div><div class="context-chip"><strong>📚 MAIS USADA</strong>${escapeHtml(d.recent)}</div><div class="context-chip"><strong>🧩 APRENDIZADO</strong>${d.learned} registros</div>`;
-                box.innerHTML=`<strong>✨ ${escapeHtml(d.prediction||'Continue escolhendo símbolos.')}</strong><small>${selectedSymbols.length?'Previsão combinando sequência, horário, intenção e ambiente.':'Previsão baseada no histórico contextual local.'}</small>`;
-                const insight=document.getElementById('adaptiveInsight'), bar=document.getElementById('contextLearningBar');
-                if(insight){insight.querySelector('span').textContent=d.score>0?`Encontrei um padrão contextual semelhante. Confiança relativa: ${Math.min(99,Math.round(45+d.score*3))}%.`:'Ainda não encontrei um padrão específico; vou aprender com esta interação.';}
-                if(bar)bar.style.width=Math.min(100,Math.max(4,d.score*4))+'%';
+                box.innerHTML=`<strong>✨ ${escapeHtml(d.prediction||'Continue escolhendo símbolos.')}</strong><small>${selectedSymbols.length?'Previsão combinando sequência, horário, intenção e ambiente.':'Sugestão pelo horário ou histórico local.'}</small>`;
+                this.lastPrediction=d.prediction;
+                this.displayKey=this.voteKey(d.prediction);
+                const label=document.getElementById('ratedSuggestion');
+                if(label)label.textContent='Avaliar sugestão — '+d.prediction;
+                const insight=document.querySelector('#adaptiveInsight span');
+                if(insight)insight.textContent=d.uses?'Usos registrados para esta sugestão: '+d.uses+'.':'Sugestão por horário ou símbolos atuais.';
                 status.textContent=selectedSymbols.length?'Analisando':'Observando';
             }
             learn(text, {standalone = false} = {}){
@@ -526,8 +521,9 @@
                 const key=standalone?[this.environment,this.timeBucket(),'frase-personalizada'].join('|'):this.contextKey();
                 const seq=standalone?'none':(selectedSymbols.map(s=>s.id).join(',')||'none');
                 if(!window.JornadaContextRecords?.record(this.stats,key,seq,text))return;
+                this.stats=BiaLearning.recent(this.stats,500);
                 this.save();
-                this.randomForestModel=null; this.randomForestSignature=''; this.neuralModel=null; this.neuralSignature='';
+                this.stop();
             }
         }
 
@@ -1193,22 +1189,20 @@
 
         function addSymbol(symbol) {
             selectedSymbols.push(symbol);
-            symbolUsage[symbol.id]=(symbolUsage[symbol.id]||0)+1;
-            StorageService.setItem('symbolUsage',JSON.stringify(symbolUsage));
-            renderMostUsed();
             updateFeedback();
             updateSuggestions();
             renderPredictivePhrases();
             contextBrain.render();
-            predictor.recordSequence(selectedSymbols);
+
             if (navigator.vibrate) navigator.vibrate(10);
             predictor.updateStats();
             document.getElementById('totalMessages').textContent = history.length + 1;
             playSuccessSound();
-            if (autoSpeak) speakMessage();
+            if (autoSpeak) speakMessage(false);
         }
 
         function updateFeedback() {
+            contextBrain.render();
             document.dispatchEvent(new Event('bia:composition-changed'));
             if (selectedSymbols.length === 0) {
                 feedbackDisplay.removeAttribute('aria-label');
@@ -1256,7 +1250,7 @@
                 const r=rows[i]; if(!r)return;
                 selectedSymbols=r.symbols.map(s=>({...s}));
                 updateFeedback(); updateSuggestions();
-                speakText(r.text); predictor.recordPhrase(r.text); predictiveEngine.learn(selectedSymbols,r.text); contextBrain.learn(r.text); contextBrain.render();
+                speakText(r.text); confirmSymbols(r.text);
                 playSuccessSound(); if(navigator.vibrate)navigator.vibrate([15,30,15]);
             }));
         }
@@ -1276,19 +1270,28 @@
                 b.addEventListener('click',()=>{
                     if(!Array.isArray(r.symbols)||!r.symbols.length)return;
                     selectedSymbols=r.symbols.map(x=>({...x}));updateFeedback();updateSuggestions();
-                    // A sugestão só é registrada quando a pessoa a escolhe; nunca vocalizar automaticamente.
-                    try {predictiveEngine.learn(selectedSymbols,r.text);contextBrain.learn(r.text);}catch(_){}
+                    // A seleção apenas preenche a mensagem até a confirmação.
                 });list.append(b);
             });
         }
-        document.getElementById('biaAiClear')?.addEventListener('click',()=>{
+        function clearLearning(){
             const feedback=document.getElementById('biaAiClearFeedback');
-            if(!(window.SecurityService?.isUnlocked?.())){if(feedback)feedback.textContent='Desbloqueie a administração nas Configurações.';return;}
-            if(!confirm('Apagar o aprendizado local do assistente neste aparelho? Esta ação não pode ser desfeita.'))return;
-            // Apenas dados do motor contextual. Outras preferências e dados pessoais são preservados.
-            try {StorageService.removeItem('contextBrainData');contextBrain.stats={};contextBrain.randomForestModel=null;contextBrain.neuralModel=null;contextBrain.randomForestSignature='';contextBrain.neuralSignature='';contextBrain.render();renderMaybeSuggestions();if(feedback)feedback.textContent='Aprendizado contextual apagado.';}
-            catch(e){if(feedback)feedback.textContent='Não foi possível apagar os dados.';}
-        });
+            if(!window.SecurityService?.isUnlocked?.()){
+                showToast('Desbloqueie a administração em Apoio.');
+                return;
+            }
+            const select=document.getElementById('learningScope');
+            if(!confirm('Apagar do aparelho — '+select.selectedOptions[0].textContent+'? Cartões pessoais e histórico de mensagens serão preservados. O aplicativo será recarregado.'))return;
+            try{
+                BiaLearning.clear(localStorage,select.value);
+                contextBrain.stop();
+                location.reload();
+            }catch{
+                feedback.textContent='Não foi possível concluir a exclusão. Confira o armazenamento.';
+                showToast(feedback.textContent);
+            }
+        }
+        document.getElementById('biaAiClear')?.addEventListener('click',clearLearning);
 
         function updateSuggestions() {
             renderMaybeSuggestions();
@@ -1364,7 +1367,19 @@
             speak(){if(!selectedSymbols.length)return;const text=phraseGenerator.generatePhrase(selectedSymbols)?.text||'';speakMessage();recordPhraseUse(text);}
         };
 
-        function speakMessage() {
+        function confirmSymbols(text){
+            if(!selectedSymbols.length)return;
+            for(const {id} of selectedSymbols)symbolUsage[id]=(symbolUsage[id]||0)+1;
+            StorageService.setItem('symbolUsage',JSON.stringify(symbolUsage));
+            predictor.recordSequence(selectedSymbols);
+            predictor.recordPhrase(text);
+            predictiveEngine.learn(selectedSymbols,text);
+            contextBrain.learn(text);
+            renderMostUsed();
+            contextBrain.render();
+        }
+
+        function speakMessage(confirmed=true) {
             if (selectedSymbols.length === 0) { 
                 speakText('Toque em um símbolo para começar'); 
                 return; 
@@ -1372,8 +1387,7 @@
             const generated = phraseGenerator.generatePhrase(selectedSymbols);
             const text = generated?.text || selectedSymbols.map(s => s.label).join(' ');
             speakText(text);
-            predictor.recordPhrase(text);
-            predictiveEngine.learn(selectedSymbols,text);
+            if(confirmed)confirmSymbols(text);
             renderPredictivePhrases();
         }
 
@@ -2708,7 +2722,7 @@
         }
         function speakNaturalMessage(){
             if(!selectedSymbols.length)return;
-            const generated=phraseGenerator.generatePhrase(selectedSymbols); speakText(generated?.text || selectedSymbols.map(s=>s.label).join(' '));
+            speakMessage();
         }
         function emergencyHelp() {
             const dialog = document.getElementById('helpDialog');
@@ -2753,7 +2767,23 @@
             repeat.click();
             navigator.vibrate?.([80,60,120,60,180]);
         }
-        function rateAI(kind){ aiFeedback[kind]=(aiFeedback[kind]||0)+1; StorageService.setItem('aiFeedback',JSON.stringify(aiFeedback)); showToast(kind==='like'?'👍 Obrigado! Vou valorizar esse tipo de sugestão.':'👎 Obrigado! Vou evitar esse tipo de sugestão.'); }
+        function rateAI(kind){
+            const key=contextBrain.displayKey;
+            if(!key||key!==contextBrain.voteKey(contextBrain.lastPrediction)){
+                contextBrain.render();
+                return showToast('A sugestão mudou. Confira antes de avaliar.');
+            }
+            const time=Date.now();
+            const votes=BiaLearning.recent({...aiFeedback.votes,[key]:{like:kind==='like',time,lastUsed:time}},200);
+            const next={...aiFeedback,votes,[kind]:(Number(aiFeedback[kind])||0)+1};
+            if(!StorageService.setItem('aiFeedback',JSON.stringify(next)))return showToast('Não foi possível salvar a avaliação.');
+            aiFeedback=next;
+            contextBrain.render();
+            predictor.updateStats();
+            renderPredictivePhrases();
+            renderMaybeSuggestions();
+            showToast('Preferência atualizada para este contexto.');
+        }
         function collectBackupData() {
             return {
                     symbolsData, guardians, history, favoriteIds, symbolUsage, childProfile, aiFeedback,
@@ -2959,7 +2989,7 @@
             choices.innerHTML=(HUB_OPTIONS[hub]||[]).map((o,i)=>`<button class="adaptive-choice" type="button" data-choice="${i}" data-guided-label="${escapeHtml(o[1])}">${escapeHtml(o[0])} ${escapeHtml(o[1])}</button>`).join('');
             choices.querySelectorAll('.adaptive-choice').forEach(btn=>btn.addEventListener('click',()=>{
                 const item=HUB_OPTIONS[hub][Number(btn.dataset.choice)];
-                const text=item[1]; showAdaptivePhrase(text); recordPhraseUse(text); predictor.recordPhrase(text); playClickSound();
+                const text=item[1]; showAdaptivePhrase(text); playClickSound();
                 if(navigator.vibrate)navigator.vibrate(12);
             }));
         }
@@ -2968,7 +2998,7 @@
             if(!box||!out)return; out.textContent=text; box.hidden=false; box.dataset.phrase=text;
         }
         function speakAdaptivePhrase(){
-            const box=document.getElementById('phrasePreview'); const text=box?.dataset?.phrase; if(text){speakText(text);playSuccessSound();}
+            const box=document.getElementById('phrasePreview'); const text=box?.dataset?.phrase; if(text){speakText(text);recordPhraseUse(text);predictor.recordPhrase(text);contextBrain.learn(text);contextBrain.render();playSuccessSound();}
         }
         function getContextualPhrases(){
             const h=new Date().getHours();
@@ -2991,7 +3021,8 @@
         document.getElementById('clearMostUsed')?.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();document.getElementById('clearMostUsed').click();}});
 
         document.getElementById('resetLearningBtn')?.addEventListener('click',()=>{
-            if(confirm('Reiniciar o aprendizado da Jornada de Bia? O histórico de mensagens não será apagado.')){ predictor.reset(); predictiveEngine.reset(); StorageService.removeItem('phraseUsage'); StorageService.removeItem('contextBrainData'); contextBrain.stats={}; showToast('♻️ Aprendizado reiniciado'); renderPredictivePhrases(); }
+            document.getElementById('learningScope').value='all';
+            clearLearning();
         });
 
         // ============================================
@@ -3099,8 +3130,8 @@
         document.getElementById('importDataInput')?.addEventListener('change',importBackupFile);
         document.getElementById('environmentContext')?.addEventListener('change',e=>{contextBrain.environment=e.target.value;StorageService.setItem('environmentContext',e.target.value);contextBrain.render();showToast('📍 Contexto atualizado');});
         document.getElementById('clearContextBtn')?.addEventListener('click',()=>{contextBrain.environment='auto';StorageService.setItem('environmentContext','auto');const el=document.getElementById('environmentContext');if(el)el.value='auto';contextBrain.render();showToast('↺ Contexto automático');});
-        document.getElementById('speakContextPrediction')?.addEventListener('click',()=>{const d=contextBrain.infer();if(d.prediction){speakText(d.prediction);recordPhraseUse(d.prediction);predictor.recordPhrase(d.prediction);contextBrain.learn(d.prediction);}});
-        document.getElementById('useContextPrediction')?.addEventListener('click',()=>{const d=contextBrain.infer();if(d.prediction){showAdaptivePhrase(d.prediction);recordPhraseUse(d.prediction);predictor.recordPhrase(d.prediction);predictiveEngine.learn(selectedSymbols,d.prediction);contextBrain.learn(d.prediction);renderPredictivePhrases();}});
+        document.getElementById('speakContextPrediction')?.addEventListener('click',()=>{const text=contextBrain.lastPrediction;if(text){speakText(text);recordPhraseUse(text);predictor.recordPhrase(text);contextBrain.learn(text);contextBrain.render();}});
+        document.getElementById('useContextPrediction')?.addEventListener('click',()=>{const text=contextBrain.lastPrediction;if(text){showAdaptivePhrase(text);renderPredictivePhrases();}});
         contextBrain.render();
 
         document.getElementById('settingsAdminUnlock')?.addEventListener('click', toggleGuardianMode);

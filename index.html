@@ -277,7 +277,7 @@
                         <button type="button" class="context-select" id="clearContextBtn">↺ Limpar contexto</button>
                     </div>
                     <div class="context-grid" id="contextBrainGrid"></div>
-                    <div class="context-prediction" id="contextBrainPrediction"><strong>🌻 Estou aprendendo os padrões de comunicação.</strong><small>Quanto mais a Jornada de Bia for usada, melhores ficam as previsões.</small></div><div class="adaptive-insight" id="adaptiveInsight"><strong>🔎 Leitura do contexto</strong><span>Selecione símbolos para eu procurar padrões parecidos.</span><div class="context-learning-bar"><span id="contextLearningBar"></span></div></div>
+                    <div class="context-prediction" id="contextBrainPrediction"><strong>🌻 Estou aprendendo os padrões de comunicação.</strong><small>Quanto mais a Jornada de Bia for usada, melhores ficam as previsões.</small></div><div class="adaptive-insight" id="adaptiveInsight"><strong>🔎 Leitura do contexto</strong><span>Selecione símbolos para eu procurar padrões parecidos.</span></div>
                     <div class="context-actions"><button type="button" id="speakContextPrediction">🔊 Falar sugestão</button><button type="button" id="useContextPrediction">⚡ Usar frase</button></div>
                 </div>
             </section>
@@ -309,7 +309,7 @@
                             💬 Chamar Responsável
                         </button>
                     </div>
-                    <div class="feedback-rating" aria-label="Avaliar sugestão da IA">
+                    <p id="ratedSuggestion"></p><div class="feedback-rating" aria-label="Avaliar sugestão da IA">
                         <button id="aiLikeBtn" type="button" title="Gostei">👍 Funcionou</button>
                         <button id="aiDislikeBtn" type="button" title="Não gostei">👎 Não ajudou</button>
                     </div>
@@ -592,7 +592,20 @@
                 <h2>Assistente Inteligente</h2>
                 <p>Random Forest + rede neural experimental. Sugestões não representam necessidades confirmadas. Você sempre escolhe o que comunicar.</p>
             </div>
-            <div class="bia-feature"><div class="bia-assistant-summary" id="biaAssistantSummary" role="status" aria-live="polite">Aguardando interações de comunicação.</div><div class="bia-ai-controls"><p>Random Forest e rede neural local estão em observação: calculam resultados para comparação, sem substituir as frases apresentadas. A Neural API dos cartões é um componente separado.</p><p id="biaAiStats" role="status">Aguardando dados locais suficientes.</p><button type="button" id="biaAiClear">🔐 Apagar aprendizado local da IA</button><p id="biaAiClearFeedback" role="status"></p></div><section class="rf-evaluation-panel" aria-labelledby="rfTestTitle">
+            <div class="bia-feature"><div class="bia-assistant-summary" id="biaAssistantSummary" role="status" aria-live="polite">Aguardando interações de comunicação.</div><div class="bia-ai-controls"><p>Random Forest e rede neural local estão em observação: calculam resultados para comparação, sem substituir as frases apresentadas. A Neural API dos cartões é um componente separado.</p><p id="biaAiStats" role="status">Aguardando dados locais suficientes.</p><label for="learningScope">Memória a apagar neste aparelho</label>
+<select id="learningScope">
+<option value="context">Registros contextuais e treino dos modelos</option>
+<option value="symbols">Sequências e frequência de símbolos</option>
+<option value="phrases">Sugestões e frequência de frases</option>
+<option value="votes">Avaliações das sugestões</option>
+<option value="habits">Hábitos de atividades</option>
+<option value="routine">Horários aprendidos da rotina</option>
+<option value="practice">Tentativas da prática de cartões</option>
+<option value="evaluation">Testes do Random Forest</option>
+<option value="all">Todo o aprendizado local, incluindo avaliações, hábitos e práticas</option>
+</select>
+<p>Outras memórias podem sugerir a mesma frase. Feche outras abas antes de apagar. Backups anteriores não serão alterados.</p>
+<button type="button" id="biaAiClear">Apagar memória selecionada</button><p id="biaAiClearFeedback" role="status"></p></div><section class="rf-evaluation-panel" aria-labelledby="rfTestTitle">
 <h3 id="rfTestTitle">Avaliação manual do Random Forest</h3>
 <p>Para testes feitos por você, separados do uso da Bia. As previsões são calculadas antes da escolha e reveladas depois. O teste não treina os modelos nem muda a ordem das frases.</p>
 <div class="rf-test-context"><label for="rfTestEnvironment">Ambiente do teste<select id="rfTestEnvironment"><option value="auto">Sem ambiente definido</option><option value="casa">Casa</option><option value="escola">Escola</option><option value="passeio">Passeio</option><option value="medico">Médico</option><option value="carro">Carro</option></select></label>
@@ -1273,6 +1286,7 @@
     <script src="js/backup-crypto.js"></script>
     <script src="js/backup.js?v=sanitization"></script>
     <script src="js/security-advanced.js"></script>
+    <script src="js/learning.js"></script>
     <script src="js/context-records.js"></script>
     <script src="js/random-forest.js"></script>
     <script src="js/neural-assistant.js"></script>
