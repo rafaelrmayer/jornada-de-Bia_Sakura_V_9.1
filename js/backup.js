@@ -2,6 +2,17 @@
 (() => {
   const BACKUP_VERSION = 4;
   const MAX_BYTES = 5 * 1024 * 1024;
+  // O Base64 expande os dados cifrados em cerca de um terço.
+  const MAX_ENCRYPTED_BYTES = 7 * 1024 * 1024;
+  function checkSize(size,limit=MAX_BYTES) {
+    if(size<=limit)return;
+    const error=new Error('Backup acima do limite de 5 MiB de dados ou 7 MiB de arquivo criptografado. Nenhum dado foi substituído.');
+    error.code='BACKUP_TOO_LARGE';
+    throw error;
+  }
+  function checkPayload(payload){
+    checkSize(new TextEncoder().encode(JSON.stringify(payload)).byteLength);
+  }
   const HEALTH_BACKUP_VERSION = 1;
   const MAX_HEALTH_DATA_BYTES = 64 * 1024;
   const MAX_HEALTH_FILE_BYTES = 128 * 1024;
@@ -95,22 +106,26 @@
       const payload = { app:'A Jornada de Bia', appVersion:'31.1.0', backupVersion:BACKUP_VERSION, type:opts.configurationOnly?'configuration':'full', exportedAt:new Date().toISOString(), data:clean };
       payload.integrity = await digest(JSON.stringify(payload));
       if (typeof opts.password !== 'string' || opts.password.length < 8) throw new Error('Backup protegido exige uma senha com pelo menos 8 caracteres');
+      if(!opts.configurationOnly)validateData(clean);
+      checkPayload(payload);
       const text=JSON.stringify(await BackupCrypto.encrypt(payload, opts.password),null,2);
+      checkSize(text.length,MAX_ENCRYPTED_BYTES);
       const suffix=opts.preImport?'pre-import':(opts.configurationOnly?'config':'completo');
       if(opts.canDownload&&!opts.canDownload())return null;
       download(text, `jornada-bia-backup-${suffix}-${new Date().toISOString().slice(0,10)}.json`);
       return payload;
     },
     async readAndValidate(file) {
-      if (file.size > MAX_BYTES) throw new Error('Arquivo muito grande');
-      const text=await file.text(); if(text.length>MAX_BYTES) throw new Error('Arquivo muito grande');
+      checkSize(file.size,MAX_ENCRYPTED_BYTES);
+      const text=await file.text(); checkSize(text.length,MAX_ENCRYPTED_BYTES);
       let p=JSON.parse(text);
       if(p.encrypted){
         if(!window.BackupCrypto) throw new Error('Módulo de criptografia indisponível');
         const password=prompt('Digite a senha deste backup:');
         if(password===null) throw new Error('Importação cancelada');
         p=await BackupCrypto.decrypt(p,password);
-      }
+        checkPayload(p);
+      } else checkSize(file.size);
       if (!p || typeof p!=='object' || !p.data) throw new Error('Formato inválido');
       if (!['full','configuration'].includes(p.type || 'full')) throw new Error('Tipo de backup inválido');
       if (p.backupVersion && p.backupVersion > BACKUP_VERSION) throw new Error('Versão de backup não suportada');

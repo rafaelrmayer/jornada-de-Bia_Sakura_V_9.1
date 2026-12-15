@@ -6,3 +6,27 @@ test('backup grande com Unicode faz ida e volta sem exceder limite de argumentos
  const restored=await service.decrypt(encrypted,'senha-teste-grande');assert.equal(restored.text,payload.text);
  await assert.rejects(service.decrypt(encrypted,'outra-senha'));
 });
+
+test('backup criptografado maior que 5 MiB pode ser reaberto e limites não geram arquivo inválido',async()=>{
+ const password='senha-apenas-teste';
+ let file,downloads=0;
+ const ctx=vm.createContext({
+  window:{},crypto:require('node:crypto').webcrypto,TextEncoder,TextDecoder,btoa,atob,
+  Blob,URL:{createObjectURL:blob=>{file=blob;return 'blob:test';},revokeObjectURL(){}},
+  document:{createElement:()=>({click(){downloads++;}})},setTimeout(){},prompt:()=>password
+ });
+ ctx.BackupCrypto=setup();
+ ctx.window.BackupCrypto=ctx.BackupCrypto;
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/backup.js'),'utf8'),ctx);
+ const api=ctx.window.BackupService,mb=1024*1024;
+ const data={symbolsData:[],guardians:[],history:['🌸'.repeat(mb)]};
+ await api.export(data,{password});
+ assert.ok(file.size>5*mb&&file.size<7*mb);
+ const copy=await api.readAndValidate(file);
+ assert.equal(copy.data.history[0],data.history[0]);
+ data.history=['🌸'.repeat(1.5*mb)];
+ await assert.rejects(api.export(data,{password}),{code:'BACKUP_TOO_LARGE'});
+ assert.equal(downloads,1);
+ await assert.rejects(api.readAndValidate({size:7*mb+1}),{code:'BACKUP_TOO_LARGE'});
+ await assert.rejects(api.readAndValidate(new Blob([JSON.stringify({type:'full',data})])),{code:'BACKUP_TOO_LARGE'});
+});
