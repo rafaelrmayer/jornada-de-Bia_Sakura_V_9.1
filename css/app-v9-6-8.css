@@ -5841,3 +5841,6 @@ html body .sos-floating-button {
 @media (max-width: 350px) {
     #helpDialog form, #helpContacts { grid-template-columns: 1fr; }
 }
+
+#learningScope { width:100%; min-height:48px; font:inherit; padding:8px; }
+#ratedSuggestion { overflow-wrap:anywhere; text-align:center; margin:12px auto 0; }

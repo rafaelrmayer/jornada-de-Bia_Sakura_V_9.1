@@ -5,7 +5,7 @@
   if(!el('rfTestStart'))return;
   const engine=new root.JornadaRFEvaluation();
   const KEY='rfEvaluationData';
-  let trials=[];
+  let trials=[], preparing=false;
   try{
     const saved=JSON.parse(StorageService.getItem(KEY)||'[]');
     if(Array.isArray(saved))trials=saved.filter(t=>t?.kind==='manual-test'&&typeof t.choice==='string').slice(-200);
@@ -19,20 +19,33 @@
     const result=m.paired?`${m.rfCorrect}/${m.paired} (${Math.round(100*m.rfCorrect/m.paired)}%)`:'Sem comparação disponível';
     const baseline=m.paired?`${m.baselineCorrect}/${m.paired} (${Math.round(100*m.baselineCorrect/m.paired)}%)`:'Sem comparação disponível';
     el('rfTestMetrics').textContent=`Testes concluídos: ${m.total} · Comparações com ambos disponíveis: ${m.paired} · Random Forest: ${result} · Frase mais frequente: ${baseline} · Sem comparação: ${m.unavailable}.`;
-    el('rfTestStart').disabled=!!engine.pending;
+    el('rfTestStart').disabled=preparing||!!engine.pending;
     el('rfTestCancel').disabled=!engine.pending;
-    el('rfTestEnvironment').disabled=!!engine.pending;el('rfTestTime').disabled=!!engine.pending;
+    el('rfTestEnvironment').disabled=preparing||!!engine.pending;el('rfTestTime').disabled=preparing||!!engine.pending;
     el('rfTestExport').disabled=!trials.length;el('rfTestClear').disabled=!trials.length;
   }
-  el('rfTestStart').addEventListener('click',()=>{
+  el('rfTestStart').addEventListener('click',async ()=>{
     if(!unlocked()){status('Desbloqueie a administração em Apoio para iniciar um teste.');return;}
+    if(preparing||engine.pending)return;
+    let worker;
+    preparing=true;
+    render();
+    status('Preparando teste. Aguarde antes de escolher uma frase.');
     try{
       const context={environment:el('rfTestEnvironment').value,time:el('rfTestTime').value};
-      const info=engine.begin(contextBrain.stats,context);
+      worker=new Worker('js/learning-worker.js');
+      const {info,pending}=await new Promise((resolve,reject)=>{
+        worker.onmessage=event=>resolve(event.data);
+        worker.onerror=reject;
+        worker.postMessage({evaluation:context,records:contextBrain.stats});
+      });
+      if(!unlocked())throw Error('Sessão encerrada');
+      engine.pending=pending;
       el('rfTestLast').textContent='As previsões ficam ocultas até a escolha, para não influenciar o teste.';
       status(`Teste iniciado: ambiente ${el('rfTestEnvironment').selectedOptions[0].textContent}, período ${el('rfTestTime').selectedOptions[0].textContent}. ${info.rfAvailable?'Previsões guardadas.':'RF sem dados suficientes para comparação.'} Abra Minha Comunicação e toque no botão de falar de uma frase. Esse clique não será usado no aprendizado normal.`);
       render();
     }catch{status('Não foi possível iniciar o teste. O uso normal das frases continua disponível.');}
+    finally{worker?.terminate();preparing=false;render();}
   });
   el('rfTestOpen').addEventListener('click',()=>root.showPage('my-communication'));
   el('rfTestCancel').addEventListener('click',()=>{engine.cancel();status('Teste cancelado. As próximas escolhas voltam ao uso normal.');render();});
