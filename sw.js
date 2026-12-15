@@ -1,4 +1,4 @@
-const CACHE = 'jornada-bia-sakura-v9-6-77-pictogramas';
+const CACHE = 'jornada-bia-sakura-v9-6-78-acessibilidade';
 const CORE = [
   './', './privacy.html', './LICENSE', './NOTICE',
   './index.html', './js/original-pictograms.js',

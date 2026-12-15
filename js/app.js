@@ -1642,7 +1642,7 @@
         function updateHistory() {
             const renderHistory = (targetList) => {
                 if (history.length === 0) {
-                    targetList.innerHTML = `<p class="history-empty">Nenhuma mensagem salva ainda</p>`;
+                    targetList.innerHTML = `<p class="history-empty" role="listitem">Nenhuma mensagem salva ainda</p>`;
                     return;
                 }
                 targetList.innerHTML = history.map(item => `
@@ -1770,7 +1770,7 @@
                         <div style="font-size: 4rem; margin-bottom: 16px;">👨‍👩‍👧</div>
                         <p style="font-size: 1.1rem; font-weight: 800; color: var(--text);">Nenhum responsável cadastrado</p>
                         <p style="font-size: 0.9rem; margin-top: 4px; font-weight: 600;">Clique em "Adicionar Responsável" para começar</p>
-                        <p style="font-size: 0.8rem; margin-top: 8px; opacity: 0.7; font-weight: 600;">💡 Adicione os contatos para usar o WhatsApp</p>
+                        <p style="font-size: 0.8rem; margin-top: 8px; color: var(--text); font-weight: 600;">💡 Adicione os contatos para usar o WhatsApp</p>
                     </div>
                 `;
                 updateFabOptions();
@@ -2021,7 +2021,7 @@
 
         function toggleFab() {
             fabMain.classList.toggle('active');
-            fabOptions.classList.toggle('active');
+            fabMain.setAttribute('aria-expanded', String(fabOptions.classList.toggle('active')));
             if (navigator.vibrate) navigator.vibrate(8);
         }
 

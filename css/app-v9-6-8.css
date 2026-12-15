@@ -5851,3 +5851,47 @@ html body .sos-floating-button {
 #memoryControls select, #memoryControls button { width:100%; min-width:0; min-height:48px; font:inherit; padding:.5rem; border-radius:12px; }
 #memoryControls label { display:block; padding:.5rem 0; }
 #memoryNotice:not(:empty) { padding:.75rem; font-weight:bold; }
+
+/* Reserva também a faixa dos dois atalhos para a rolagem por teclado. */
+html {
+  --bia-reserva: calc(var(--bia-bottom-nav-height,90px) + var(--bia-install-banner-height,0px) + 88px);
+  scroll-padding-bottom: var(--bia-reserva);
+}
+html body { padding-bottom:var(--bia-reserva)!important; }
+html body #sosBtn { left:max(12px,env(safe-area-inset-left))!important; right:auto!important; }
+html body #quickContactFab {
+  flex-direction:column-reverse;
+  bottom:calc(var(--bia-reserva) - 72px)!important;
+}
+#fabOptions {position:absolute; bottom:calc(100% + 10px); right:0; align-items:flex-end; width:min(280px,90vw); pointer-events:none; max-height:calc(100dvh - var(--bia-reserva) - 16px); overflow-y:auto;}
+#fabOptions button {flex-shrink:0;pointer-events:auto;}
+html body .footer-version, html body #emotionHistoryClear, html body .emotion-empty {
+  opacity:1!important;
+  color:var(--text)!important;
+}
+#cardPracticeBkt > summary {min-height:48px;padding-block:12px;}
+html body .visual-bottom-nav .nav-item small {overflow-wrap:anywhere!important;max-width:100%;}
+@media(max-height:650px) {
+  html body nav.visual-bottom-nav {display:flex!important;overflow-x:auto;}
+  html body nav.visual-bottom-nav .nav-item {flex:1 0 max-content; padding:6px 12px!important;}
+}
+#page-guardians, #page-routine, #page-settings, #page-emotions {overflow-wrap:anywhere;}
+#page-guardians .guardian-lock, #page-settings .settings-item {flex-wrap:wrap;}
+#page-settings :is(.settings-label,.settings-item,.learning-stat,input,select),
+#page-emotions .emotion-card, #page-routine .bia-routine-shortcuts button {
+  min-width:0; max-width:100%; white-space:normal;
+}
+#page-routine .bia-routine-shortcuts, #page-settings .learning-stats-grid {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))!important;
+}
+#page-emotions .emotion-object {font-size:min(4.4rem,68px);line-height:1;}
+html body #sosBtn span {font-size:32px!important;line-height:1;}
+#page-routine .bia-routine-slot-icon {font-size:min(2rem,40px)!important;}
+html body #page-my-communication .my-comm-symbol button {
+  white-space:normal!important;overflow-wrap:anywhere!important;min-width:0;
+}
+#fabOptions .tooltip {white-space:normal; width:max-content;max-width:min(210px,60vw);overflow-wrap:anywhere;}
+#page-word-goals summary, #page-medical .field-select-btn {overflow-wrap:anywhere;white-space:normal!important;}
+@media(max-width:340px) {
+  #page-my-communication #pictogramBoard .pictogram-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
