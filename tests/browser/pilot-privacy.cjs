@@ -32,6 +32,10 @@ const assert = require('node:assert/strict');
     await page.reload();
     assert.equal(await page.locator('a[href^="mailto:"]').getAttribute('href'),'mailto:rafael10mayer@gmail.com');
     assert.match(await page.locator('main').innerText(),/Use somente dados fictícios/);
+    assert.ok(await page.evaluate(async () => {
+      const font = await fetch('assets/fonts/nunito-latin.woff2');
+      return font.ok && (await font.arrayBuffer()).byteLength > 1000;
+    }));
     await page.locator('a[href="#direitos"]').click();
     assert.ok(await page.locator('#direitos').isVisible());
     for (const width of [320,360,844]) {

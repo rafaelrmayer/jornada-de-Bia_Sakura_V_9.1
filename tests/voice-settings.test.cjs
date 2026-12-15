@@ -19,10 +19,10 @@ function setup(saved, available, localOnly = false) {
     document: {createElement: () => ({})},
     updateVoiceQuality() {}
   });
-  vm.runInContext(source.slice(source.indexOf('        function voiceScore('), source.indexOf('        function getSelectedVoice(')), context);
+  vm.runInContext(source.slice(source.indexOf('        let onlineVoiceEnabled = false;'), source.indexOf('        function getSelectedVoice(')), context);
   return {select, writes, load: () => context.loadVoices(), setVoices: value => {voices = value;}};
 }
-const localVoice = {name: 'Português do aparelho', lang: 'pt-BR'};
+const localVoice = {name: 'Português do aparelho', lang: 'pt-BR', localService: true};
 
 test('restaura a voz local na primeira carga e nas atualizações', () => {
   const app = setup(localVoice.name, [localVoice]);
@@ -41,10 +41,10 @@ test('respeita a seleção automática do navegador', () => {
   const app = setup('default', [localVoice]);
   app.load(); assert.equal(app.select.value, 'default');
 });
-test('mantém Francisca como preferência inicial e quando escolhida', () => {
+test('inicia com voz local mesmo com preferência online antiga', () => {
   for (const saved of [null, 'edge-francisca']) {
     const app = setup(saved, [localVoice]);
-    app.load(); assert.equal(app.select.value, 'edge-francisca');
+    app.load(); assert.equal(app.select.value, 'default');
   }
 });
 

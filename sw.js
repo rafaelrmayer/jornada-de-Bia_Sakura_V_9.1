@@ -1,5 +1,6 @@
-const CACHE = 'jornada-bia-sakura-v9-6-82-privacidade';
+const CACHE = 'jornada-bia-sakura-v9-6-83-privacidade-local';
 const CORE = [
+  './assets/fonts/nunito-latin.woff2', './assets/fonts/OFL.txt',
   './', './privacy.html', './LICENSE', './NOTICE',
   './index.html', './js/original-pictograms.js',
   './assets/pictogramas/banheiro.svg', './assets/pictogramas/dormir.svg', './assets/pictogramas/brincar.svg', './js/pictogram-board.js', './css/pictogram-board.css', './js/arasaac.js', './css/arasaac.css', './css/theme-contrast.css',

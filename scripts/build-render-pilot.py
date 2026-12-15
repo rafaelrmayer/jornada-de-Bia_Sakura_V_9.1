@@ -40,7 +40,7 @@ def build():
         and '<option value="edge-francisca">' not in line
     )
     html = html.replace(
-        "Francisca usa internet e envia o texto ao serviço de voz. Para falar sem internet, escolha uma voz do aparelho.",
+        "A voz local usa o aparelho. Francisca envia cada texto ao serviço de voz online, inclusive na fala automática. Para ativá-la nesta aba, desbloqueie a administração e confirme.",
         "O piloto usa apenas vozes locais disponíveis neste aparelho.",
     )
 

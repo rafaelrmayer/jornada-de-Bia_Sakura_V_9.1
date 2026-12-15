@@ -78,10 +78,14 @@ const assert = require('node:assert/strict');
         await page.reload();
         assert.deepEqual(await page.evaluate(() => guardians),before);
         await page.evaluate(() => {
+            childProfile.name = 'PerfilPrivado';
             guardians.unshift({phone:'---',name:'Antigo'});
             document.getElementById('sosBtn').click();
         });
         assert.equal(await page.locator('#helpContacts a').count(),4);
+        const helpText = await page.locator('#helpContacts a:last-child').evaluate(a=>new URL(a.href).searchParams.get('text'));
+        assert.doesNotMatch(helpText, /PerfilPrivado/);
+        assert.match(helpText, /Preciso de ajuda agora/);
         assert.equal(await page.locator('#helpContacts a').first().getAttribute('href'),'tel:+5511900000000');
         assert.match(await page.locator('#helpContacts a').last().getAttribute('href'), /^https:\/\/wa\.me\/5555900000000\?text=/);
         assert.equal(await page.evaluate(() => helpDialog.scrollWidth <= helpDialog.clientWidth),true);

@@ -7,7 +7,7 @@ const app = fs.readFileSync(path.join(__dirname, '../js/app.js'), 'utf8');
 const playback = app.slice(app.indexOf('        function stopCurrentSpeech()'), app.indexOf('        function clearMessage()'));
 const deferred = () => { let resolve; const promise = new Promise(r => {resolve = r;}); return {promise, resolve}; };
 
-function setup({webAudio = true, decodeGate = null} = {}) {
+function setup({local=true, webAudio = true, decodeGate = null} = {}) {
   let gesture = true;
   const response = deferred();
   const calls = {resume:0, sources:[], spoken:[], timers:[], htmlPlay:0, fetch:0};
@@ -30,7 +30,7 @@ function setup({webAudio = true, decodeGate = null} = {}) {
       setTimeout(fn, ms) {calls.timers.push(ms); return setTimeout(fn, ms);}, clearTimeout},
     document: {getElementById: () => notice}, voiceQualityText: {},
     voiceSelect: {value: 'edge-francisca'},
-    getSelectedVoice: () => null, getBestVoice: () => null,
+    getSelectedVoice: () => null, getBestVoice: () => local ? {localService:true,lang:'pt-BR'} : null,
     SpeechSynthesisUtterance: class {constructor(text) {this.text = text;}},
     Audio: class {addEventListener() {} play() {calls.htmlPlay++; return Promise.resolve();}},
     URL: {createObjectURL: () => 'blob:test', revokeObjectURL() {}},
@@ -60,7 +60,7 @@ test('Francisca ativa o contexto no primeiro toque e toca após a rede', async (
   assert.equal(app.calls.htmlPlay, 0);
   assert.equal(app.calls.spoken.length, 0);
 });
-test('voz do aparelho é chamada imediatamente mesmo com lista vazia', () => {
+test('voz local disponível é chamada no gesto', () => {
   const app = setup(); app.api.speakWithBrowser('Quero água');
   assert.equal(app.calls.spoken[0].text, 'Quero água');
   assert.equal(app.calls.spoken[0].lang, 'pt-BR');
@@ -99,4 +99,12 @@ test('mantém reprodução compatível quando Web Audio não existe', async () =
   const app = setup({webAudio:false}); const pending = app.api.speakWithEdgeTTS('Olá');
   app.respond(); await pending;
   assert.equal(app.calls.htmlPlay, 1);
+});
+
+test('sem voz local, não entrega o texto ao sintetizador padrão desconhecido', () => {
+  const app = setup({local:false});
+  app.api.speakWithBrowser('Mensagem privada');
+  assert.equal(app.calls.spoken.length,0);
+  assert.equal(app.calls.fetch,0);
+  assert.equal(app.notice.hidden,false);
 });

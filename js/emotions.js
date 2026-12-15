@@ -13,7 +13,15 @@
   const writeHistory = list => { try { localStorage.setItem(KEY,JSON.stringify(list.slice(0,30))); } catch(_){} };
   function speak(text){
     if(typeof window.speakText==='function'){ window.speakText(text); return; }
-    if('speechSynthesis' in window){ try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';window.speechSynthesis.speak(u);}catch(_){} }
+    // Sem o módulo de voz, só use uma voz identificada como local.
+    const synth = window.speechSynthesis;
+    const local = synth?.getVoices().find(v => v.localService === true && /^pt/i.test(v.lang));
+    if (!local) return;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = local.lang;
+    utterance.voice = local;
+    synth.cancel();
+    synth.speak(utterance);
   }
   function renderHistory(){
     const host=$('emotionHistory'); if(!host)return;

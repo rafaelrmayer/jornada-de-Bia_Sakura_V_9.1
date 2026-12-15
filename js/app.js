@@ -732,6 +732,7 @@
         // FUNÇÕES DE VOZ
         // ============================================
         
+        let onlineVoiceEnabled = false;
         function voiceScore(voice) {
             const n = (voice.name || '').toLowerCase();
             const l = (voice.lang || '').toLowerCase().replace('_', '-');
@@ -752,7 +753,7 @@
 
         function availableVoices() {
             const voices = window.speechSynthesis.getVoices();
-            return voiceSelect.dataset?.localOnly === 'true' ? voices.filter(voice => voice.localService) : voices;
+            return voices.filter(voice => voice.localService === true);
         }
 
         function getBestVoice() {
@@ -764,9 +765,12 @@
 
         function loadVoices() {
             const localOnly = voiceSelect.dataset?.localOnly === 'true';
-            const preferredVoice = StorageService.getItem('selectedVoice') || (localOnly ? 'default' : 'edge-francisca');
+            // Uma preferência antiga ou restaurada não autoriza o envio de texto.
+            const savedVoice = StorageService.getItem('selectedVoice');
+            const preferredVoice = onlineVoiceEnabled && !localOnly ? 'edge-francisca'
+                : savedVoice === 'edge-francisca' ? 'default' : savedVoice || 'default';
             const voices = availableVoices();
-            voiceSelect.innerHTML = '<option value="default">✨ Melhor voz disponível (navegador)</option>';
+            voiceSelect.innerHTML = '<option value="default">✨ Voz local automática</option>';
             if (!localOnly) {
                 const option = document.createElement('option');
                 option.value = 'edge-francisca';
@@ -1552,7 +1556,7 @@
                 if (!blob) {
                     edgeVoiceStatus('Francisca Neural · preparando a voz…', true);
                     const response = await fetch(EDGE_TTS_URL, {
-                        method: 'POST',
+                        method: 'POST', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
                         headers: { 'Content-Type': 'application/json', 'Accept': 'audio/mpeg' },
                         body: JSON.stringify({ text: phrase, voice: 'pt-BR-FranciscaNeural', rate: -8, pitch: 0 }),
                         signal: controller.signal
@@ -1621,8 +1625,8 @@
             synthesis.cancel();
             const utterance = new SpeechSynthesisUtterance(phrase);
             const selectedVoice = getSelectedVoice() || getBestVoice();
-            if (!selectedVoice && voiceSelect.dataset?.localOnly === 'true') {
-                edgeVoiceStatus('Nenhuma voz local está disponível neste aparelho.', true);
+            if (!selectedVoice) {
+                edgeVoiceStatus('Nenhuma voz local disponível. Confira as vozes instaladas no aparelho e tente novamente.', true);
                 return;
             }
             utterance.lang = selectedVoice?.lang || 'pt-BR';
@@ -1633,8 +1637,6 @@
             utterance.rate = preview ? Math.max(0.86, Math.min(configuredRate, 0.98)) : Math.max(0.78, Math.min(configuredRate, 1.12));
             utterance.pitch = Math.max(0.85, Math.min(configuredPitch, 1.15));
             utterance.volume = 1;
-            // Falar no próprio gesto, inclusive quando a lista de vozes ainda
-            // está vazia: o sistema pode usar sua voz padrão para pt-BR.
             activeBrowserUtterance = utterance;
             utterance.onend = () => {
                 if (activeBrowserUtterance === utterance) activeBrowserUtterance = null;
@@ -1655,7 +1657,7 @@
             if (!phrase) return;
             document.dispatchEvent(new Event('bia:speech-starting'));
             if (!preview) document.dispatchEvent(new CustomEvent('bia:communication-activated', {detail:{text:phrase}}));
-            if (voiceSelect.value === 'edge-francisca') {
+            if (voiceSelect.value === 'edge-francisca' && onlineVoiceEnabled && voiceSelect.dataset.localOnly !== 'true') {
                 speakWithEdgeTTS(phrase, preview);
                 return;
             }
@@ -2236,6 +2238,7 @@
                         showToast('Não foi possível apagar o histórico. Tente novamente.');
                         return;
                     }
+                    edgeAudioCache.clear();
                     displayHistory([]);
                     showToast('🗑️ Histórico limpo');
                 });
@@ -2640,7 +2643,18 @@
 
         voiceSelect.addEventListener('change', () => {
             const selected = voiceSelect.value;
-            StorageService.setItem('selectedVoice', selected);
+            if (selected === 'edge-francisca') {
+                if (voiceSelect.dataset.localOnly === 'true' || !requireAdminAccess() ||
+                    !confirm('Ativar Francisca nesta aba? Cada texto lido, inclusive na fala automática, pode ser enviado pela internet ao serviço de voz. Evite dados pessoais e de saúde. Para parar, escolha uma voz local ou recarregue a página.')) {
+                    loadVoices();
+                    return;
+                }
+                onlineVoiceEnabled = true;
+            } else {
+                onlineVoiceEnabled = false;
+                edgeAudioCache.clear();
+                StorageService.setItem('selectedVoice', selected);
+            }
             currentVoice = selected;
             updateVoiceQuality();
             previewVoice();
@@ -2957,7 +2971,7 @@
             const dialog = document.getElementById('helpDialog');
             const list = document.getElementById('helpContacts');
             const status = document.getElementById('helpStatus');
-            const message = (childProfile.name || 'Bia') + ' precisa de ajuda agora. Por favor, venha me ajudar.';
+            const message = 'Preciso de ajuda agora. Por favor, venha me ajudar.';
             list.replaceChildren();
             const contacts = guardians.filter(g => contactNumber(g?.phone))
                 .sort((a,b) => Number(!!b.isPrimary) - Number(!!a.isPrimary));
