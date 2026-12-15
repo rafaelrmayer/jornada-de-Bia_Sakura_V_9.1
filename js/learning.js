@@ -16,8 +16,9 @@
         return score*(1+(vote.like?0.5:-0.9)*weight);
     }
     const groups={
+        patterns:['jornadaBia:phraseMemoryV2'],
         symbols:['predictorData','symbolUsage'],
-        phrases:['predictivePhraseData','phraseUsage','predictorData'],
+        phrases:['jornadaBia:phraseMemoryV2','predictivePhraseData','phraseUsage','predictorData'],
         context:['contextBrainData'],
         votes:['aiFeedback'],
         practice:['jornadaBia:cardPracticeBkt:v1:water'],

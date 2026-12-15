@@ -5844,3 +5844,10 @@ html body .sos-floating-button {
 
 #learningScope { width:100%; min-height:48px; font:inherit; padding:8px; }
 #ratedSuggestion { overflow-wrap:anywhere; text-align:center; margin:12px auto 0; }
+
+#memoryDetails { padding:1rem; overflow-wrap:anywhere; }
+#memoryDetails summary { cursor:pointer; padding:.65rem 0; font-weight:800; }
+#memoryControls { display:grid; gap:.8rem; min-width:0; border:0; padding:.6rem 0; }
+#memoryControls select, #memoryControls button { width:100%; min-width:0; min-height:48px; font:inherit; padding:.5rem; border-radius:12px; }
+#memoryControls label { display:block; padding:.5rem 0; }
+#memoryNotice:not(:empty) { padding:.75rem; font-weight:bold; }

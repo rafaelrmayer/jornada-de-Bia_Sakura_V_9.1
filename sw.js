@@ -1,4 +1,4 @@
-const CACHE = 'jornada-bia-sakura-v9-6-71-ia1';
+const CACHE = 'jornada-bia-sakura-v9-6-72-ia2';
 const CORE = [
   './', './privacy.html', './LICENSE', './NOTICE',
   './index.html', './js/original-pictograms.js',
@@ -25,7 +25,7 @@ const CORE = [
   './js/security.js',
   './js/accessibility-v9-2-9.js',
   './js/storage.js?v=health-backup',
-  './js/learning-worker.js', './js/learning.js', './js/context-records.js',
+  './js/phrase-memory.js', './js/phrase-memory-ui.js', './js/learning-worker.js', './js/learning.js', './js/context-records.js',
   './js/rf-evaluation.js',
   './js/rf-evaluation-ui.js',
   './js/backup-crypto.js',

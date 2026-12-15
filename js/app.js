@@ -175,6 +175,7 @@
                 this.saveToStorage(); this.updateStats();
             }
             recordPhrase(text){
+                if(window.BiaMemory?.blocked())return;
                 if(!text)return;
                 const count=this.phraseUsage[text];
                 Object.defineProperty(this.phraseUsage,text,{value:(Number.isSafeInteger(count)?count:0)+1,enumerable:true,writable:true,configurable:true});
@@ -388,31 +389,33 @@
             }
             suggest(selected,limit=3){
                 const ids=selected.map(s=>s.id); const now=new Date().getHours();
+                const memory=BiaMemory.summary(contextBrain.environment,contextBrain.timeBucket());
                 const rows=[];
                 for(const [key,v] of Object.entries(this.data)){
                     const seq=key.split('|');
-                    if(seq.length<2 || ids.length>=seq.length)continue;
-                    const prefix=seq.slice(0,ids.length);
-                    if(ids.length && prefix.join('|')!==ids.join('|'))continue;
+                    if(!BiaMemoryRules.matches(seq,ids))continue;
                     const hourBonus=Array.isArray(v.hours)&&v.hours.includes(now)?2:0;
-                    const score=contextBrain.weight(v.text,BiaLearning.rank(v.count,v.lastUsed)*3+hourBonus+ids.length*2);
+                    const pattern=BiaMemoryRules.score(memory.get(key),ids.length);
+                    const score=contextBrain.weight(v.text,BiaLearning.rank(v.count,v.lastUsed)*3+hourBonus+ids.length*2+pattern.bonus);
                     const symbols=seq.map(id=>symbolsData.find(s=>s.id===id)).filter(Boolean);
-                    if(symbols.length===seq.length)rows.push({text:v.text,emoji:v.emoji,symbols,score,count:v.count});
+                    if(symbols.length===seq.length)rows.push({text:v.text,emoji:v.emoji,symbols,score,reason:pattern.reason,count:v.count});
                 }
                 return rows.sort((a,b)=>b.score-a.score).slice(0,limit);
             }
             suggestContextual(selected,environment,timeLabel,intent,limit=3){
                 const ids=selected.map(s=>s.id), now=new Date().getHours(), bucket=(now>=6&&now<11?'manhã':now>=11&&now<15?'almoco':now>=15&&now<19?'tarde':'noite');
                 const env=environment==='auto'?(contextAnalyzer.analyzeContext(selected)?.context||'auto'):environment;
+                const memory=BiaMemory.summary(contextBrain.environment,contextBrain.timeBucket());
                 const rows=[];
                 for(const [key,v] of Object.entries(this.data)){
-                    const seq=key.split('|'); if(seq.length<2 || ids.length>=seq.length)continue;
-                    if(ids.length && seq.slice(0,ids.length).join('|')!==ids.join('|'))continue;
+                    const seq=key.split('|');
+                    if(!BiaMemoryRules.matches(seq,ids))continue;
                     const h=Array.isArray(v.hours)&&v.hours.includes(now)?4:0;
                     const ctx=(v.contexts||{}); const c=ctx[[env,bucket,intent||'nenhuma'].join('|')]||0;
-                    const score=contextBrain.weight(v.text,BiaLearning.rank(v.count,v.lastUsed)*3+h+Math.log2(1+c)*5+ids.length*2);
+                    const pattern=BiaMemoryRules.score(memory.get(key),ids.length);
+                    const score=contextBrain.weight(v.text,BiaLearning.rank(v.count,v.lastUsed)*3+h+Math.log2(1+c)*5+ids.length*2+pattern.bonus);
                     const symbols=seq.map(id=>symbolsData.find(s=>s.id===id)).filter(Boolean);
-                    if(symbols.length===seq.length)rows.push({text:v.text,emoji:v.emoji,symbols,score,count:v.count});
+                    if(symbols.length===seq.length)rows.push({text:v.text,emoji:v.emoji,symbols,score,reason:pattern.reason,count:v.count});
                 }
                 return rows.sort((a,b)=>b.score-a.score).slice(0,limit);
             }
@@ -501,7 +504,7 @@
                 const score=learned[0]?.score||0;
                 this.observe();
                 this.lastScore=score;
-                return {uses:learned[0]?.count||(!selectedSymbols.length&&contextual[0]?.count)||0,time,env,intent,detected:context.context||'Em aberto',confidence:context.confidence||0,prediction,recent:this.recentPhrase(),score,learned:this.learnedCount()};
+                return {reason:learned[0]?.reason,uses:learned[0]?.count||(!selectedSymbols.length&&contextual[0]?.count)||0,time,env,intent,detected:context.context||'Em aberto',confidence:context.confidence||0,prediction,recent:this.recentPhrase(),score,learned:this.learnedCount()};
             }
             render(){
                 const grid=document.getElementById('contextBrainGrid'), box=document.getElementById('contextBrainPrediction'), status=document.getElementById('brainStatus'); if(!grid||!box)return;
@@ -513,10 +516,11 @@
                 const label=document.getElementById('ratedSuggestion');
                 if(label)label.textContent='Avaliar sugestão — '+d.prediction;
                 const insight=document.querySelector('#adaptiveInsight span');
-                if(insight)insight.textContent=d.uses?'Usos registrados para esta sugestão: '+d.uses+'.':'Sugestão por horário ou símbolos atuais.';
+                if(insight)insight.textContent=d.uses?'Usos registrados para esta sugestão: '+d.uses+'. '+(d.reason||''):'Sugestão por horário ou símbolos atuais.';
                 status.textContent=selectedSymbols.length?'Analisando':'Observando';
             }
             learn(text, {standalone = false} = {}){
+                if(window.BiaMemory?.blocked())return;
                 if(!text)return;
                 const key=standalone?[this.environment,this.timeBucket(),'frase-personalizada'].join('|'):this.contextKey();
                 const seq=standalone?'none':(selectedSymbols.map(s=>s.id).join(',')||'none');
@@ -1368,12 +1372,18 @@
         };
 
         function confirmSymbols(text){
+            if(BiaMemory.blocked())return;
             if(!selectedSymbols.length)return;
             for(const {id} of selectedSymbols)symbolUsage[id]=(symbolUsage[id]||0)+1;
             StorageService.setItem('symbolUsage',JSON.stringify(symbolUsage));
             predictor.recordSequence(selectedSymbols);
             predictor.recordPhrase(text);
             predictiveEngine.learn(selectedSymbols,text);
+            if(selectedSymbols.length>=2){
+                const id=predictiveEngine.key(selectedSymbols.map(s=>s.id));
+                if(BiaMemory.record(id,contextBrain.environment,contextBrain.timeBucket())===false)showToast('O padrão não pôde ser salvo.');
+                document.dispatchEvent(new Event('bia:memory-refresh'));
+            }
             contextBrain.learn(text);
             renderMostUsed();
             contextBrain.render();
@@ -2709,6 +2719,7 @@
         }
 
         function recordPhraseUse(text){
+            if(window.BiaMemory?.blocked())return;
             const key='phraseUsage'; const data=readStored(key,{}); const count=data[text]; Object.defineProperty(data,text,{value:Math.min((Number.isSafeInteger(count)&&count>=0?count:0)+1,Number.MAX_SAFE_INTEGER),enumerable:true,writable:true,configurable:true}); if(StorageService.setItem(key,JSON.stringify(data))!==false)document.dispatchEvent(new CustomEvent('bia:phrase-usage-changed'));
         }
         function communicatePersonalPhrase(text) {
@@ -2768,6 +2779,7 @@
             navigator.vibrate?.([80,60,120,60,180]);
         }
         function rateAI(kind){
+            if(BiaMemory.blocked())return showToast('O aprendizado está pausado.');
             const key=contextBrain.displayKey;
             if(!key||key!==contextBrain.voteKey(contextBrain.lastPrediction)){
                 contextBrain.render();
@@ -2897,6 +2909,7 @@
             guardianUnlocked = unlocked;
             if(!unlocked){closeAllergiesModal();selectedAllergies=[];document.getElementById('allergiesSearch').value='';allergiesList.replaceChildren();}
             SecurityService.setSessionUnlocked(unlocked);
+            document.dispatchEvent(new Event("bia:memory-refresh"));
             if (guardianModeBtn) guardianModeBtn.textContent = unlocked ? '🔒 Bloquear' : '🔓 Desbloquear';
             const adminBtn = document.getElementById('settingsAdminUnlock');
             if (adminBtn) adminBtn.textContent = unlocked ? '🔒 Bloquear administração' : '🔐 Desbloquear administração';
