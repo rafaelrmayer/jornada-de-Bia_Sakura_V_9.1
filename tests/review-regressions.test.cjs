@@ -53,8 +53,10 @@ test('Escape fecha o diálogo sem apagar a frase e Enter fica com o controle em 
     const context = vm.createContext({
         document: {
             getElementById: () => null,
+            querySelector: () => null,
             addEventListener: (_, callback) => { handler = callback; },
         },
+        fabOptions: {classList: {contains: () => false}},
         contactModal: null,
         symbolModal: {classList: {contains: () => active}},
         allergiesModal: null,

@@ -1711,6 +1711,7 @@
         });
 
         function showPage(page) {
+            setFabOpen(false);
             let requestedPage = page==='cards'?'my-communication':page;
 
             // Nunca deixe a interface sem uma página ativa por causa de um
@@ -2019,9 +2020,14 @@
         // FUNÇÕES FAB
         // ============================================
 
+        function setFabOpen(open) {
+            fabMain.classList.toggle('active', open);
+            fabOptions.classList.toggle('active', open);
+            fabMain.setAttribute('aria-expanded', String(open));
+        }
+
         function toggleFab() {
-            fabMain.classList.toggle('active');
-            fabMain.setAttribute('aria-expanded', String(fabOptions.classList.toggle('active')));
+            setFabOpen(!fabOptions.classList.contains('active'));
             if (navigator.vibrate) navigator.vibrate(8);
         }
 
@@ -2519,7 +2525,16 @@
                 return;
             }
             if (e.defaultPrevented || e.isComposing) return;
-            if (e.key === 'Escape') clearMessage();
+            if (e.key === 'Escape') {
+                if (document.querySelector('dialog[open]')) return;
+                if (fabOptions.classList.contains('active')) {
+                    e.preventDefault();
+                    setFabOpen(false);
+                    fabMain.focus({preventScroll: true});
+                    return;
+                }
+                clearMessage();
+            }
             if (e.key === 'Enter' && e.ctrlKey) speakMessage();
             if (e.key === 's' && e.ctrlKey) { 
                 e.preventDefault(); 
