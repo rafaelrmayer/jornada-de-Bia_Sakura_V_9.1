@@ -531,9 +531,15 @@
 <details id="cardPracticeBkt" class="support-block">
     <summary>Praticar com cartões</summary>
     <div class="support-block-body">
-        <p>Atividade opcional e experimental. A primeira escolha sem dica fica neste aparelho
-            e pode gerar uma sugestão para praticar novamente.</p>
-        <p id="cardPracticeSuggestion" hidden>Sugestão de prática: revisitar o cartão de água.</p>
+        <p>Escolha uma atividade ou pare quando quiser. A prática não muda a prancha de comunicação.</p>
+        <div id="practiceSetup">
+            <label for="practiceTopic">O que vamos praticar?</label>
+            <select id="practiceTopic"></select>
+            <p id="cardPracticeSuggestion" hidden></p>
+            <button type="button" class="wg-btn" id="practiceReview" hidden>Escolher a sugestão</button>
+            <label><input type="checkbox" id="practicePrivate"> Praticar sem salvar</label>
+            <p>Até 50 primeiras respostas por atividade ficam neste aparelho. Dicas, prática com ajuda e aprendizado pausado suspendem o registro.</p>
+        </div>
         <button type="button" class="wg-btn" id="cardPracticeStart">Começar atividade</button>
         <div id="cardPracticeExercise" hidden>
             <h3 id="cardPracticePrompt" tabindex="-1">Qual cartão mostra água?</h3>
@@ -542,6 +548,11 @@
             <button type="button" class="wg-btn" id="cardPracticeCancel">Encerrar atividade</button>
         </div>
         <p id="cardPracticeFeedback" role="status" aria-atomic="true"></p>
+        <details id="practiceReport">
+            <summary>Acompanhamento do responsável</summary>
+            <p>Os resultados descrevem estas atividades. Não medem a capacidade de comunicação da criança.</p>
+            <div id="practiceResults"></div>
+        </details>
     </div>
 </details>
 <button type="button" class="wg-btn" id="wgSummaryToggle" aria-expanded="false" aria-controls="wgSummary">📋 Resumo para a fono</button>

@@ -21,7 +21,7 @@
         phrases:['jornadaBia:phraseMemoryV2','predictivePhraseData','phraseUsage','predictorData'],
         context:['contextBrainData'],
         votes:['aiFeedback'],
-        practice:['jornadaBia:cardPracticeBkt:v1:water'],
+        practice:['water','music','color','shape','phrase','sequence','words'].map(id=>'jornadaBia:cardPracticeBkt:v1:'+id),
         evaluation:['jornadaBia:rfEvaluationData'],
         habits:['bia_sakura_activity_habits_v92'],
         routine:['bia-routine-sakura-v1']
