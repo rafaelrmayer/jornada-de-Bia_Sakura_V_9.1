@@ -63,6 +63,32 @@ const assert = require('node:assert/strict');
     assert.ok(await page.locator('#historyList2 > [role=listitem]').count());
     await page.evaluate(() => showPage('home'));
     await page.waitForTimeout(350);
+    const fab = page.locator('#fabMain');
+    const options = page.locator('#fabOptions');
+    await page.evaluate(() => {
+      JBPictogramBridge.clear();
+      JBPictogramBridge.add('board-eu');
+      JBPictogramBridge.add('board-quero');
+    });
+    await fab.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    assert.ok(await options.evaluate(el => el.contains(document.activeElement)));
+    await page.keyboard.press('Escape');
+    assert.equal(await fab.getAttribute('aria-expanded'), 'false');
+    assert.ok(await options.isHidden());
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'fabMain');
+    assert.deepEqual(await page.evaluate(() => JBPictogramBridge.snapshot().selected.map(s => s.id)),
+      ["board-eu", "board-quero"]);
+    await page.evaluate(() => JBPictogramBridge.clear());
+
+    await fab.tap();
+    assert.ok(await options.isVisible());
+    await page.locator('.visual-bottom-nav [data-page="routine"]').tap();
+    await page.locator('#page-routine:focus').waitFor({timeout:3000});
+    assert.ok(await options.isHidden());
+    assert.equal(await fab.getAttribute('aria-expanded'), 'false');
+    await page.evaluate(() => showPage('home'));
     await page.locator('#sosBtn').focus();
     for (let i = 0; i < 38; i++) {
       await page.keyboard.press('Tab');
