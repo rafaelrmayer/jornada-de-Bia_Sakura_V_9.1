@@ -111,3 +111,10 @@ html body .wg-report .wr-header{position:static!important;inset:auto!important;t
  #wgPrintReport .wr-legend{break-after:avoid}
  #wgPrintReport .wr-section,#wgPrintReport .wr-word,#wgPrintReport .wr-metrics,#wgPrintReport .wr-header{break-inside:avoid}
 }
+
+#cardPracticeBkt [hidden] {display:none!important}
+#practiceSetup label {display:block;padding:.65rem 0}
+#cardPracticeChoices .practice-icon {font-size:2.6rem;line-height:1.3}
+#cardPracticeChoices .pictogram-card {height:auto;min-height:100px;overflow-wrap:anywhere}
+#practiceReport {margin-top:1rem}
+#practiceReport summary {padding:.75rem 0;cursor:pointer;font-weight:700}

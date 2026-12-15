@@ -23,3 +23,21 @@ test('revisita exige evidência mínima e varia com a sequência observada', () 
     assert.equal(shouldRevisit([false, false, false]), true);
     assert.equal(shouldRevisit([true, true, true]), false);
 });
+
+const {topics,recommend,progress}=require('../js/card-practice-bkt.js');
+test('cada atividade tem três alternativas e uma resposta definida',()=>{
+    assert.equal(new Set(topics.map(t=>t.id)).size,7);
+    for(const t of topics){
+        assert.equal(new Set(t.cards.map(c=>c.label)).size,3);
+        assert.ok(t.cards[t.answer]&&t.hint&&t.prompt);
+    }
+});
+test('revisão opcional separa históricos por atividade e respeita evidência mínima',()=>{
+    assert.equal(recommend({water:[false],music:[false,false]}),undefined);
+    assert.equal(recommend({water:[true,true,true],music:[false,false,false]}).id,'music');
+});
+test('comparação usa duas janelas completas e independentes',()=>{
+    assert.equal(progress([true,false]).previous,null);
+    assert.deepEqual(progress([...Array(5).fill(false),...Array(5).fill(true)]),
+        {total:10,last:5,size:5,previous:0});
+});
