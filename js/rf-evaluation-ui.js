@@ -15,10 +15,22 @@
   function render(){
     el('rfTestPendingNotice').hidden=!engine.pending;
     el('biaAssistantSummary').hidden=!!engine.pending;
-    const m=root.JornadaRFEvaluation.metrics(trials);
-    const result=m.paired?`${m.rfCorrect}/${m.paired} (${Math.round(100*m.rfCorrect/m.paired)}%)`:'Sem comparação disponível';
-    const baseline=m.paired?`${m.baselineCorrect}/${m.paired} (${Math.round(100*m.baselineCorrect/m.paired)}%)`:'Sem comparação disponível';
-    el('rfTestMetrics').textContent=`Testes concluídos: ${m.total} · Comparações com ambos disponíveis: ${m.paired} · Random Forest: ${result} · Frase mais frequente: ${baseline} · Sem comparação: ${m.unavailable}.`;
+    const m=root.JornadaRFEvaluation.comparison(trials);
+    const fraction=(hits,n)=>n?hits+'/'+n:'sem dados';
+    el('rfTestMetrics').textContent=[
+      'Testes da Etapa 3 — '+m.total,
+      'Com todas as previsões — '+m.paired,
+      'Dados insuficientes — '+m.missing,
+      'Contexto — '+fraction(m.contextHits,m.paired),
+      'Random Forest — '+fraction(m.rfHits,m.paired),
+      'Rede neural — '+fraction(m.nnHits,m.paired),
+      'Frase mais frequente — '+fraction(m.baselineHits,m.paired),
+      'Divergências — '+m.split,
+      'Acordos dos três — '+m.agree,
+      'Acertos entre acordos — '+fraction(m.consensusHits,m.agree),
+      'Testes anteriores separados — '+(trials.length-m.total)
+    ].join(' · ');
+    if(!unlocked())el('rfTestLast').textContent='';
     el('rfTestStart').disabled=preparing||!!engine.pending;
     el('rfTestCancel').disabled=!engine.pending;
     el('rfTestEnvironment').disabled=preparing||!!engine.pending;el('rfTestTime').disabled=preparing||!!engine.pending;
@@ -27,6 +39,7 @@
   el('rfTestStart').addEventListener('click',async ()=>{
     if(!unlocked()){status('Desbloqueie a administração em Apoio para iniciar um teste.');return;}
     if(preparing||engine.pending)return;
+    if(root.BiaMemory.blocked()){status('Retome o aprendizado e encerre a prática com ajuda para testar.');return;}
     let worker;
     preparing=true;
     render();
@@ -39,7 +52,7 @@
         worker.onerror=reject;
         worker.postMessage({evaluation:context,records:contextBrain.stats});
       });
-      if(!unlocked())throw Error('Sessão encerrada');
+      if(!unlocked()||root.BiaMemory.blocked())throw Error('Sessão encerrada');
       engine.pending=pending;
       el('rfTestLast').textContent='As previsões ficam ocultas até a escolha, para não influenciar o teste.';
       status(`Teste iniciado: ambiente ${el('rfTestEnvironment').selectedOptions[0].textContent}, período ${el('rfTestTime').selectedOptions[0].textContent}. ${info.rfAvailable?'Previsões guardadas.':'RF sem dados suficientes para comparação.'} Abra Minha Comunicação e toque no botão de falar de uma frase. Esse clique não será usado no aprendizado normal.`);
@@ -58,18 +71,28 @@
   });
   el('rfTestExport').addEventListener('click',()=>{
     if(!unlocked()){status('Desbloqueie a administração para exportar os resultados.');return;}
-    const blob=new Blob([JSON.stringify({version:1,kind:'manual-test',trials,metrics:root.JornadaRFEvaluation.metrics(trials)},null,2)],{type:'application/json'});
+    const blob=new Blob([JSON.stringify({version:2,kind:'manual-test',trials,metrics:root.JornadaRFEvaluation.comparison(trials)},null,2)],{type:'application/json'});
     const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='avaliacao-random-forest-testes.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
   root.JornadaRFEvaluationUI={consume(phrase){
     if(!engine.pending)return false;
+    if(root.BiaMemory.blocked()){engine.cancel();status('Teste cancelado durante a pausa.');render();return true;}
     if(!unlocked()){engine.cancel();status('Teste cancelado porque a administração foi bloqueada. Essa escolha não foi usada no aprendizado.');render();return true;}
     const trial=engine.complete(phrase);if(!trial)return false;
     trials=[...trials,trial].slice(-200);
     const saved=StorageService.setItem(KEY,JSON.stringify(trials));
-    el('rfTestLast').textContent=`Último teste — escolha: ${trial.choice} · RF: ${trial.rfPrediction||'indisponível'} · Regra simples: ${trial.baselinePrediction||'indisponível'}.`;
+    const label={missing:'dados insuficientes',split:'divergência',agree:'acordo dos três'};
+    el('rfTestLast').textContent=[
+      'Escolha — '+trial.choice,
+      'Contexto — '+(trial.contextPrediction||'indisponível'),
+      'Random Forest — '+(trial.rfPrediction||'indisponível'),
+      'Rede neural — '+(trial.nnPrediction||'indisponível'),
+      'Mais frequente — '+(trial.baselinePrediction||'indisponível'),
+      'Resultado — '+label[trial.decision.state]
+    ].join(' · ');
     status(saved===false?'Teste comparado nesta sessão, mas não foi possível salvar o resultado. A escolha não entrou no aprendizado.':'Teste concluído e salvo neste aparelho. A escolha não entrou no aprendizado. As próximas escolhas voltam ao uso normal.');
     render();return true;
   }};
+  document.addEventListener('bia:memory-refresh',render);
   render();
 })(window);
