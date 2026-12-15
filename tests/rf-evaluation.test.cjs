@@ -1,5 +1,5 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const vm=require('node:vm');
-function setup(){const ctx=vm.createContext({window:{}});for(const file of ['context-records','random-forest','rf-evaluation'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/'+file+'.js'),'utf8'),ctx);return ctx.window;}
+function setup(){const ctx=vm.createContext({window:{}});for(const file of ['learning','neural-assistant','context-records','random-forest','rf-evaluation'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/'+file+'.js'),'utf8'),ctx);return ctx.window;}
 function records(lib){const rows={};for(let i=0;i<16;i++)lib.JornadaContextRecords.record(rows,i%2?'casa|tarde|frase-personalizada':'escola|manhã|frase-personalizada','s'+i,i%2?'Quero ler.':'Quero desenhar.',123);return rows;}
 test('previsões são congeladas antes do resultado e nenhum dado de treino é alterado',()=>{
  const lib=setup();const rows=records(lib);const before=JSON.stringify(rows);const model=new lib.JornadaRFEvaluation();model.begin(rows,{environment:'casa',time:'tarde'});const rf=model.pending.rfPrediction;const base=model.pending.baselinePrediction;assert.equal(JSON.stringify(rows),before);
@@ -18,4 +18,35 @@ test('regra simples usa contagens anteriores ao teste e preserva o legado',()=>{
 });
 test('escolha de teste é falada sem entrar no aprendizado ou contador geral',()=>{
  const source=fs.readFileSync(path.join(__dirname,'../js/app.js'),'utf8');const calls=[];const ctx=vm.createContext({window:{JornadaRFEvaluationUI:{consume:()=>true}},speakText:t=>calls.push(t),recordPhraseUse:()=>{throw Error('não deve registrar');},contextBrain:{learn:()=>{throw Error('não deve treinar');}}});vm.runInContext(source.slice(source.indexOf('        function communicatePersonalPhrase('),source.indexOf('        function speakNaturalMessage(')),ctx);ctx.communicatePersonalPhrase('Quero ler.');assert.deepEqual(calls,['Quero ler.']);
+});
+test('acordo não comprova acerto e divergências ou ausências impedem decisão',()=>{
+ const E=setup().JornadaRFEvaluation;
+ assert.equal(E.decide('A','A','A').text,'A');
+ assert.equal(E.decide('A','A','B').text,null);
+ assert.equal(E.decide(null,'A','A').text,null);
+ const base={version:2,choice:'B',baselinePrediction:'B',contextPrediction:'A',rfPrediction:'A',nnPrediction:'A'};
+ const m=E.comparison([base,{...base,nnPrediction:'B'},{...base,rfPrediction:null},{choice:'B'}]);
+ assert.equal(m.total,3);assert.equal(m.paired,2);assert.equal(m.split,1);
+ assert.equal(m.agree,1);assert.equal(m.consensusHits,0);assert.equal(m.missing,1);
+ assert.equal(m.baselineHits,2);assert.equal(m.nnHits,1);assert.equal(m.rfHits,0);
+});
+test('treino comparável usa só frases pessoais e congela os três resultados antes da escolha',()=>{
+ const lib=setup(),engine=new lib.JornadaRFEvaluation(),rows={};
+ const record=(env,period,text)=>lib.JornadaContextRecords.record(rows,env+'|'+period+'|frase-personalizada','none',text,100);
+ for(const period of ['manhã','almoco','tarde','noite']){
+   record('casa',period,'A');record('escola',period,'B');
+ }
+ for(let i=0;i<20;i++)lib.JornadaContextRecords.record(rows,'casa|tarde|quero','1,2','Outra',100);
+ engine.begin(rows,{environment:'casa',time:'tarde'});
+ assert.equal(engine.pending.trainingRows,8);
+ assert.equal(engine.pending.contextPrediction,'A');
+ assert.ok(engine.pending.nnPrediction);assert.ok(engine.pending.rfPrediction);
+ assert.notEqual(engine.pending.baselinePrediction,'Outra');
+ const before=JSON.stringify(engine.pending);
+ record('casa','tarde','B');
+ assert.equal(JSON.stringify(engine.pending),before);
+ engine.complete('B');
+ engine.begin(rows,{environment:'casa',time:'tarde'});
+ assert.equal(engine.pending.contextPrediction,null);
+ assert.equal(engine.pending.decision.state,'missing');
 });

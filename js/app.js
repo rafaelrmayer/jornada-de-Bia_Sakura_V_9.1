@@ -445,7 +445,7 @@
                 this.worker?.terminate();
                 this.worker=null;
             }
-            observe(){
+            observe(contextual){
                 const memory=window.JornadaContextRecords.summary(this.stats);
                 const panel=document.getElementById('biaAssistantSummary');
                 const stats=document.getElementById('biaAiStats');
@@ -467,7 +467,11 @@
                     this.worker.onerror=unavailable;
                     this.worker.onmessage=({data})=>{
                         if(data.id!==this.request)return;
-                        panel.textContent='Em observação · Random Forest — '+(data.rf||'indisponível')+' · Rede neural — '+(data.nn||'indisponível');
+                        const decision=window.JornadaRFEvaluation.decide(contextual,data.rf,data.nn);
+                        const message=decision.state==='agree'?'Os três modelos coincidem.':
+                            decision.state==='split'?'Modelos divergentes. Sem sugestão conjunta.':
+                            'Dados insuficientes para uma sugestão conjunta.';
+                        panel.textContent='Em observação · '+message+' A prancha mantém as sugestões habituais.';
                     };
                     panel.textContent='Comparando modelos em segundo plano…';
                     const seq=selectedSymbols.map(s=>s.id).join(',')||'none';
@@ -502,7 +506,7 @@
                 let prediction=learned[0]?.text||contextual[0]?.text||fallback[0]||'';
                 if(selectedSymbols.length && !learned.length){const generated=phraseGenerator.generatePhrase(selectedSymbols);if(generated)prediction=generated.text;}
                 const score=learned[0]?.score||0;
-                this.observe();
+                this.observe(learned[0]?.text||(!selectedSymbols.length?contextual[0]?.text:null));
                 this.lastScore=score;
                 return {reason:learned[0]?.reason,uses:learned[0]?.count||(!selectedSymbols.length&&contextual[0]?.count)||0,time,env,intent,detected:context.context||'Em aberto',confidence:context.confidence||0,prediction,recent:this.recentPhrase(),score,learned:this.learnedCount()};
             }

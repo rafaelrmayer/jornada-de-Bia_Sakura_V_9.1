@@ -616,20 +616,20 @@
 <option value="habits">Hábitos de atividades</option>
 <option value="routine">Horários aprendidos da rotina</option>
 <option value="practice">Tentativas da prática de cartões</option>
-<option value="evaluation">Testes do Random Forest</option>
+<option value="evaluation">Testes dos modelos</option>
 <option value="all">Todo o aprendizado local, incluindo avaliações, hábitos e práticas</option>
 </select>
 <p>Outras memórias podem sugerir a mesma frase. Feche outras abas antes de apagar. Backups anteriores não serão alterados.</p>
 <button type="button" id="biaAiClear">Apagar memória selecionada</button><p id="biaAiClearFeedback" role="status"></p></div><section class="rf-evaluation-panel" aria-labelledby="rfTestTitle">
-<h3 id="rfTestTitle">Avaliação manual do Random Forest</h3>
+<h3 id="rfTestTitle">Comparação dos três modelos</h3>
 <p>Para testes feitos por você, separados do uso da Bia. As previsões são calculadas antes da escolha e reveladas depois. O teste não treina os modelos nem muda a ordem das frases.</p>
 <div class="rf-test-context"><label for="rfTestEnvironment">Ambiente do teste<select id="rfTestEnvironment"><option value="auto">Sem ambiente definido</option><option value="casa">Casa</option><option value="escola">Escola</option><option value="passeio">Passeio</option><option value="medico">Médico</option><option value="carro">Carro</option></select></label>
 <label for="rfTestTime">Período do teste<select id="rfTestTime"><option value="manhã">Manhã</option><option value="almoco">Almoço</option><option value="tarde">Tarde</option><option value="noite">Noite</option></select></label></div>
-<p>Tipo de comunicação: frase personalizada, sem sequência de símbolos.</p>
+<p>Só entram no treino frases personalizadas sem sequência de símbolos. São necessários 8 registros distintos e 2 frases. A regra de contexto usa o ambiente e o período selecionados.</p>
 <div class="rf-test-actions"><button type="button" id="rfTestStart">Iniciar teste</button><button type="button" id="rfTestOpen">Abrir Minha Comunicação</button><button type="button" id="rfTestCancel">Cancelar teste</button></div>
 <p id="rfTestStatus" role="status" aria-live="polite">Desbloqueie a administração, escolha um contexto e inicie. Depois, toque no botão de falar de uma frase personalizada.</p>
 <p id="rfTestLast"></p><p id="rfTestMetrics" role="status" aria-live="polite"></p>
-<p>Acerto significa apenas coincidir com a escolha seguinte, não confirmar uma necessidade. A comparação usa os mesmos testes para ambos os métodos; falta de dados é mostrada separadamente. Até 200 resultados ficam guardados só neste navegador. Recarregar cancela um teste pendente.</p>
+<p>Acerto significa apenas coincidir com a escolha seguinte, não confirmar uma necessidade. Os acertos usam os mesmos testes completos para todos os métodos. Acordos são avaliados à parte e podem estar errados. Sem unanimidade, o sistema experimental se abstém. Até 200 resultados ficam guardados só neste navegador. Recarregar cancela um teste pendente.</p>
 <div class="rf-test-actions"><button id="rfTestExport" type="button">Exportar testes</button><button id="rfTestClear" type="button">Apagar resultados de teste</button></div>
 </section>
 <button type="button" data-page="my-communication">💬 Ir para Minha Comunicação</button><p class="bia-hint">Os modelos funcionam localmente, sem enviar histórico a serviços externos. A comunicação continua disponível sem IA.</p></div></section>
