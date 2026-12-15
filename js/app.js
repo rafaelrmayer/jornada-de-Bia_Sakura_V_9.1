@@ -1270,7 +1270,6 @@
 
             if (navigator.vibrate) navigator.vibrate(10);
             predictor.updateStats();
-            document.getElementById('totalMessages').textContent = history.length + 1;
             playSuccessSound();
             if (autoSpeak) speakMessage(false);
         }
@@ -1675,7 +1674,61 @@
             playErrorSound();
         }
 
-        function saveMessage() {
+        // A lista em memória serve à interface. Cada operação lê a versão persistida.
+        function storedHistory() {
+            const items = JSON.parse(localStorage.getItem('symbolHistory') ?? '[]');
+            if (!Array.isArray(items) || items.some(item => !Array.isArray(item?.symbols))) {
+                throw new Error('Histórico inválido');
+            }
+            return items;
+        }
+
+        function displayHistory(items) {
+            history = items;
+            updateHistory();
+            if (statsSection.classList.contains('active')) renderStatistics();
+        }
+
+        function refreshHistory() {
+            try {
+                const items = storedHistory();
+                if (JSON.stringify(items) !== JSON.stringify(history)) displayHistory(items);
+            } catch {
+                showToast('Não foi possível ler o histórico deste aparelho.');
+            }
+        }
+        window.addEventListener('storage', event => {
+            if (event.key === 'symbolHistory' || event.key === null) refreshHistory();
+        });
+        window.addEventListener('pageshow', refreshHistory);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) refreshHistory();
+        });
+
+        // A validação e a escrita dentro do bloqueio são síncronas.
+        function withHistoryLock(write) {
+            if (navigator.locks?.request) return navigator.locks.request('jornadaBia:history', write);
+            // Em navegadores sem Web Locks, uma transação exclusiva ordena as abas.
+            // O banco fica vazio. As mensagens continuam apenas no armazenamento local.
+            return new Promise((resolve, reject) => {
+                const open = indexedDB.open('jornadaBia-history-lock', 1);
+                open.onupgradeneeded = () => open.result.createObjectStore('mutex');
+                open.onerror = () => reject(open.error);
+                open.onsuccess = () => {
+                    const db = open.result;
+                    const tx = db.transaction('mutex', 'readwrite');
+                    tx.onabort = () => reject(tx.error);
+                    tx.objectStore('mutex').get('lock').onsuccess = () => {
+                        try { resolve(write()); } catch (err) { reject(err); }
+                    };
+                    db.close();
+                };
+            });
+        }
+
+        let savingMessage = false;
+        async function saveMessage() {
+            if (savingMessage) return;
             if (selectedSymbols.length === 0) { 
                 playErrorSound();
                 alert('Adicione símbolos antes de salvar'); 
@@ -1692,14 +1745,29 @@
                 symbols: selectedSymbols.map(({pictogram,...symbol})=>symbol),
                 timestamp: new Date().toLocaleString('pt-BR')
             };
-            history.unshift(entry);
-            if (history.length > 50) history.pop();
-            StorageService.setItem('symbolHistory', JSON.stringify(history));
-            updateHistory();
-            clearMessage();
-            if (navigator.vibrate) navigator.vibrate(15);
-            playSuccessSound();
-            document.getElementById('totalMessages').textContent = history.length;
+            const draft = selectedSymbols.slice();
+            savingMessage = true;
+            try {
+                await withHistoryLock(() => {
+                    if (!syncDeletions() || draft.length !== selectedSymbols.length ||
+                        draft.some((symbol, i) => symbol !== selectedSymbols[i])) return;
+                    const latest = storedHistory();
+                    while (latest.some(item => item.id === entry.id)) entry.id++;
+                    const next = [entry, ...latest.slice(0, 49)];
+                    if (!StorageService.setItem('symbolHistory', JSON.stringify(next))) {
+                        showToast('Não foi possível salvar. A frase continua aqui. Confira o espaço disponível e tente novamente.');
+                        return;
+                    }
+                    displayHistory(next);
+                    clearMessage();
+                    if (navigator.vibrate) navigator.vibrate(15);
+                    playSuccessSound();
+                });
+            } catch {
+                showToast('Não foi possível atualizar o histórico. Confira o armazenamento do aparelho.');
+            } finally {
+                savingMessage = false;
+            }
         }
 
         function updateHistory() {
@@ -2134,30 +2202,45 @@
             statsSection.style.display = isVisible ? 'none' : 'block';
             statsBtn.setAttribute('aria-expanded', String(!isVisible));
             if (!isVisible) {
-                const uniqueSymbols = new Set(history.flatMap(h => h.symbols.map(s => s.id)));
-                const avgLength = history.reduce((acc, h) => acc + h.symbols.length, 0) / (history.length || 1);
-                document.getElementById('statsGrid').innerHTML = `
-                    <div class="stat-item"><span class="stat-value">${history.length}</span><span class="stat-label">Mensagens</span></div>
-                    <div class="stat-item"><span class="stat-value">${uniqueSymbols.size}</span><span class="stat-label">Símbolos usados</span></div>
-                    <div class="stat-item"><span class="stat-value">${avgLength.toFixed(1)}</span><span class="stat-label">Média por msg</span></div>
-                    <div class="stat-item"><span class="stat-value ai-stat">${predictor.getPatternsCount()}</span><span class="stat-label">🧠 Padrões IA</span></div>
-                `;
+                renderStatistics();
                 statsSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 if (navigator.vibrate) navigator.vibrate(8);
             }
         }
 
-        function clearHistory() {
+        function renderStatistics() {
+            const uniqueSymbols = new Set(history.flatMap(h => h.symbols.map(s => s.id)));
+            const avgLength = history.reduce((acc, h) => acc + h.symbols.length, 0) / (history.length || 1);
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="stat-item"><span class="stat-value">${history.length}</span><span class="stat-label">Mensagens</span></div>
+                <div class="stat-item"><span class="stat-value">${uniqueSymbols.size}</span><span class="stat-label">Símbolos usados</span></div>
+                <div class="stat-item"><span class="stat-value">${avgLength.toFixed(1)}</span><span class="stat-label">Média por msg</span></div>
+                <div class="stat-item"><span class="stat-value ai-stat">${predictor.getPatternsCount()}</span><span class="stat-label">🧠 Padrões IA</span></div>
+            `;
+        }
+
+        async function clearHistory() {
             if (!requireAdminAccess()) return;
-            if (history.length === 0) return;
-            if (confirm('Tem certeza que deseja limpar todo o histórico?')) {
-                history = [];
-                StorageService.setItem('symbolHistory', JSON.stringify(history));
-                updateHistory();
-                document.getElementById('totalMessages').textContent = 0;
-                if (statsSection.classList.contains('active')) showStatistics();
-                playErrorSound();
-                showToast('🗑️ Histórico limpo');
+            try {
+                const before = localStorage.getItem('symbolHistory');
+                if (!before || before === '[]') return refreshHistory();
+                if (!confirm('Tem certeza que deseja limpar todo o histórico?')) return;
+                await withHistoryLock(() => {
+                    if (!requireAdminAccess()) return;
+                    if (before !== localStorage.getItem('symbolHistory')) {
+                        refreshHistory();
+                        showToast('O histórico mudou em outra aba. Confira as mensagens antes de apagar.');
+                        return;
+                    }
+                    if (!StorageService.setItem('symbolHistory', '[]')) {
+                        showToast('Não foi possível apagar o histórico. Tente novamente.');
+                        return;
+                    }
+                    displayHistory([]);
+                    showToast('🗑️ Histórico limpo');
+                });
+            } catch {
+                showToast('Não foi possível apagar o histórico. Confira o armazenamento do aparelho.');
             }
         }
 
@@ -2167,7 +2250,8 @@
             if (!confirm('Isso apaga dados de saúde, histórico, símbolos, responsáveis, preferências e aprendizado local. A conta na nuvem e os backups baixados permanecem. Confirmar?')) return;
             // Apaga somente dados pertencentes à Jornada de Bia; preserva outras aplicações
             // que compartilhem a mesma origem. Também encerra a sessão de responsáveis.
-            withHealthLock(clearConfirmedData);
+            withHealthLock(() => withHistoryLock(clearConfirmedData))
+                .catch(() => showToast('Não foi possível concluir a exclusão. Confira o armazenamento do aparelho.'));
         }
 
         function clearConfirmedData() {
@@ -2933,7 +3017,7 @@
         }
         function collectBackupData() {
             return {
-                    symbolsData, guardians, history, favoriteIds, childProfile,
+                    symbolsData, guardians, history: storedHistory(), favoriteIds, childProfile,
                     symbolUsage:readStored('symbolUsage',{}), aiFeedback:readStored('aiFeedback',{like:0,dislike:0}),
                     voiceRate, voicePitch, autoSpeak, theme: StorageService.getItem('theme'),
                     predictorData: JSON.parse(StorageService.getItem('predictorData') || '{\"sequences\":[],\"frequency\":{}}'),
@@ -2945,18 +3029,28 @@
                     moduleData: JornadaModuleData.snapshot(localStorage)
                 };
         }
+        function checkBackupHistory(snapshot) {
+            if (JSON.stringify(snapshot.history) !== JSON.stringify(storedHistory())) {
+                const err = new Error('O histórico mudou durante o backup. Tente novamente para incluir as mensagens atuais.');
+                err.code = 'HISTORY_CHANGED';
+                throw err;
+            }
+            return true;
+        }
+
         async function exportBackup(options = {}) {
             if (!requireAdminAccess()) return;
             const revision=guardianAccessRevision,canContinue=()=>syncDeletions()&&guardianUnlocked&&SecurityService.isUnlocked()&&revision===guardianAccessRevision;
             try {
-                const payload = collectBackupData();
                 const password = prompt('Crie uma senha para proteger este backup (mínimo 8 caracteres):');
                 if(password === null) return;
-                if(!await BackupService.export(payload, { configurationOnly: !!options.configurationOnly, password,canDownload:canContinue }))return;
+                const payload = collectBackupData();
+                const canDownload = () => canContinue() && (options.configurationOnly || checkBackupHistory(payload));
+                if (!await BackupService.export(payload, {configurationOnly: !!options.configurationOnly, password, canDownload})) return;
                 const backupStatus=document.getElementById('backupLocalStatus');if(backupStatus)backupStatus.textContent='Arquivo de backup gerado. Guarde a senha separadamente.';
                 showToast(options.configurationOnly ? '⬇️ Backup de configuração exportado' : '⬇️ Backup completo exportado');
             } catch (err) {
-                const message=err.code==='BACKUP_TOO_LARGE'?err.message:'Não foi possível gerar o backup. Confira os dados e a senha.';
+                const message=['HISTORY_CHANGED','BACKUP_TOO_LARGE'].includes(err.code)?err.message:'Não foi possível gerar o backup. Confira os dados e a senha.';
                 const status=document.getElementById('backupLocalStatus');
                 if(status)status.textContent=message;
                 showToast(message);
@@ -2973,7 +3067,9 @@
                 const preImportPassword = prompt('Crie uma senha para o backup de segurança antes da importação (mínimo 8 caracteres):');
                 if (preImportPassword === null) { showToast('Importação cancelada'); return; }
                 if (preImportPassword.length < 8) { showToast('A senha deve ter pelo menos 8 caracteres'); return; }
-                if(!await BackupService.export(collectBackupData(), { preImport: true, password: preImportPassword,canDownload:canContinue })||!canContinue())return;
+                const snapshot = collectBackupData();
+                const canRestore = () => canContinue() && checkBackupHistory(snapshot);
+                if (!await BackupService.export(snapshot, {preImport:true, password:preImportPassword, canDownload:canRestore})) return;
                 const d = p.data;
                 if (!Array.isArray(d.symbolsData)) throw new Error('Backup inválido');
                 const values = {symbolsData: JSON.stringify(d.symbolsData)};
@@ -2982,7 +3078,7 @@
                     values.guardians = JSON.stringify(d.guardians);
                 }
                 // Saúde é exclusiva deste aparelho; backups antigos não a sobrescrevem.
-                if (d.history) values.symbolHistory = JSON.stringify(Array.isArray(d.history) ? d.history.slice(-50) : []);
+                if (d.history) values.symbolHistory = JSON.stringify(Array.isArray(d.history) ? d.history.slice(0, 50) : []);
                 if (d.favoriteIds) values.favoriteIds = JSON.stringify(Array.isArray(d.favoriteIds) ? d.favoriteIds : []);
                 for (const key of ['symbolUsage', 'childProfile', 'aiFeedback', 'predictorData',
                     'predictivePhraseData', 'phraseUsage', 'myCommunicationData', 'contextBrainData']) {
@@ -2994,13 +3090,18 @@
                 })) {
                     if (typeof d[key] === type) values[key] = String(d[key]);
                 }
-                StorageService.restoreBackup(values, p.type === 'configuration' ? undefined : d.moduleData);
+                const restored = await withHistoryLock(() => {
+                    if (!canRestore()) return false;
+                    StorageService.restoreBackup(values, p.type === 'configuration' ? undefined : d.moduleData);
+                    return true;
+                });
+                if (!restored) return;
                 const backupStatus=document.getElementById('backupLocalStatus');if(backupStatus)backupStatus.textContent='Backup restaurado. Reabrindo o aplicativo…';
                 showToast('⬆️ Backup validado e importado. Recarregando...');
                 setTimeout(()=>location.reload(),700);
             } catch (err) {
                 console.error(err);
-                const writeError = ['BACKUP_WRITE_FAILED', 'BACKUP_ROLLBACK_FAILED', 'BACKUP_TOO_LARGE'].includes(err.code);
+                const writeError = ['BACKUP_WRITE_FAILED', 'BACKUP_ROLLBACK_FAILED', 'BACKUP_TOO_LARGE', 'HISTORY_CHANGED'].includes(err.code);
                 const message = writeError ? err.message : 'Não foi possível restaurar esse arquivo. Confira o backup e a senha.';
                 const backupStatus = document.getElementById('backupLocalStatus');
                 if (backupStatus) backupStatus.textContent = message;

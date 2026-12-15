@@ -14,6 +14,16 @@ await p.evaluate(()=>{setGuardianMode(true);window.__saved=localStorage.getItem(
 await p.locator('#importDataInput').setInputFiles({name:'teste.json',mimeType:'application/json',buffer:Buffer.from('{}')});await p.waitForFunction(()=>window.__resolveRead);
 await p.evaluate(()=>{setGuardianMode(false);setGuardianMode(true);window.__resolveRead({type:'full',data:{symbolsData:[],guardians:[]}})});await p.waitForTimeout(100);assert.equal(await p.evaluate(()=>localStorage.getItem('symbolsData')===window.__saved),true);
 // Revalida novamente depois do backup de segurança assíncrono.
+// Falha de leitura não deve substituir um histórico danificado nem perder a frase.
+await p.evaluate(async () => {
+  JBPictogramBridge.add('board-eu');
+  await saveMessage();
+});
+assert.equal(await p.evaluate(()=>localStorage.getItem('symbolHistory')),'{invalid-json');
+assert.equal(await p.evaluate(()=>JBPictogramBridge.snapshot().selected.at(-1).id),'board-eu');
+// Somente o responsável pode confirmar a limpeza antes de tentar a importação.
+await p.evaluate(()=>clearHistory());
+assert.equal(await p.evaluate(()=>localStorage.getItem('symbolHistory')),'[]');
 await p.evaluate(()=>{BackupService.readAndValidate=async()=>({type:'full',data:{symbolsData:[],guardians:[]}});BackupService.export=()=>new Promise(resolve=>window.__resolveExport=resolve);for(const k of ['predictorData','predictivePhraseData','phraseUsage','contextBrainData'])localStorage.setItem(k,'{}');});
 await p.locator('#importDataInput').setInputFiles({name:'teste2.json',mimeType:'application/json',buffer:Buffer.from('{}')});await p.waitForFunction(()=>window.__resolveExport);
 await p.evaluate(()=>{setGuardianMode(false);setGuardianMode(true);window.__resolveExport({data:{}})});await p.waitForTimeout(100);assert.equal(await p.evaluate(()=>localStorage.getItem('symbolsData')===window.__saved),true);
