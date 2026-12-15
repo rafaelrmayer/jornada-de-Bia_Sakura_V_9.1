@@ -133,32 +133,32 @@
                 this.phraseUsage = {};
                 this.interactions = 0;
                 this.loadFromStorage();
+                this.filterOrphans();
             }
             loadFromStorage() {
-                try {
-                    const saved = StorageService.getItem('predictorData');
-                    if (saved) {
-                        const data = JSON.parse(saved);
-                        this.sequences = data.sequences || [];
-                        this.frequency = data.frequency || {};
-                        this.phraseUsage = data.phraseUsage || {};
-                        this.interactions = Number(data.interactions || 0);
-                    }
-                    this.cleanOrphanReferences();
-                } catch(e) {}
+                const data=readStored('predictorData',{});
+                this.sequences=Array.isArray(data.sequences)?data.sequences:[];
+                this.frequency=data.frequency||{};
+                this.phraseUsage=data.phraseUsage||{};
+                this.interactions=Number(data.interactions||0);
             }
             cleanOrphanReferences() {
+                this.loadFromStorage();
+                this.filterOrphans();
+                this.saveToStorage();
+            }
+            filterOrphans() {
                 const validIds=new Set(symbolsData.map(s=>s.id));
-                this.sequences=this.sequences.filter(seq=>String(seq.sequence||'').split('|').every(id=>validIds.has(id)));
+                this.sequences=this.sequences.filter(seq=>String(seq?.sequence||'').split('|').every(id=>validIds.has(id)));
                 const clean={};
                 Object.entries(this.frequency).forEach(([k,v])=>{if(k.split('|').every(id=>validIds.has(id)))clean[k]=v;});
                 this.frequency=clean;
-                this.saveToStorage();
             }
             saveToStorage() {
                 try { StorageService.setItem('predictorData',JSON.stringify({sequences:this.sequences.slice(-300),frequency:this.frequency,phraseUsage:this.phraseUsage,interactions:this.interactions})); } catch(e) {}
             }
             recordSequence(symbols) {
+                this.loadFromStorage();
                 if(!symbols.length)return;
                 const ids=symbols.map(s=>s.id);
                 for(let n=1;n<=Math.min(3,ids.length-1);n++){
@@ -175,6 +175,7 @@
                 this.saveToStorage(); this.updateStats();
             }
             recordPhrase(text){
+                this.loadFromStorage();
                 if(window.BiaMemory?.blocked())return;
                 if(!text)return;
                 const count=this.phraseUsage[text];
@@ -369,6 +370,7 @@
             normalize(text){return String(text||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();}
             key(ids){return ids.join('|');}
             learn(symbols,text){
+                this.load();
                 if(!symbols?.length || !text)return;
                 const ids=symbols.map(s=>s.id);
                 const hours=[new Date().getHours()];
@@ -526,6 +528,7 @@
             learn(text, {standalone = false} = {}){
                 if(window.BiaMemory?.blocked())return;
                 if(!text)return;
+                this.load();
                 const key=standalone?[this.environment,this.timeBucket(),'frase-personalizada'].join('|'):this.contextKey();
                 const seq=standalone?'none':(selectedSymbols.map(s=>s.id).join(',')||'none');
                 if(!window.JornadaContextRecords?.record(this.stats,key,seq,text))return;
@@ -1282,6 +1285,33 @@
                 });list.append(b);
             });
         }
+        // Atualize somente o aprendizado. A mensagem em composição fica intacta.
+        function refreshSharedLearning(){
+            predictor.loadFromStorage();
+            predictiveEngine.load();
+            contextBrain.stop();
+            contextBrain.load();
+            symbolUsage=readStored('symbolUsage',{});
+            aiFeedback=readStored('aiFeedback',{like:0,dislike:0});
+            predictor.updateStats();
+            renderMostUsed();
+            renderContextualQuickPhrases();
+            renderPredictivePhrases();
+            updateSuggestions();
+            contextBrain.render();
+            document.dispatchEvent(new Event('bia:phrase-usage-changed'));
+            document.dispatchEvent(new Event('bia:memory-refresh'));
+        }
+        let refreshQueued=false;
+        window.addEventListener('storage',event=>{
+            if(event.storageArea!==localStorage)return;
+            if(event.key!==null&&!BiaLearning.sharedKeys.has(event.key))return;
+            if(refreshQueued)return;
+            refreshQueued=true;
+            setTimeout(()=>{refreshQueued=false;refreshSharedLearning();},0);
+        });
+        window.addEventListener('pageshow',event=>{if(event.persisted)refreshSharedLearning();});
+
         function clearLearning(){
             const feedback=document.getElementById('biaAiClearFeedback');
             if(!window.SecurityService?.isUnlocked?.()){
@@ -1378,6 +1408,7 @@
         function confirmSymbols(text){
             if(BiaMemory.blocked())return;
             if(!selectedSymbols.length)return;
+            symbolUsage=readStored('symbolUsage',{});
             for(const {id} of selectedSymbols)symbolUsage[id]=(symbolUsage[id]||0)+1;
             StorageService.setItem('symbolUsage',JSON.stringify(symbolUsage));
             predictor.recordSequence(selectedSymbols);
@@ -2784,6 +2815,7 @@
         }
         function rateAI(kind){
             if(BiaMemory.blocked())return showToast('O aprendizado está pausado.');
+            aiFeedback=readStored('aiFeedback',{like:0,dislike:0});
             const key=contextBrain.displayKey;
             if(!key||key!==contextBrain.voteKey(contextBrain.lastPrediction)){
                 contextBrain.render();
@@ -2802,7 +2834,8 @@
         }
         function collectBackupData() {
             return {
-                    symbolsData, guardians, history, favoriteIds, symbolUsage, childProfile, aiFeedback,
+                    symbolsData, guardians, history, favoriteIds, childProfile,
+                    symbolUsage:readStored('symbolUsage',{}), aiFeedback:readStored('aiFeedback',{like:0,dislike:0}),
                     voiceRate, voicePitch, autoSpeak, theme: StorageService.getItem('theme'),
                     predictorData: JSON.parse(StorageService.getItem('predictorData') || '{\"sequences\":[],\"frequency\":{}}'),
                     predictivePhraseData: JSON.parse(StorageService.getItem('predictivePhraseData') || '{}'),

@@ -21,7 +21,12 @@ function candidates(){
  }
  return [...counts].filter(([,days])=>days.size>=3).sort((a,b)=>b[1].size-a[1].size).slice(0,1).map(([tab,days])=>({tab,days:days.size}));
 }
+function syncEvents(){
+ events=read(KEY,[]);
+ if(!Array.isArray(events))events=[];
+}
 function record(tab){if(!names[tab])return;
+ syncEvents();
  const now=Date.now(),last=events[events.length-1];
  if(last&&last.tab===tab&&now-last.time<30*60*1000)return;
  events.push({tab,time:now});events=events.filter(e=>now-e.time<=31*86400000).slice(-250);save();render();
@@ -55,6 +60,8 @@ async function changeNotification(enabled){
  catch{prefs.notifications=false;$('biaHabitNotify').checked=false;updateStatus('Não foi possível solicitar a permissão.');}
 }
 function init(){
+ window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null){syncEvents();render();}});
+ window.addEventListener('pageshow',e=>{if(e.persisted){syncEvents();render();}});
  $('biaHabitSuggestions')?.addEventListener('change',e=>{prefs.suggestions=e.target.checked;savePrefs();render();});
  $('biaHabitNotify')?.addEventListener('change',e=>changeNotification(e.target.checked));
  $('biaHabitTest')?.addEventListener('click',testNotification);

@@ -1,4 +1,4 @@
-const CACHE = 'jornada-bia-sakura-v9-6-74-ia4';
+const CACHE = 'jornada-bia-sakura-v9-6-75-ia5';
 const CORE = [
   './', './privacy.html', './LICENSE', './NOTICE',
   './index.html', './js/original-pictograms.js',
@@ -68,7 +68,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   e.respondWith(
-    caches.match(e.request).then(cached => cached || fetch(e.request).then(r => {
+    caches.match(e.request, {cacheName:CACHE}).then(cached => cached || fetch(e.request).then(r => {
       if (r.ok && new URL(e.request.url).origin === location.origin) {
         const clone = r.clone();
         caches.open(CACHE).then(c => c.put(e.request, clone));

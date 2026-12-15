@@ -56,7 +56,10 @@
   // pointerdown cobre mouse/toque; keydown cobre navegação por teclado.
   ['pointerdown', 'keydown', 'click', 'touchstart'].forEach((eventName) => {
     document.addEventListener(eventName, () => {
-      if (isUnlocked()) touch();
+      if (!isUnlocked()) return;
+      const stamp=Number(sessionStorage.getItem(SESSION_KEY)||0);
+      if(!stamp||now()-stamp>=TIMEOUT_MS)lock();
+      else touch();
     }, { passive: true, capture: true });
   });
 

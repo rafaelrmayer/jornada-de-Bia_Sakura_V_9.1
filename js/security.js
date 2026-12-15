@@ -218,6 +218,7 @@
       } else {
         sessionStorage.removeItem(SESSION_KEY);
         sessionStorage.removeItem('jornadaBia:guardianSessionAt');
+        document.dispatchEvent(new Event('bia:admin-locked'));
       }
     }
   };
