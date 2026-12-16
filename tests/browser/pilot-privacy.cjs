@@ -22,6 +22,18 @@ const assert = require('node:assert/strict');
     }),false);
     assert.equal(await page.locator('#voiceSelect').getAttribute('data-local-only'), 'true');
     assert.equal(await page.locator('#voiceSelect option[value="edge-francisca"]').count(),0);
+    // O corte dos recursos exclusivos da conta não pode deixar o rodapé
+    // de Apoio visível nas outras páginas do piloto.
+    assert.equal(await page.locator('#mainContent > #page-my-communication').count(),1);
+    const finalOptions = page.locator('#page-settings .settings-container');
+    assert.deepEqual(await finalOptions.evaluate(el=>Array.from(el.children).slice(-3).map(item=>item.id||item.className)),
+      ['supportMoreOptions','supportDanger','sakura-support-contact']);
+    for (const destination of ['home','my-communication','routine','settings']) {
+      await page.evaluate(p=>showPage(p),destination);
+      for (const selector of ['#supportMoreOptions','#supportDanger','.sakura-support-contact']) {
+        assert.equal(await page.locator(selector).isVisible(),destination==='settings',selector+' em '+destination);
+      }
+    }
     await page.evaluate(async () => {
       setGuardianMode(true);
       for (const el of document.querySelectorAll('[id^=page-]')) {
