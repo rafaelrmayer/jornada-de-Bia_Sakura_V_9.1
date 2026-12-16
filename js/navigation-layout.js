@@ -24,3 +24,35 @@
   });
   update();
 })();
+
+/* Menu secundário: mantém os destinos existentes e o foco previsível. */
+(() => {
+  'use strict';
+  const toggle = document.getElementById('biaMoreToggle');
+  const menu = document.getElementById('biaMoreMenu');
+  const close = document.getElementById('biaMoreClose');
+  if (!toggle || !menu || !close) return;
+  function setOpen(open, restoreFocus = false) {
+    menu.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    if (open) menu.querySelector('button[data-page]')?.focus();
+    else if (restoreFocus) toggle.focus();
+  }
+  toggle.addEventListener('click', () => setOpen(menu.hidden, !menu.hidden));
+  close.addEventListener('click', () => setOpen(false, true));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !menu.hidden) setOpen(false, true);
+  });
+  document.addEventListener('click', event => {
+    if (!menu.hidden && !menu.contains(event.target) && !toggle.contains(event.target)) setOpen(false);
+  });
+  document.addEventListener('bia:pagechange', event => {
+    setOpen(false);
+    const page = event.detail.page;
+    toggle.classList.toggle('active', !!menu.querySelector('[data-page="' + page + '"]'));
+    document.querySelectorAll('.visual-bottom-nav [data-page], #biaMoreMenu [data-page]').forEach(button => {
+      if (button.dataset.page === page) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+  });
+})();
