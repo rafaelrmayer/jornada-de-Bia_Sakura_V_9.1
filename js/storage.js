@@ -27,7 +27,7 @@
       try {
         for (const [storageKey, value] of writes) {
           if (previous.get(storageKey) === value) continue;
-          if (storageKey === 'childProfile' && value === null) localStorage.removeItem(storageKey);
+          if (['childProfile','medicalData'].includes(storageKey) && value === null) localStorage.removeItem(storageKey);
           else localStorage.setItem(storageKey, value);
           applied.push(storageKey);
         }

@@ -9,8 +9,6 @@
   const header=el('header',undefined,'wr-header');
   header.append(el('p','JARDIM DA BIA','wr-eyebrow'),el('h1','Resumo da semana'));
   const identification=el('div',undefined,'wr-identification');
-  const supportLevel=el('p',undefined,'wr-support-level');
-  supportLevel.hidden=true;identification.append(supportLevel);
   header.append(identification,el('p',date(range.start)+' a '+date(range.end-1),'wr-period'));
   report.append(header);
   const knownFunctions=Object.keys(lib.PURPOSE).filter(k=>k!=='unspecified'&&data.purposes[k]>0);

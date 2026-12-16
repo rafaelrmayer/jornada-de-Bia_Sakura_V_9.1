@@ -15,7 +15,7 @@ A comunicação alternativa permite expressar escolhas, recusar uma atividade e 
 | Comunicar | Usar cartões sem conta, foto, histórico salvo ou ficha médica | Montar e mostrar uma frase sem fornecer identidade. Conferir a voz instalada antes do uso offline. |
 | Pedir ajuda | Texto genérico e exibição do pedido no aparelho | Acesso imediato ao SOS, sem autorização adicional. Nenhum nome na mensagem automática. |
 | Escolher sugestões | Recusar sugestões, pausar aprendizado e apagar padrões | Conferir separadamente mensagens salvas, hábitos e memória de frases. Não interpretar escolha como diagnóstico. |
-| Acompanhar cuidados | Nível de suporte e alergias opcionais | Testar exclusão em todas as abas e impedir divulgação de campos não escolhidos. |
+| Remover fichas antigas | Cadastro suspenso até avaliação jurídica | Testar exclusão confirmada e ausência nos relatórios e backups. |
 | Avaliar o aplicativo | Usar avatares, nomes fictícios e tarefas simuladas por adultos | Não registrar imagem, fala, condição clínica ou telas identificáveis de crianças em testes técnicos. |
 
 Outros titulares incluem familiares, responsáveis, pessoas cadastradas como contato, visitantes e remetentes de pedidos. Quem define a finalidade de cada implantação deve registrar os respectivos papéis. O autor do software não se torna automaticamente controlador de tudo que um usuário digita no próprio aparelho.
@@ -25,7 +25,7 @@ Outros titulares incluem familiares, responsáveis, pessoas cadastradas como con
 - Dados antigos do perfil, ficha e contatos podem permanecer no navegador até a limpeza confirmada pelo administrador. Conferir a remoção em cada aparelho e revisar nomes nas referências dos contatos. Cópias externas anteriores ainda podem conter os campos retirados.
 - O navegador requisita arquivos ao Render, mantém uma cópia offline no Cache Storage e guarda dados do app no perfil local. O PIN controla a interface. A ficha não recebe criptografia própria no armazenamento local. O acesso à máquina é um risco independente da sessão do aplicativo.
 - A criança e o adulto selecionam cartões ou preenchem campos. Frequências e sequências podem revelar necessidades, horários ou saúde. A interface gera sugestões locais. A ausência de conta não torna o conteúdo anônimo.
-- O backup geral e a ficha de saúde usam arquivos separados com AES-GCM e derivação de chave por PBKDF2. O controle dos arquivos passa para quem os baixa. Um relatório ou uma frase livre pode revelar saúde mesmo sem exportar a ficha.
+- O backup geral exclui fichas antigas e usa AES-GCM e derivação de chave por PBKDF2. O controle dos arquivos passa para quem os baixa. Um relatório ou uma frase livre pode revelar saúde mesmo sem exportar a ficha.
 - O piloto não oferece a voz Francisca. Na distribuição completa, o navegador usa por padrão vozes marcadas como locais. A ativação de Francisca exige desbloqueio e confirmação nesta aba. A escolha permite leituras automáticas enquanto ativa. Sair da administração por si só não encerra essa escolha. Trocar para voz local ou recarregar encerra os próximos envios. Uma confirmação técnica não define a base legal.
 - O contato rápido pode levar texto e telefone ao WhatsApp na abertura. Relatórios exigem atenção ao destinatário. O projeto recebe pedidos pelo correio eletrônico. A retenção desses terceiros não é comandada pela limpeza do navegador.
 

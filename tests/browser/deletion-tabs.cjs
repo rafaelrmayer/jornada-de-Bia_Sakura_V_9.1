@@ -29,54 +29,25 @@ const {chromium} = require('playwright');
       }
       await Promise.all([a.reload(), b.goto(site)]);
       for (const page of [a,b]) {
-        await page.evaluate(() => { setGuardianMode(true); showPage('medical'); });
-        assert.equal(await page.inputValue('#medAllergies'), 'Teste76');
+        await page.evaluate(() => { setGuardianMode(true); showPage('settings'); });
+        assert.equal(await page.locator('#page-medical').count(),0);
       }
       const session = await context.newCDPSession(b);
       const lifecycle = state => session.send('Page.setWebLifecycleState', {state});
-      if (mode === 'normal') {
-        // Segura a leitura do arquivo até que a outra aba apague a ficha.
-        await b.setInputFiles('#medicalBackupFile', {
-          name:'teste.json', mimeType:'application/json', buffer:Buffer.from('{}')
-        });
-        await b.evaluate(() => {
-          BackupService.readHealth = () => new Promise(resolve => {
-            window.finishRead = () => resolve({allergies:['Backup76']});
-          });
-          document.getElementById('medicalBackupPassword').value = 'senha-teste';
-          document.querySelector('#medicalBackupForm [value=restore]').click();
-        });
-        await b.waitForFunction(() => typeof window.finishRead === 'function');
-      }
-      if (mode === 'suspended') await lifecycle('frozen');
-      await a.evaluate(() => document.getElementById('medicalEraseBtn').click());
-      await a.waitForFunction(() => !localStorage.medicalData);
-      if (mode === 'suspended') await lifecycle('active');
-      if (mode === 'missed-event') await b.click('#medicalSaveBtn');
-      await b.waitForFunction(() => document.getElementById('medAllergies').value === '');
-      if (mode === 'normal') {
-        await b.evaluate(() => window.finishRead());
-        await b.waitForFunction(() => !document.getElementById('medicalBackupControls').disabled);
-      }
-      assert.equal(await b.evaluate(() => localStorage.medicalData), undefined);
-      assert.deepEqual(await b.evaluate(() => [JSON.parse(localStorage.childProfile).name,guardians.length,guardianUnlocked]), ['Perfil76',1,true]);
-      await b.fill('#medAllergies','Nova76');
-      await b.click('#medicalSaveBtn');
-      await a.waitForFunction(() => localStorage.medicalData?.includes('Nova76'));
       if (mode === 'suspended') await lifecycle('frozen');
       const reloaded = Promise.all([a.waitForNavigation(),b.waitForNavigation()]);
       await a.evaluate(() => { showPage('settings'); document.getElementById('clearAllDataBtn').click(); });
       await a.waitForFunction(() => localStorage["jornadaBia:resetVersion"]);
       if (mode === 'suspended') await lifecycle('active');
-      if (mode === 'missed-event') await b.click('#medicalSaveBtn');
+      if (mode === 'missed-event') await b.evaluate(()=>syncDeletions());
       await reloaded;
       assert.ok(await b.evaluate(() => !SecurityService.isUnlocked() && !guardians.length && currentPage === "home"));
       for (const page of [a,b]) {
         await page.reload();
         assert.deepEqual(await page.evaluate(() => [
-          guardianUnlocked, localStorage.unrelated, document.getElementById('medAllergies').value,
+          guardianUnlocked, localStorage.unrelated, localStorage.getItem('medicalData'),
           Object.values(localStorage).some(v => /Teste76|Nova76|Perfil76|Contato76/.test(v))
-        ]), [false,'preservar','',false]);
+        ]), [false,'preservar',null,false]);
       }
       assert.deepEqual(errors, []);
       console.log('OK',mode);

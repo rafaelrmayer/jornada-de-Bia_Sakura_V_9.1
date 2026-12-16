@@ -11,7 +11,6 @@ for(const theme of ['light','blue','dark','dark-blue']){
  await pair('#myCommPhraseTitle','#page-my-communication .my-comm-panel');await pair('#myCommAddPhrase');await pair('#pictogramCards button .label','#pictogramCards button');await pair('#pictogramSentence','.pictogram-message');
  await p.evaluate(()=>showPage('settings'));await p.locator('#support-voice > summary').click();await pair('#voiceSelect','#voiceSelect');
  if(theme.startsWith('dark')){
-  await p.evaluate(()=>showPage('medical'));await pair('#medAllergies');
   await p.evaluate(()=>showPage('routine'));await pair('#biaRoutineNow');
   await p.evaluate(()=>showPage('word-goals'));await p.locator('#wgSummaryToggle').click();
   await pair('.wg-report h1','.wg-report');
