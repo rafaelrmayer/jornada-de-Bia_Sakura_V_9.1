@@ -45,7 +45,7 @@ async function run(browser, fallback) {
   assert.deepEqual(ids(await read(a)), ['board-eu','modifier-more']);
   await b.evaluate(() => clearHistory());
   await save(b,'board-quero');
-  const [download] = await Promise.all([a.waitForEvent('download'), a.evaluate(() => exportBackup())]);
+  const [download] = await Promise.all([a.waitForEvent('download'), a.evaluate(() => exportBackup()),require('./fill-backup-password.cjs')(a,password)]);
   const file = JSON.parse(await fs.readFile(await download.path(),'utf8'));
   assert.equal(file.encrypted,true);
   const snapshot = await a.evaluate(async ({file,password}) =>
@@ -86,6 +86,7 @@ async function run(browser, fallback) {
     }};
     window.pendingBackup = exportBackup();
   });
+  await require('./fill-backup-password.cjs')(b,password);
   await b.waitForFunction(() => typeof window.finishBackup === 'function');
   await a.evaluate(() => clearHistory());
   let downloaded = false;

@@ -10,6 +10,18 @@
       if(new Set(labels.map(v=>v.trim())).size!==1)return {state:'split',text:null};
       return {state:'agree',text:contextual.trim()};
     }
+    // Manter as métricas sem registrar frases, ambiente, período ou horário.
+    static summaries(trials){
+      return trials.filter(t=>t?.kind==='manual-test' && (t.version===3||typeof t.choice==='string')).slice(-200).map(t=>{
+        const item={kind:'manual-test',version:3};
+        if(t.version!==2 && t.version!==3 || t.legacy===true)return {...item,legacy:true};
+        const counts=t.version===3?t:this.comparison([t]);
+        for(const key of ['paired','missing','split','agree','contextHits','rfHits','nnHits','baselineHits','consensusHits']){
+          item[key]=Number(counts[key]===1);
+        }
+        return item;
+      });
+    }
     static comparison(trials){
       const current=trials.filter(t=>t.version===2);
       const counts={total:current.length,paired:0,missing:0,split:0,agree:0,
@@ -25,6 +37,11 @@
         if(t.nnPrediction===choice)counts.nnHits++;
         if(t.baselinePrediction===choice)counts.baselineHits++;
         if(state==='agree'&&t.contextPrediction===choice)counts.consensusHits++;
+      }
+      for(const t of trials){
+        if(t.version!==3||t.legacy)continue;
+        counts.total++;
+        for(const key of Object.keys(counts))if(key!=='total'&&t[key]===1)counts[key]++;
       }
       return counts;
     }

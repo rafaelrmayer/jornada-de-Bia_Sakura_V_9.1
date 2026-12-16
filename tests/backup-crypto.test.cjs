@@ -22,7 +22,7 @@ test('backup criptografado maior que 5 MiB pode ser reaberto e limites não gera
  const data={symbolsData:[],guardians:[],history:['🌸'.repeat(mb)]};
  await api.export(data,{password});
  assert.ok(file.size>5*mb&&file.size<7*mb);
- const copy=await api.readAndValidate(file);
+ const copy=await api.readAndValidate(file,()=>password);
  assert.equal(copy.data.history[0],data.history[0]);
  data.history=['🌸'.repeat(1.5*mb)];
  await assert.rejects(api.export(data,{password}),{code:'BACKUP_TOO_LARGE'});

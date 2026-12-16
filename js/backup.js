@@ -44,6 +44,9 @@
   function minimizeGeneral(data) {
     const {medicalData,childProfile,...clean} = data;
     if (Array.isArray(clean.guardians)) clean.guardians = clean.guardians.map(minimalContact);
+    if(clean.moduleData && Object.hasOwn(clean.moduleData,'jornadaBia:rfEvaluationData')){
+      clean.moduleData=JornadaModuleData.summarizeTests(clean.moduleData);
+    }
     return clean;
   }
 
@@ -66,15 +69,15 @@
       download(text, opts.learningOnly?'jornada-bia-aprendizado.json':`jornada-bia-backup-${suffix}-${new Date().toISOString().slice(0,10)}.json`);
       return payload;
     },
-    async readAndValidate(file) {
+    async readAndValidate(file,requestPassword) {
       checkSize(file.size,MAX_ENCRYPTED_BYTES);
       const text=await file.text(); checkSize(text.length,MAX_ENCRYPTED_BYTES);
       let p=JSON.parse(text);
       const protectedFile=p.encrypted===true;
       if(p.encrypted){
         if(!window.BackupCrypto) throw new Error('Módulo de criptografia indisponível');
-        const password=prompt('Digite a senha deste backup:');
-        if(password===null) throw new Error('Importação cancelada');
+        const password=await requestPassword();
+        if(password===null)return null;
         p=await BackupCrypto.decrypt(p,password);
         checkPayload(p);
       } else checkSize(file.size);
