@@ -1,6 +1,6 @@
 # Relatório de Impacto à Proteção de Dados Pessoais — Jornada de Bia
 
-**Minuta 1 para decisão do controlador.** Escopo técnico da versão de homologação do PR #78, com referência anterior no commit 1e5c899. Controlador das operações que decide no piloto — Rafael Ricardo Mayer, em nome próprio. Canal de atendimento — rafael10mayer@gmail.com. Aprovação e data de revisão em aberto.
+**Minuta 2 para decisão do controlador.** Escopo técnico da redução de dados proposta após o PR #78. Controlador das operações que decide no piloto — Rafael Ricardo Mayer, em nome próprio. Canal de atendimento — rafael10mayer@gmail.com. Aprovação e data de revisão em aberto.
 
 **Recomendação** — prosseguir com testes funcionais usando conteúdo inventado. Adiar convites para uso de dados reais de crianças até avaliar os riscos abaixo. É possível tratar dados reais de visitantes e de atendimento mesmo durante testes fictícios.
 
@@ -15,13 +15,14 @@ A comunicação alternativa permite expressar escolhas, recusar uma atividade e 
 | Comunicar | Usar cartões sem conta, foto, histórico salvo ou ficha médica | Montar e mostrar uma frase sem fornecer identidade. Conferir a voz instalada antes do uso offline. |
 | Pedir ajuda | Texto genérico e exibição do pedido no aparelho | Acesso imediato ao SOS, sem autorização adicional. Nenhum nome na mensagem automática. |
 | Escolher sugestões | Recusar sugestões, pausar aprendizado e apagar padrões | Conferir separadamente mensagens salvas, hábitos e memória de frases. Não interpretar escolha como diagnóstico. |
-| Acompanhar cuidados | Omitir a ficha ou preencher só o mínimo, conforme o contexto | Testar exclusão em todas as abas e impedir divulgação de campos não escolhidos. |
+| Acompanhar cuidados | Nível de suporte e alergias opcionais | Testar exclusão em todas as abas e impedir divulgação de campos não escolhidos. |
 | Avaliar o aplicativo | Usar avatares, nomes fictícios e tarefas simuladas por adultos | Não registrar imagem, fala, condição clínica ou telas identificáveis de crianças em testes técnicos. |
 
 Outros titulares incluem familiares, responsáveis, pessoas cadastradas como contato, visitantes e remetentes de pedidos. Quem define a finalidade de cada implantação deve registrar os respectivos papéis. O autor do software não se torna automaticamente controlador de tudo que um usuário digita no próprio aparelho.
 
 ## 2. Fluxos e metodologia
 
+- Dados antigos do perfil, ficha e contatos podem permanecer no navegador até a limpeza confirmada pelo administrador. Conferir a remoção em cada aparelho e revisar nomes nas referências dos contatos. Cópias externas anteriores ainda podem conter os campos retirados.
 - O navegador requisita arquivos ao Render, mantém uma cópia offline no Cache Storage e guarda dados do app no perfil local. O PIN controla a interface. A ficha não recebe criptografia própria no armazenamento local. O acesso à máquina é um risco independente da sessão do aplicativo.
 - A criança e o adulto selecionam cartões ou preenchem campos. Frequências e sequências podem revelar necessidades, horários ou saúde. A interface gera sugestões locais. A ausência de conta não torna o conteúdo anônimo.
 - O backup geral e a ficha de saúde usam arquivos separados com AES-GCM e derivação de chave por PBKDF2. O controle dos arquivos passa para quem os baixa. Um relatório ou uma frase livre pode revelar saúde mesmo sem exportar a ficha.

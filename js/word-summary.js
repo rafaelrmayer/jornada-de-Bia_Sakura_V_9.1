@@ -28,16 +28,14 @@
    healthPreview.replaceChildren();const fields=window.JBHealthCare?.getFields()||[],chosen=fields.filter(f=>checks.some(c=>c.key===f.key&&c.input.checked));
    const support=chosen.find(field=>field.key==='supportLevel'),otherFields=chosen.filter(field=>field.key!=='supportLevel');
    const supportLevel=visual.querySelector('.wr-support-level');
-   const supportText=support ? 'Nível de suporte do autismo (informado pelo responsável): '+support.value : '';
+   const supportText=support ? 'Nível de suporte (informado pelo responsável): '+support.value : '';
    supportLevel.textContent=supportText;supportLevel.hidden=!support;
    healthPreview.hidden=!otherFields.length;
    if(otherFields.length){
     healthPreview.append(el('h2','Saúde e cuidados — relato do responsável'));
     for(const field of otherFields)healthPreview.append(el('h3',field.label),el('p',field.value));
    }
-   const identification=['Nome: ________________________________________','Idade: __________'];
-   if(supportText)identification.push(supportText);
-   text=identification.join('\n')+'\n\n'+baseText
+   text=(supportText ? supportText+'\n\n' : '')+baseText
     +(otherFields.length?'\n\nSaúde e cuidados — relato do responsável\n'+otherFields.map(field=>field.label+': '+field.value).join('\n'):'');
    preview.value=text;
   };

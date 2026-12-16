@@ -59,7 +59,7 @@ const {chromium} = require('playwright');
         await b.waitForFunction(() => !document.getElementById('medicalBackupControls').disabled);
       }
       assert.equal(await b.evaluate(() => localStorage.medicalData), undefined);
-      assert.deepEqual(await b.evaluate(() => [childProfile.name,guardians.length,guardianUnlocked]), ['Perfil76',1,true]);
+      assert.deepEqual(await b.evaluate(() => [JSON.parse(localStorage.childProfile).name,guardians.length,guardianUnlocked]), ['Perfil76',1,true]);
       await b.fill('#medAllergies','Nova76');
       await b.click('#medicalSaveBtn');
       await a.waitForFunction(() => localStorage.medicalData?.includes('Nova76'));
