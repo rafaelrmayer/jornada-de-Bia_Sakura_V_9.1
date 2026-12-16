@@ -42,7 +42,7 @@ Estimativas qualitativas para um cenário futuro com dados reais. Probabilidade 
 | Envio ou abertura de link para destinatário incorreto | 3×3 | SOS genérico, aviso sobre links e prévia de relatório | 2×3 | Simular troca de contato, testar entendimento antes de compartilhar e limitar conteúdo livre. |
 | Aba antiga recupera dados excluídos ou apaga mensagens recentes | 3×3 | Sincronização, controle de gravação e testes de falha | 1×3 | Testar atualização de versão, Safari e Android reais, inclusive com abas suspensas. |
 | Perda de comunicação por falta de espaço ou voz | 3×3 | Aviso de falha, retenção da frase na aba, cartões visuais e funcionamento offline | 2×3 | Conferir fala local, reserva de espaço e comunicação alternativa com profissional e família. Uma frase não salva pode se perder ao fechar a aba. |
-| Arquivo ou relatório copiado para local indevido | 3×3 | Backup cifrado e separação da saúde, aviso sobre exportação | 2×3 | Testar proteção da pasta de downloads, descarte e explicação sobre JSON e relatórios sem senha. |
+| Arquivo ou relatório copiado para local indevido | 3×3 | Backup cifrado e separação da saúde, aviso sobre exportação | 2×3 | Testar proteção da pasta de downloads, descarte e explicação sobre cópias antigas e relatórios sem senha. |
 | Inferência expõe rotina ou limita escolhas | 2×3 | Sugestões locais, pausa e controles de exclusão | 2×2 | Validar que recusar e pausar são compreensíveis, sem restringir a comunicação. |
 | Suporte ou hospedagem retêm identificadores em excesso | 2×3 | Canal privado divulgado e instrução de não enviar dados sensíveis | 2×3 | Conferir acesso e retenção reais, contrato, localização, transferência e atendimento simulado. |
 

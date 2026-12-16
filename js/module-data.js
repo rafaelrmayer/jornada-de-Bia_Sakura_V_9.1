@@ -23,6 +23,16 @@
   }
   function snapshot(storage){
     const data={};for(const key of keys){const value=storage.getItem(key);if(value!==null)data[key]=value;}
+    return summarizeTests(data);
+  }
+  function summarizeTests(source){
+    const data={...source};
+    const evaluation='jornadaBia:rfEvaluationData';
+    if(data[evaluation]!==undefined){
+      const trials=JSON.parse(data[evaluation]);
+      if(!Array.isArray(trials))throw Error('Avaliação inválida');
+      if(trials.length)data[evaluation]=JSON.stringify(global.JornadaRFEvaluation.summaries(trials));
+    }
     validate(data);return data;
   }
   function restore(storage,data){validate(data);for(const [key,value] of Object.entries(data))storage.setItem(key,value);}
@@ -103,5 +113,5 @@
     }
     return {values,progress};
   }
-  global.JornadaModuleData={keys,snapshot,validate,restore,learningSnapshot,validateLearning,learningWrites};
+  global.JornadaModuleData={keys,snapshot,validate,restore,summarizeTests,learningSnapshot,validateLearning,learningWrites};
 })(window);

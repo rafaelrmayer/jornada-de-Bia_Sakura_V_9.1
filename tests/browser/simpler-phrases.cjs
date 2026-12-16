@@ -136,7 +136,7 @@ if(process.env.BIA_TEST_SCREENSHOT)await p.screenshot({path:process.env.BIA_TEST
 // Backup real criptografado inclui a lixeira e restauração local funciona offline.
 await p.locator('#myCommPhraseList [data-delete]').click();
 await nav('settings');p.removeAllListeners('dialog');p.on('dialog',d=>d.accept(d.type()==='prompt'?'SenhaFicticiaBackup2026':undefined));
-const downloadPromise=p.waitForEvent('download');await p.locator('#exportDataBtn').click();const download=await downloadPromise;
+const downloadPromise=p.waitForEvent('download');await p.locator('#exportDataBtn').click();await require('./fill-backup-password.cjs')(p,'SenhaFicticiaBackup2026');const download=await downloadPromise;
 const wrapper=JSON.parse(require('node:fs').readFileSync(await download.path(),'utf8'));assert.equal(wrapper.encrypted,true);
 const backup=await p.evaluate(wrapper=>BackupCrypto.decrypt(wrapper,'SenhaFicticiaBackup2026'),wrapper);
 assert.equal(backup.data.myCommunicationData.trash.length,1);assert.equal(backup.data.myCommunicationData.phrases.length,0);
@@ -238,9 +238,9 @@ await p.locator('#myCommPhraseList [data-delete="'+water+'"]').click();assert.eq
 await p.locator('#myCommOpenTrash').click();await p.locator('[data-restore-phrase="'+water+'"]').click();assert.equal(await p.locator('#myCommMostUsedGrid [data-speak="'+water+'"]').count(),1);
 assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
 // O backup protegido mantém as contagens que alimentam os atalhos.
-await nav('settings');const usageDownloadPromise=p.waitForEvent('download');await p.locator('#exportDataBtn').click();const usageDownload=await usageDownloadPromise;
+await nav('settings');const usageDownloadPromise=p.waitForEvent('download');await p.locator('#exportDataBtn').click();await require('./fill-backup-password.cjs')(p,'SenhaFicticiaBackup2026');const usageDownload=await usageDownloadPromise;
 const usageWrapper=JSON.parse(require('node:fs').readFileSync(await usageDownload.path(),'utf8'));
-const usageBackup=await p.evaluate(wrapper=>BackupService.readAndValidate(new File([JSON.stringify(wrapper)],'backup-teste.json',{type:'application/json'})),usageWrapper);
+const usageBackup=await p.evaluate(wrapper=>BackupService.readAndValidate(new File([JSON.stringify(wrapper)],'backup-teste.json',{type:'application/json'}),()=> 'SenhaFicticiaBackup2026'),usageWrapper);
 assert.equal(usageBackup.data.phraseUsage['Quero água'],prior+1);
 await nav('my-communication');
 if(process.env.BIA_UNIFIED_SCREENSHOT)await p.locator('#page-my-communication').screenshot({path:process.env.BIA_UNIFIED_SCREENSHOT});

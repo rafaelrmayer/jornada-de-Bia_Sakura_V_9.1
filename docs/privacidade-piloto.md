@@ -13,7 +13,7 @@
 | Comunicar e personalizar no aparelho | Cartões, frases, contatos e rotina no navegador. Até 50 mensagens e 30 registros de emoções. Hábitos e contagens podem durar até a exclusão. | Separar uso doméstico e operações sob decisão do projeto. Analisar arts. 7º, 11 e 14 conforme o conteúdo e a finalidade. Frases e inferências também podem revelar saúde. |
 | Sugerir frases e acompanhar atividades | Padrões locais de até 240 confirmações em 90 dias. Outros históricos têm limites próprios descritos no aviso. Pausar não apaga o histórico. | Justificar cada campo e prazo. Conferir se a criança consegue rejeitar sugestões, pedir ajuda e usar a comunicação sem aceitar uso secundário. |
 | Remover fichas antigas | Ficha desativada. Registros anteriores permanecem até exclusão confirmada. O PIN restringe a interface. Não cifra o armazenamento do navegador. | Determinar a hipótese específica do art. 11 e aplicar o art. 14 antes de qualquer tratamento real pelo projeto. Legítimo interesse não fundamenta o tratamento de dados sensíveis. |
-| Exportar e recuperar | Backup geral cifrado por senha, sem fichas médicas. Importação e exportação de fichas desativadas. Relatórios e JSON de testes podem sair sem senha. Cópias ficam com quem as recebe. | Avaliar necessidade, acesso e descarte. Não anexar cópias a pedidos de suporte. A ficha fica fora do backup geral, mas textos livres podem conter informação médica. |
+| Exportar e recuperar | Backup geral cifrado por senha, sem fichas médicas. Importação e exportação de fichas desativadas. Relatórios podem sair sem senha. A exportação isolada de testes foi desativada. Cópias ficam com quem as recebe. | Avaliar necessidade, acesso e descarte. Não anexar cópias a pedidos de suporte. A ficha fica fora do backup geral, mas textos livres podem conter informação médica. |
 | Contatar alguém | A abertura do WhatsApp pode transmitir número e texto antes do envio. O SOS usa uma mensagem sem o nome da criança. Telefonar aciona recursos do aparelho. | Avaliar exposição e destinatários, inclusive em aparelho compartilhado. Testar sem acionar destinatários reais. |
 | Conta, API, voz e busca online em outras versões | O piloto não oferece conta, sincronização familiar, Francisca ou pesquisa ARASAAC. A versão conectada tem fluxos distintos. | Antes da ativação, mapear separadamente Google, Render, Neon, voz, imagens e compartilhamento. Validar revogação, exclusão e cópias de segurança. |
 
@@ -82,3 +82,18 @@ Teste com dados fictícios em dois perfis independentes do Chromium em tests/bro
 A opção de armazenamento externo usa o menu de compartilhamento do aparelho e mantém o download local como alternativa. O piloto não solicita permissões do Drive nem credenciais Google. A família escolhe o destino após a criptografia. A cópia privada completa exige confirmação específica. O serviço selecionado pode reter o arquivo e metadados. Apagar os dados da Jornada não apaga essas cópias.
 
 Antes da liberação, testar com arquivo fictício em aparelho físico e TalkBack. Conferir conta, pasta privada, término do envio, download e restauração. Testar também a ausência do Drive e o cancelamento. A resposta da Web Share API não comprova que o arquivo foi salvo.
+
+## Revisão de retenção e voz
+
+| Registro | Limite e decisão para o piloto |
+|---|---|
+| Testes manuais dos modelos | Até 200 indicadores sem frases ou horários. A tela pode mostrar o último teste até o bloqueio. Registros anteriores no aparelho são resumidos ao salvar outro teste. A cópia completa e a restauração resumem esse campo. Arquivos antigos e outras memórias são independentes. |
+| Comunicação e emoções | Até 50 mensagens e 30 emoções. Limite por quantidade, sem expiração por idade. Avaliar com famílias o período necessário antes de adotar descarte automático. |
+| Padrões e uso | Janela de 90 dias para a memória de padrões. As contagens acumuladas não têm expiração automática. Revisar a necessidade por finalidade antes do uso real. |
+| Cópias externas | A exclusão no app não alcança relatórios, arquivos de teste antigos, downloads e Drive. Conferir destino, permissões, lixeira e descarte. |
+
+### Evidência da API de voz
+
+O deploy Render dep-dbidqo67bikc73al7m3g corresponde ao [código da API](https://github.com/rafaelrmayer/Servi-o-Edge-TTS/blob/1e0efa05ae0d468d8ab31e7d77605565de598295/edge-tts-service/main.py). A rota recebe o texto por POST e chama edge_tts.Communicate. Monta o áudio em memória e responde com Cache-Control no-store. Não foi encontrada gravação explícita do texto em arquivo ou banco nessa rota. Não foram enviados textos de teste ao serviço.
+
+O projeto usa uma interface não oficial. A análise do código não estabelece retenção, registros de infraestrutura, termos de uso ou garantias do provedor. Manter a voz externa desativada no piloto. Antes da ativação, documentar fornecedores, países e mecanismo de transferência aplicável, finalidade, condições de uso infantil, retenção de texto e metadados e resposta a pedidos de exclusão. A revisão técnica não substitui a avaliação jurídica.

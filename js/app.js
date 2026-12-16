@@ -2809,12 +2809,46 @@
         }
         setupBackupShare();
 
+        function requestBackupPassword(label,creating=true){
+            const dialog=document.getElementById('backupPasswordDialog');
+            if(dialog.open || !requireAdminAccess())return Promise.resolve(null);
+            const field=document.getElementById('backupPasswordField');
+            const form=document.getElementById('backupPasswordForm');
+            document.getElementById('backupPasswordLabel').textContent=label;
+            field.value='';
+            field.minLength=creating?8:1;
+            field.autocomplete=creating?'new-password':'current-password';
+            return new Promise(resolve=>{
+                const events=new AbortController();
+                const options={signal:events.signal};
+                function finish(value=null){
+                    events.abort();
+                    field.value='';
+                    if(dialog.open)dialog.close();
+                    resolve(value);
+                }
+                const cancel=()=>finish();
+                form.addEventListener('submit',event=>{
+                    event.preventDefault();
+                    if(!guardianUnlocked||!SecurityService.isUnlocked())return cancel();
+                    finish(field.value);
+                },options);
+                document.getElementById('backupPasswordCancel').addEventListener('click',cancel,options);
+                dialog.addEventListener('cancel',cancel,options);
+                dialog.addEventListener('close',()=>{if(!dialog.open)cancel();},options);
+                document.addEventListener('bia:admin-access-changed',()=>{if(!guardianUnlocked)cancel();},options);
+                window.addEventListener('pagehide',cancel,options);
+                document.addEventListener('jornadaBia:sessionExpired',cancel,options);
+                dialog.showModal();
+            });
+        }
+
         async function exportBackup(options = {}) {
             if (!requireAdminAccess()) return;
             const revision=guardianAccessRevision,canContinue=()=>syncDeletions()&&guardianUnlocked&&SecurityService.isUnlocked()&&revision===guardianAccessRevision;
             try {
-                const password = prompt('Crie uma senha para proteger este backup (mínimo 8 caracteres):');
-                if(password === null) return;
+                const password = await requestBackupPassword('Crie uma senha para proteger este backup (mínimo 8 caracteres):');
+                if(password === null || !canContinue()) return;
                 if(options.learningOnly){
                     const learning = JornadaModuleData.learningSnapshot(localStorage,defaultSymbols);
                     if(!Object.keys(learning.model).length && !Object.keys(learning.progress).length){
@@ -2844,8 +2878,9 @@
             const revision=guardianAccessRevision,canContinue=()=>syncDeletions()&&guardianUnlocked&&SecurityService.isUnlocked()&&revision===guardianAccessRevision;
             const file=e.target.files?.[0]; if(!file)return;
             try {
-                const p=await BackupService.readAndValidate(file);
-                if(!canContinue())return;
+                const p=await BackupService.readAndValidate(file,()=>canContinue()
+                    ? requestBackupPassword('Digite a senha deste backup',false) : null);
+                if(!p||!canContinue())return;
                 if(p.type==='learning'){
                     if(!confirm('Trazer os padrões e exercícios desta mesma pessoa? Apenas os itens sem progresso neste aparelho serão preenchidos.'))return;
                     const restored=await withHistoryLock(()=>{
@@ -2861,7 +2896,8 @@
                     if(restored)location.reload();
                     return;
                 }
-                const preImportPassword = prompt('Crie uma senha para o backup de segurança antes da importação (mínimo 8 caracteres):');
+                const preImportPassword = await requestBackupPassword('A cópia de segurança inclui dados pessoais. Crie uma senha antes de importar (mínimo 8 caracteres):');
+                if (!canContinue())return;
                 if (preImportPassword === null) { showToast('Importação cancelada'); return; }
                 if (preImportPassword.length < 8) { showToast('A senha deve ter pelo menos 8 caracteres'); return; }
                 const snapshot = collectBackupData();

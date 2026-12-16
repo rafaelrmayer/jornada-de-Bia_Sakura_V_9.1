@@ -10,7 +10,7 @@
     trials=[];
     try{
       const saved=JSON.parse(StorageService.getItem(KEY)||'[]');
-      if(Array.isArray(saved))trials=saved.filter(t=>t?.kind==='manual-test'&&typeof t.choice==='string').slice(-200);
+      if(Array.isArray(saved))trials=root.JornadaRFEvaluation.summaries(saved);
     }catch{}
   }
   readTrials();
@@ -38,7 +38,7 @@
     el('rfTestStart').disabled=preparing||!!engine.pending;
     el('rfTestCancel').disabled=!engine.pending;
     el('rfTestEnvironment').disabled=preparing||!!engine.pending;el('rfTestTime').disabled=preparing||!!engine.pending;
-    el('rfTestExport').disabled=!trials.length;el('rfTestClear').disabled=!trials.length;
+    el('rfTestClear').disabled=!trials.length;
   }
   let job=null;
   function cancelTest(message){
@@ -109,19 +109,13 @@
     if(StorageService.setItem(KEY,'[]')===false){status('Não foi possível apagar os resultados.');return;}
     trials=[];cancelTest('Resultados de teste apagados. Aprendizado e frases preservados.');
   });
-  el('rfTestExport').addEventListener('click',()=>{
-    if(!unlocked()){status('Desbloqueie a administração para exportar os resultados.');return;}
-    readTrials();
-    const blob=new Blob([JSON.stringify({version:2,kind:'manual-test',trials,metrics:root.JornadaRFEvaluation.comparison(trials)},null,2)],{type:'application/json'});
-    const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='avaliacao-random-forest-testes.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  });
   root.JornadaRFEvaluationUI={consume(phrase){
     if(!engine.pending)return false;
     if(root.BiaMemory.blocked()){engine.cancel();status('Teste cancelado durante a pausa.');render();return true;}
     if(!unlocked()){engine.cancel();status('Teste cancelado porque a administração foi bloqueada. Essa escolha não foi usada no aprendizado.');render();return true;}
     const trial=engine.complete(phrase);if(!trial)return false;
     readTrials();
-    trials=[...trials,trial].slice(-200);
+    trials=root.JornadaRFEvaluation.summaries([...trials,trial]);
     const saved=StorageService.setItem(KEY,JSON.stringify(trials));
     const label={missing:'dados insuficientes',split:'divergência',agree:'acordo dos três'};
     el('rfTestLast').textContent=[

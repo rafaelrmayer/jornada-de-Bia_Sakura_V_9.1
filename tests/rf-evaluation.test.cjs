@@ -50,3 +50,14 @@ test('treino comparável usa só frases pessoais e congela os três resultados a
  assert.equal(engine.pending.contextPrediction,null);
  assert.equal(engine.pending.decision.state,'missing');
 });
+
+test('resumos preservam métricas e eliminam texto e contexto de avaliações antigas',()=>{
+ const api=setup().JornadaRFEvaluation;
+ const trial={version:2,kind:'manual-test',choice:'Nome fictício',contextPrediction:'Nome fictício',rfPrediction:'Nome fictício',nnPrediction:'Nome fictício',baselinePrediction:'Outra',time:1234567};
+ const trials=[trial,{...trial,nnPrediction:'Outra'},{...trial,nnPrediction:null}];
+ const compact=api.summaries(trials);
+ assert.deepEqual(api.comparison(compact),api.comparison(trials));
+ assert.deepEqual(api.summaries(compact),compact);
+ assert.doesNotMatch(JSON.stringify(compact),/Nome|Outra|1234567|choice|Prediction/);
+ assert.equal(api.summaries(Array(201).fill(trial)).length,200);
+});

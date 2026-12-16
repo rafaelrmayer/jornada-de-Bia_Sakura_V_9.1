@@ -16,7 +16,6 @@ const site=process.env.BIA_TEST_SITE||'http://127.0.0.1:8179';
    await page.evaluate(()=>{
     setGuardianMode(true);showPage('settings');
     document.getElementById('support-account').open=true;
-    window.prompt=()=> 'senha fictícia de teste';
     window.confirm=()=>true;
    });
    return page;
@@ -38,6 +37,7 @@ const site=process.env.BIA_TEST_SITE||'http://127.0.0.1:8179';
   assert.equal(await a.evaluate(()=>collectBackupData().moduleData['jornadaBia:cardPracticeBkt:v1:music']),'[true,false]');
   const download=a.waitForEvent('download');
   await a.click('#exportLearningBtn');
+  await require('./fill-backup-password.cjs')(a,'senha fictícia de teste');
   const bytes=await fs.readFile(await (await download).path());
   assert.equal(JSON.parse(bytes).encrypted,true);
   assert.doesNotMatch(bytes.toString(),/privado|brincar/);
@@ -49,7 +49,7 @@ const site=process.env.BIA_TEST_SITE||'http://127.0.0.1:8179';
   const file={name:'aprendizado.json',mimeType:'application/json',buffer:bytes};
   await b.evaluate(async text=>{
    const blob=new Blob([text]);
-   const p=await BackupService.readAndValidate(blob);
+   const p=await BackupService.readAndValidate(blob,()=> 'senha fictícia de teste');
    if(JSON.stringify(p).includes('privado'))throw Error('dado extra');
    if(Object.keys(p.data.progress).filter(k=>k.includes('cardPractice')).length!==7)throw Error('tentativas ausentes');
    const full=collectBackupData();
@@ -58,12 +58,9 @@ const site=process.env.BIA_TEST_SITE||'http://127.0.0.1:8179';
    let rejected=false;
    try{JornadaModuleData.validateLearning(bad);}catch{rejected=true;}
    if(!rejected)throw Error('chave indevida');
-   const promptOK=window.prompt;
-   window.prompt=()=> 'senha incorreta';
    rejected=false;
-   try{await BackupService.readAndValidate(blob);}catch{rejected=true;}
+   try{await BackupService.readAndValidate(blob,()=> 'senha incorreta');}catch{rejected=true;}
    if(!rejected)throw Error('senha incorreta aceita');
-   window.prompt=promptOK;
    localStorage.jb_word_goals_v2=JSON.stringify({goals:[],notes:{'2026-01-01':'destino'}});
    localStorage.symbolUsage='{"musica":2}';
    localStorage.setItem('jornadaBia:cardPracticeBkt:v1:music','[false]');
@@ -72,6 +69,7 @@ const site=process.env.BIA_TEST_SITE||'http://127.0.0.1:8179';
   },bytes.toString());
   const reload=b.waitForNavigation();
   await b.setInputFiles('#importDataInput',file);
+  await require('./fill-backup-password.cjs')(b,'senha fictícia de teste');
   await reload;
   assert.deepEqual(await b.evaluate(()=>JSON.parse(localStorage.symbolUsage)),{agua:10,musica:2});
   assert.deepEqual(await b.evaluate(()=>JSON.parse(localStorage.predictorData).frequency),{'board-quero|agua':5});
