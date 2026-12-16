@@ -123,3 +123,19 @@ html:root.bia-a11y-contrast body > header[role="banner"] {background:#000!import
 
 /* Aviso de voz não cobre a navegação, inclusive quando ela ocupa duas linhas. */
 html body .bia-voice-notice:not([hidden]){bottom:calc(var(--bia-bottom-nav-height,80px) + var(--bia-install-banner-height,0px) + 28px);pointer-events:none}
+
+/* Navegação Sakura: cinco destinos, sem sobrepor o conteúdo. */
+html:root body .visual-bottom-nav {grid-template-columns:repeat(5,minmax(0,1fr))!important;}
+html:root body .visual-bottom-nav .nav-item {min-height:56px!important;padding:6px 1px!important;gap:3px!important;}
+html:root body .visual-bottom-nav .nav-item small {font-size:clamp(.7rem,2.5vw,.85rem)!important;line-height:1.2!important;overflow-wrap:anywhere;}
+html.bia-a11y-large body .visual-bottom-nav .nav-item small {font-size:1rem!important;}
+.bia-more-menu[hidden] {display:none!important;}
+.bia-more-menu {position:fixed;z-index:1000;bottom:calc(var(--bia-bottom-nav-height,80px) + var(--bia-install-banner-height,0px) + 8px);left:50%;transform:translateX(-50%);width:min(calc(100% - 24px),480px);max-height:55dvh;overflow:auto;box-sizing:border-box;padding:12px;display:grid;gap:8px;background:var(--friendly-paper);color:var(--friendly-ink);border:1px solid var(--friendly-line);border-radius:18px;box-shadow:0 6px 24px #0003;}
+.bia-more-heading {display:flex;align-items:center;justify-content:space-between;}
+.bia-more-menu button {min-height:48px;border:1px solid var(--friendly-line);border-radius:12px;background:var(--friendly-soft);color:var(--friendly-ink);font:inherit;padding:8px 12px;text-align:left;}
+.bia-more-menu button.active {border:2px solid currentColor;background:var(--friendly-selected);}
+.bia-more-menu button:focus-visible {outline:3px solid currentColor;outline-offset:2px;}
+html:root body #quickContactFab {bottom:calc(var(--bia-bottom-nav-height,80px) + var(--bia-install-banner-height,0px) + 12px)!important;}
+.bia-pilot-notice {margin:4px 0 12px;padding:8px 12px;border:1px solid var(--friendly-line);border-radius:12px;color:var(--friendly-ink);background:var(--friendly-paper);font-size:.875rem;}
+.bia-pilot-notice summary {cursor:pointer;min-height:44px;display:flex;align-items:center;}
+.bia-pilot-notice p {margin:4px 0 8px;}

@@ -81,15 +81,21 @@
     </nav>
 
     <nav class="visual-bottom-nav" aria-label="Navegação principal inferior">
-        <button class="nav-item active" data-page="home" type="button"><span>⌂</span><small>Início</small></button>
-        <button class="nav-item" data-page="my-communication" type="button"><span>💬</span><small>Comunicação</small></button>
-        <button class="nav-item" data-page="routine" type="button"><span>📅</span><small>Rotina</small></button>
-        <button class="nav-item" data-page="activities" type="button"><span>🎵</span><small>Música</small></button>
-        <button class="nav-item" data-page="word-goals" type="button"><span>🌷</span><small>Jardim da Bia</small></button>
-        <button class="nav-item" data-page="medical" type="button"><span>🏥</span><small>Saúde e cuidados</small></button>
-        <button class="nav-item" data-page="sensory-crisis" type="button"><span>🌸</span><small>Modo Calmo</small></button>
-        <button class="nav-item" data-page="settings" type="button"><span>⚙</span><small>Apoio</small></button>
+        <button class="nav-item active" data-page="home" type="button"><span aria-hidden="true">⌂</span><small>Início</small></button>
+        <button class="nav-item" data-page="my-communication" type="button"><span aria-hidden="true">💬</span><small>Comunicação</small></button>
+        <button class="nav-item" data-page="routine" type="button"><span aria-hidden="true">📅</span><small>Rotina</small></button>
+        <button class="nav-item" data-page="sensory-crisis" type="button"><span aria-hidden="true">🌸</span><small>Modo Calmo</small></button>
+        <button class="nav-item" id="biaMoreToggle" type="button" aria-expanded="false" aria-controls="biaMoreMenu"><span aria-hidden="true">☰</span><small>Mais</small></button>
     </nav>
+    <div id="biaMoreMenu" class="bia-more-menu" hidden role="region" aria-label="Mais opções de navegação">
+        <div class="bia-more-heading"><strong>Mais opções</strong><button id="biaMoreClose" type="button" aria-label="Fechar mais opções">×</button></div>
+        <button class="nav-item" data-page="activities" type="button">🎵 Música e atividades</button>
+        <button class="nav-item" data-page="word-goals" type="button">🌷 Jardim da Bia e relatórios</button>
+        <button class="nav-item" data-page="emotions" type="button">🌷 Emoções</button>
+        <button class="nav-item" data-page="medical" type="button">🏥 Saúde e cuidados</button>
+        <button class="nav-item" data-page="settings" type="button">⚙ Apoio</button>
+        <button class="nav-item" data-page="about" type="button">ℹ Sobre e contato</button>
+    </div>
 
     <!-- ===== CONTEÚDO PRINCIPAL ===== -->
     <main class="main-content" id="mainContent" tabindex="-1">
@@ -584,9 +590,10 @@
 <div id="biaDraw" class="bia-activity-panel"><h3>Meu desenho</h3><p>Desenhe com o dedo ou mouse. Seu desenho não é enviado para nenhum servidor.</p><div class="bia-draw-controls"><label>Cor <input type="color" id="biaDrawColor" value="#e47ca9"></label><label>Traço <input type="range" id="biaDrawSize" min="2" max="24" value="6"></label><button type="button" id="biaDrawClear">Apagar desenho</button><button type="button" id="biaDrawSave">Salvar imagem</button><label>Ferramenta <select id="biaArtTool" aria-label="Ferramenta do Ateliê"><option value="pencil">✏️ Lápis</option><option value="flower">🌸 Flor</option><option value="butterfly">🦋 Borboleta</option><option value="star">⭐ Estrela</option><option value="heart">💗 Coração</option></select></label><label>Fundo <select id="biaArtBackground" aria-label="Cor de fundo do desenho"><option value="#ffffff">Branco</option><option value="#F7EEDB">Creme</option><option value="#F7DFE5">Rosa</option><option value="#DFEAF7">Azul</option></select></label><button type="button" id="biaArtApplyBackground">Aplicar fundo</button></div><canvas id="biaCanvas" width="800" height="420" aria-label="Área de desenho livre; use toque ou mouse"></canvas></div>
 <div id="biaGame" class="bia-activity-panel" hidden><h3>Encontre os pares</h3><p>Toque em duas figuras iguais. Sem cronômetro e sem pontuação negativa.</p><div id="biaGameGrid" class="bia-game-grid"></div><p id="biaGameStatus" role="status" aria-live="polite"></p><button type="button" id="biaGameRestart">Novo jogo</button></div>
 <div id="biaSounds" class="bia-activity-panel" hidden><h3>Sons suaves</h3><p>Sons sintéticos simples, produzidos no aparelho após seu toque. Ajuste o volume ou pare a qualquer momento.</p><div class="bia-sound-controls"><button type="button" data-bia-sound="rain">🌧️ Chuva suave</button><button type="button" data-bia-sound="wind">🍃 Brisa</button><button type="button" data-bia-sound="melody">🎼 Melodia original</button><button type="button" id="biaSoundStop">⏹ Parar</button></div><label>Volume <input id="biaSoundVolume" type="range" min="0" max="30" value="10" aria-label="Volume dos sons"></label><p id="biaSoundStatus" role="status">Nenhum som em reprodução.</p></div>
-</div></section>
+</div>
 <div id="biaGarden" class="bia-activity-panel" hidden><h3>🌸 Jardim Musical Sakura</h3><p>Toque em uma flor, borboleta ou estrela para ouvir uma nota suave. Nenhum som começa sozinho.</p><div class="bia-garden-grid" role="group" aria-label="Instrumentos do jardim"><button type="button" data-garden-note="261.63" aria-label="Flor rosa, nota dó">🌸<span>Flor rosa</span></button><button type="button" data-garden-note="293.66" aria-label="Borboleta, nota ré">🦋<span>Borboleta</span></button><button type="button" data-garden-note="329.63" aria-label="Flor amarela, nota mi">🌼<span>Flor amarela</span></button><button type="button" data-garden-note="349.23" aria-label="Folha, nota fá">🍃<span>Folha</span></button><button type="button" data-garden-note="392.00" aria-label="Estrela, nota sol">⭐<span>Estrela</span></button><button type="button" data-garden-note="440.00" aria-label="Flor branca, nota lá">🌷<span>Flor delicada</span></button></div><div class="bia-garden-controls"><label>Volume do jardim <input type="range" id="biaGardenVolume" min="0" max="30" value="10"></label><button type="button" id="biaGardenStop">⏹ Silenciar</button></div><p id="biaGardenStatus" role="status" aria-live="polite">Jardim silencioso.</p></div>
 <div id="biaColors" class="bia-activity-panel" hidden><h3>🔶 Formas e Cores</h3><p>Observe a figura e escolha a opção igual. Sem tempo limite ou penalização.</p><div class="bia-colors-target" id="biaColorsTarget" aria-live="polite"></div><div class="bia-colors-grid" id="biaColorsChoices" role="group" aria-label="Escolha a figura igual"></div><p id="biaColorsStatus" role="status" aria-live="polite"></p><button type="button" id="biaColorsNext">Outra figura</button></div>
+        </section>
         <section class="page-section" id="page-assistant">
             <div class="sakura-board-hero sakura-page-banner">
                 <h2>Assistente Inteligente</h2>
@@ -884,10 +891,7 @@
                         </button>
                     </div>
                 </div></details>
-    <section class="sakura-support-contact" aria-labelledby="supportContactTitle">
-        <h3 id="supportContactTitle">Contato</h3>
-        <a href="mailto:rafael10mayer@gmail.com">rafael10mayer@gmail.com</a>
-    </section>
+    
 </section>
         </div>
 
@@ -897,7 +901,10 @@
                 <h2>Sobre a Jornada de Bia</h2>
             </div>
             <section class="about-container">
-                <div class="about-content">
+                <div class="about-content"><section class="sakura-support-contact" aria-labelledby="supportContactTitle">
+        <h3 id="supportContactTitle">Contato</h3>
+        <a href="mailto:rafael10mayer@gmail.com">rafael10mayer@gmail.com</a>
+    </section>
                     <p><strong>A Jornada de Bia</strong> é um aplicativo de Comunicação Aumentativa e Alternativa (CAA). Use cartões com símbolos e frases para fazer pedidos, escolhas e comentários.</p>
                     <br>
                     <p>🧠 <strong>Como funciona:</strong></p>
@@ -1119,8 +1126,6 @@
             <button id="installClose" class="install-close" aria-label="Fechar">×</button>
         </div>
 
-    </main>
-
     <!-- ===== PÁGINA: MINHA COMUNICAÇÃO ===== -->
     <section class="page-section" id="page-my-communication" aria-labelledby="myCommunicationTitle">
         <div class="sakura-board-hero sakura-page-banner">
@@ -1242,6 +1247,8 @@
             <div id="emotionHistory" class="emotion-history" aria-live="polite"><p class="emotion-empty">Suas escolhas registradas aparecerão aqui.</p></div>
         </section>
     </section>
+
+    </main>
 
     <!-- ===== FOOTER ===== -->
     <footer role="contentinfo">
