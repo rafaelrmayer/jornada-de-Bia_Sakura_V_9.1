@@ -15,6 +15,8 @@ def build():
     policy = (
         '    <meta http-equiv="Content-Security-Policy" '
         'content="connect-src \'self\'; script-src \'self\' \'unsafe-inline\'; '
+        'img-src \'self\' data: blob:; media-src \'self\' blob: data:; font-src \'self\' data:; '
+        'style-src \'self\' \'unsafe-inline\'; object-src \'none\'; '
         'frame-src \'none\'; form-action \'self\'; base-uri \'self\'">\n'
         '    <meta name="robots" content="noindex, nofollow">\n'
         '    <style>\n'

@@ -101,7 +101,7 @@ Esses mecanismos não constituem, por si só, certificação de conformidade com
 
 ## Acessibilidade e voz
 
-A voz automática usa apenas vozes informadas como locais pelo navegador. Na versão completa, Francisca exige desbloqueio e confirmação a cada abertura. Volte à voz local ou recarregue para interromper novos envios. O piloto não oferece Francisca. A fonte Nunito Latin vem do pacote @fontsource-variable/nunito 5.2.6 e acompanha a [licença OFL](assets/fonts/OFL.txt).
+A voz automática usa apenas vozes informadas como locais pelo navegador. Na versão completa, Francisca exige desbloqueio e confirmação a cada abertura. Bloqueie a administração, volte à voz local ou saia da página para interromper novos envios. O piloto não oferece Francisca. A fonte Nunito Latin vem do pacote @fontsource-variable/nunito 5.2.6 e acompanha a [licença OFL](assets/fonts/OFL.txt).
 
 Opções de texto ampliado, contraste, redução de movimento, alvos de toque e aparência ajudam a adaptar a experiência. A voz guiada opcional permite explorar e confirmar separadamente: a prévia não registra comunicação nem aprendizado.
 

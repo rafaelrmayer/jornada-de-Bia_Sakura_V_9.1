@@ -1402,7 +1402,7 @@
                 if (!blob) {
                     edgeVoiceStatus('Francisca Neural · preparando a voz…', true);
                     const response = await fetch(EDGE_TTS_URL, {
-                        method: 'POST', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
+                        method: 'POST', credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer',
                         headers: { 'Content-Type': 'application/json', 'Accept': 'audio/mpeg' },
                         body: JSON.stringify({ text: phrase, voice: 'pt-BR-FranciscaNeural', rate: -8, pitch: 0 }),
                         signal: controller.signal
@@ -1503,6 +1503,7 @@
             if (!phrase) return;
             document.dispatchEvent(new Event('bia:speech-starting'));
             if (!preview) document.dispatchEvent(new CustomEvent('bia:communication-activated', {detail:{text:phrase}}));
+            if (onlineVoiceEnabled && (!guardianUnlocked || !SecurityService.isUnlocked())) endOnlineVoice();
             if (voiceSelect.value === 'edge-francisca' && onlineVoiceEnabled && voiceSelect.dataset.localOnly !== 'true') {
                 speakWithEdgeTTS(phrase, preview);
                 return;
@@ -2358,14 +2359,14 @@
             const selected = voiceSelect.value;
             if (selected === 'edge-francisca') {
                 if (voiceSelect.dataset.localOnly === 'true' || !requireAdminAccess() ||
-                    !confirm('Ativar Francisca nesta aba? Cada texto lido, inclusive na fala automática, pode ser enviado pela internet ao serviço de voz. Evite dados pessoais e de saúde. Para parar, escolha uma voz local ou recarregue a página.')) {
+                    !confirm('Ativar Francisca até bloquear a administração ou sair da página? A API Edge TTS hospedada no Render receberá o texto de cada leitura, inclusive automática, e poderá ver seu IP. Use textos fictícios. Para parar antes, selecione uma voz local. Cancelar mantém a voz local.')) {
                     loadVoices();
                     return;
                 }
                 onlineVoiceEnabled = true;
             } else {
-                onlineVoiceEnabled = false;
-                edgeAudioCache.clear();
+                endOnlineVoice();
+                voiceSelect.value = selected;
                 StorageService.setItem('selectedVoice', selected);
             }
             currentVoice = selected;
@@ -2879,7 +2880,20 @@
         });
         document.addEventListener('visibilitychange', () => { if (document.hidden) closeOldData(); });
 
+        function endOnlineVoice() {
+            if (!onlineVoiceEnabled) return;
+            onlineVoiceEnabled = false;
+            stopCurrentSpeech();
+            edgeAudioCache.clear();
+            loadVoices();
+            updateVoiceQuality();
+            const notice = document.getElementById('biaVoiceNotice');
+            if (notice) notice.hidden = true;
+        }
+        window.addEventListener('pagehide', endOnlineVoice);
+
         function setGuardianMode(unlocked) {
+            if (!unlocked) endOnlineVoice();
             if(guardianUnlocked!==unlocked)guardianAccessRevision++;
             guardianUnlocked = unlocked;
             if (!unlocked) closeOldData();

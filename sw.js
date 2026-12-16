@@ -1,4 +1,4 @@
-const CACHE = 'jornada-bia-sakura-v9-6-85-sem-ficha';
+const CACHE = 'jornada-bia-sakura-v9-6-86-privacidade';
 const CORE = [
   './assets/fonts/nunito-latin.woff2', './assets/fonts/OFL.txt',
   './', './privacy.html', './LICENSE', './NOTICE',
@@ -72,13 +72,9 @@ self.addEventListener('fetch', e => {
       .then(page => page || fetch(e.request)));
     return;
   }
-  e.respondWith(
-    caches.match(e.request, {cacheName:CACHE, ignoreVary:catalogImages.has(url.href)}).then(cached => cached || fetch(e.request).then(r => {
-      if (r.ok && new URL(e.request.url).origin === location.origin) {
-        const clone = r.clone();
-        caches.open(CACHE).then(c => c.put(e.request, clone));
-      }
-      return r;
-    }).catch(() => cached))
-  );
+  // Somente o instalador grava no cache. Respostas de API e URLs com
+  // parâmetros do usuário nunca são adicionadas durante a navegação.
+  if (url.origin !== scope.origin) return;
+  e.respondWith(caches.match(e.request, {cacheName:CACHE, ignoreVary:catalogImages.has(url.href)})
+    .then(cached => cached || fetch(e.request)));
 });
