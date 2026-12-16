@@ -1,4 +1,4 @@
-const CACHE = 'jornada-bia-sakura-v9-6-88-padroes';
+const CACHE = 'jornada-bia-sakura-v9-6-89-compartilhar';
 const CORE = [
   './assets/fonts/nunito-latin.woff2', './assets/fonts/OFL.txt',
   './', './privacy.html', './LICENSE', './NOTICE',

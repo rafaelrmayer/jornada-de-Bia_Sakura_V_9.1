@@ -2698,6 +2698,117 @@
             return true;
         }
 
+        // Compartilhamento opcional de arquivos protegidos.
+        // O segundo toque fornece a ativação exigida pela Web Share API após a criptografia.
+        function setupBackupShare(){
+            const dialog=document.getElementById('backupShare');
+            const form=document.getElementById('prepareShare');
+            const kind=document.getElementById('shareKind');
+            const password=document.getElementById('sharePassword');
+            const notice=document.getElementById('shareNotice');
+            const actions=document.getElementById('shareActions');
+            const send=document.getElementById('sendBackup');
+            const download=document.getElementById('downloadPrepared');
+            const fallback='Baixe o arquivo e use a opção de upload do Drive ou de outro aplicativo.';
+            let file=null, revision=0, generation=0;
+
+            function reset(){
+                generation++;
+                file=null;
+                form.reset();
+                password.value='';
+                form.hidden=false;
+                actions.hidden=true;
+                send.disabled=download.disabled=false;
+                notice.textContent='';
+                if(dialog.open)dialog.close();
+            }
+            function active(id){
+                return id===generation && dialog.open && revision===guardianAccessRevision &&
+                    guardianUnlocked && SecurityService.isUnlocked() && syncDeletions();
+            }
+            function scope(){
+                document.getElementById('shareScope').textContent=kind.value==='learning'
+                    ? 'Apenas frequências aproximadas e exercícios. Sem frases originais ou contatos.'
+                    : 'A cópia completa inclui contatos, mensagens e frases pessoais. Mantenha o acesso restrito.';
+            }
+            document.getElementById('openBackupShare').addEventListener('click',()=>{
+                if(!requireAdminAccess())return;
+                reset();
+                revision=guardianAccessRevision;
+                scope();
+                dialog.showModal();
+            });
+            kind.addEventListener('change',scope);
+            document.getElementById('dismissShare').addEventListener('click',reset);
+            dialog.addEventListener('close',()=>{if(!dialog.open)reset();});
+            document.addEventListener('bia:admin-access-changed',()=>{if(dialog.open && !active(generation))reset();});
+            window.addEventListener('pagehide',reset);
+
+            form.addEventListener('submit',async event=>{
+                event.preventDefault();
+                if(form.hidden || !active(generation))return;
+                const learningOnly=kind.value==='learning';
+                if(!learningOnly && !confirm('Preparar uma cópia completa com mensagens, contatos e dados pessoais para salvar em um destino privado?'))return;
+                const id=++generation;
+                const secret=password.value;
+                password.value='';
+                form.hidden=true;
+                notice.textContent='Protegendo o arquivo…';
+                try{
+                    const data=learningOnly?JornadaModuleData.learningSnapshot(localStorage,defaultSymbols):collectBackupData();
+                    if(learningOnly && !Object.keys(data.model).length && !Object.keys(data.progress).length){
+                        form.hidden=false;
+                        notice.textContent='Não há padrões ou exercícios permitidos para transferir.';
+                        return;
+                    }
+                    const prepared=await BackupService.export(data,{learningOnly,password:secret,prepareFile:true,
+                        canDownload:()=>active(id) && (learningOnly||checkBackupHistory(data))});
+                    if(!prepared||!active(id))return;
+                    file=prepared;
+                    let supported=false;
+                    try{supported=!!navigator.share && navigator.canShare({files:[file]});}catch{}
+                    send.hidden=!supported;
+                    actions.hidden=false;
+                    notice.textContent=(learningOnly?'Aprendizado protegido. ':'Backup completo privado. ')+
+                        (supported?'Se o Drive não aparecer no menu, use Baixar arquivo.':fallback);
+                    notice.focus();
+                }catch{
+                    if(active(id)){
+                        form.hidden=false;
+                        notice.textContent='Não foi possível preparar o arquivo. Confira os dados e tente novamente.';
+                    }
+                }
+            });
+            send.addEventListener('click',async()=>{
+                const id=generation;
+                if(!file||send.hidden||send.disabled||!active(id))return;
+                send.disabled=download.disabled=true;
+                try{
+                    await navigator.share({files:[file]});
+                    if(!active(id))return;
+                    file=null;
+                    actions.hidden=true;
+                    notice.textContent='Confira no aplicativo escolhido se a cópia foi salva.';
+                    notice.focus();
+                }catch(error){
+                    if(!active(id))return;
+                    notice.textContent=error.name==='AbortError'?'Compartilhamento cancelado.':'Não foi possível compartilhar. '+fallback;
+                    send.disabled=download.disabled=false;
+                }
+            });
+            download.addEventListener('click',()=>{
+                if(!file||download.disabled||!active(generation))return;
+                const link=document.createElement('a');
+                link.href=URL.createObjectURL(file);
+                link.download=file.name;
+                link.click();
+                setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+                notice.textContent='Confira a pasta de downloads. Guarde a senha separadamente.';
+            });
+        }
+        setupBackupShare();
+
         async function exportBackup(options = {}) {
             if (!requireAdminAccess()) return;
             const revision=guardianAccessRevision,canContinue=()=>syncDeletions()&&guardianUnlocked&&SecurityService.isUnlocked()&&revision===guardianAccessRevision;

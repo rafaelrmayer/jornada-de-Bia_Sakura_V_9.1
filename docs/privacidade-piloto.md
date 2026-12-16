@@ -76,3 +76,9 @@ O arquivo protegido usa AES-GCM com senha. O modelo é reconstruído com sete ca
 A importação preenche somente os itens compatíveis sem progresso local. Arquivos antigos de aprendizado sem essa filtragem exigem nova exportação na origem. Backups completos e cópias gerais anteriores à restauração continuam privados e podem conter frases e contatos. Usar dispositivos protegidos, conferir a sincronização da pasta de downloads, preferir cabo e guardar a senha separadamente. Excluir cópias de transporte após conferir a restauração. A limpeza do aplicativo não alcança arquivos externos.
 
 Teste com dados fictícios em dois perfis independentes do Chromium em tests/browser/learning-transfer.cjs. Pendente a validação de transferência em aparelhos físicos e com leitor de tela.
+
+### Destino escolhido pela família
+
+A opção de armazenamento externo usa o menu de compartilhamento do aparelho e mantém o download local como alternativa. O piloto não solicita permissões do Drive nem credenciais Google. A família escolhe o destino após a criptografia. A cópia privada completa exige confirmação específica. O serviço selecionado pode reter o arquivo e metadados. Apagar os dados da Jornada não apaga essas cópias.
+
+Antes da liberação, testar com arquivo fictício em aparelho físico e TalkBack. Conferir conta, pasta privada, término do envio, download e restauração. Testar também a ausência do Drive e o cancelamento. A resposta da Web Share API não comprova que o arquivo foi salvo.

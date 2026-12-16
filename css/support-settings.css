@@ -58,3 +58,17 @@
 
 .medical-data-tools button { cursor: pointer; }
 .medical-data-tools button:disabled { opacity: .65; cursor: default; }
+
+#backupShare {
+  box-sizing:border-box; width:min(32rem,94vw); max-height:90vh; margin:auto;
+  padding:1.25rem; border:1px solid currentColor; border-radius:1rem;
+  background:Canvas; color:CanvasText;
+  overflow:auto; overflow-wrap:anywhere; line-height:1.5;
+}
+#backupShare::backdrop {background:rgba(0,0,0,.55)}
+#backupShare p {margin:.75rem 0}
+#backupShare :is(button,input,select) {
+  display:block; width:100%; box-sizing:border-box; min-height:48px;
+  margin:.5rem 0; padding:.65rem; border-radius:.75rem; font:inherit;
+}
+#backupShare [hidden] {display:none!important}
