@@ -1,3 +1,12 @@
+/* Nunito Latin, @fontsource-variable/nunito 5.2.6, SIL OFL 1.1 */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url('../assets/fonts/nunito-latin.woff2') format('woff2');
+}
+
 /* SOURCE: css/style.css */
 /* ============================================
            TODOS OS ESTILOS - VERSÃO DESIGN MELHORADO

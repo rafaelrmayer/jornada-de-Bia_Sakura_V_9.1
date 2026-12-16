@@ -81,6 +81,10 @@ O laboratório fica oculto para contas comuns e depende da autorização especí
 
 ## Privacidade, saúde e backups
 
+A [minuta de RIPD](docs/ripd-piloto.md) e a [matriz de bases legais](docs/bases-legais.md) registram riscos, alternativas e pendências para revisão pelo controlador.
+
+Consulte o [registro de privacidade do piloto](docs/privacidade-piloto.md) para revisar o uso de dados fictícios, o atendimento de pedidos e a resposta a incidentes.
+
 A [página de privacidade e licenças](https://rafaelrmayer.github.io/jornada-de-Bia_Sakura_V_9.1/privacy.html) explica
 quais dados ficam no aparelho, quais serviços recebem dados e como apagar ou exportar informações.
 O código e os materiais próprios usam a [PolyForm Noncommercial 1.0.0](LICENSE),
@@ -98,6 +102,8 @@ mantêm suas condições próprias.
 Esses mecanismos não constituem, por si só, certificação de conformidade com a LGPD. O tratamento real dos dados e a proteção do dispositivo também precisam ser considerados.
 
 ## Acessibilidade e voz
+
+A voz automática usa apenas vozes informadas como locais pelo navegador. Na versão completa, Francisca exige desbloqueio e confirmação a cada abertura. Volte à voz local ou recarregue para interromper novos envios. O piloto não oferece Francisca. A fonte Nunito Latin vem do pacote @fontsource-variable/nunito 5.2.6 e acompanha a [licença OFL](assets/fonts/OFL.txt).
 
 Opções de texto ampliado, contraste, redução de movimento, alvos de toque e aparência ajudam a adaptar a experiência. A voz guiada opcional permite explorar e confirmar separadamente: a prévia não registra comunicação nem aprendizado.
 

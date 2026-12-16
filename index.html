@@ -26,10 +26,8 @@
     <!-- Manifest -->
     <link rel="manifest" href="manifest.json">
     
-    <!-- Google Fonts - Nunito -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <meta name="referrer" content="no-referrer">
+
     
     <!-- Ícones via emoji -->
     <link rel="stylesheet" href="css/app-v9-6-8.css">
@@ -684,11 +682,11 @@
                             <span>Selecionar Voz</span>
                         </div>
                         <select id="voiceSelect" aria-label="Selecionar voz para sintetizador">
-                            <option value="default">✨ Melhor voz disponível (navegador)</option>
+                            <option value="default">✨ Voz local automática</option>
                             <option value="edge-francisca">🌷 Francisca Neural (online)</option>
                         </select>
                         <button type="button" class="voice-preview-btn" id="voicePreviewBtn">🔊 Ouvir esta voz</button>
-                        <div class="voice-helper">Francisca usa internet e envia o texto ao serviço de voz. Para falar sem internet, escolha uma voz do aparelho.</div>
+                        <div class="voice-helper">A voz local usa o aparelho. Francisca envia cada texto ao serviço de voz online, inclusive na fala automática. Para ativá-la nesta aba, desbloqueie a administração e confirme.</div>
                         <div class="voice-quality"><span class="voice-quality-dot" id="voiceQualityDot"></span><span id="voiceQualityText">Procurando uma voz em português…</span></div>
                     </div>
 

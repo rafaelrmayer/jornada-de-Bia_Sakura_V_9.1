@@ -25,7 +25,8 @@ def build():
     )
     notice = (
         '\n        <p class="settings-group">Versão de testes. Use dados fictícios. '
-        'A conta Google e os serviços online estão desativados neste ambiente.</p>'
+        'Conta Google e voz online desativadas. O WhatsApp pode receber o texto ao abrir. '
+        '<a href="privacy.html">Privacidade e contato</a></p>'
     )
     head = '    <meta charset="UTF-8">\n'
     main = '<main class="main-content" id="mainContent" tabindex="-1">'
@@ -39,7 +40,7 @@ def build():
         and '<option value="edge-francisca">' not in line
     )
     html = html.replace(
-        "Francisca usa internet e envia o texto ao serviço de voz. Para falar sem internet, escolha uma voz do aparelho.",
+        "A voz local usa o aparelho. Francisca envia cada texto ao serviço de voz online, inclusive na fala automática. Para ativá-la nesta aba, desbloqueie a administração e confirme.",
         "O piloto usa apenas vozes locais disponíveis neste aparelho.",
     )
 
