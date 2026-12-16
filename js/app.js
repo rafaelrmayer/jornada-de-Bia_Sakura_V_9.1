@@ -96,40 +96,15 @@
         // ============================================
         // DADOS MÉDICOS (NOVA VERSÃO)
         // ============================================
-        const defaultMedical = {supportLevel:'', allergies:[]};
-
-        function readMedical() {
-            const saved = StorageService.getJSON('medicalData', defaultMedical);
-            try { return BackupService.selectHealthFields(saved); }
-            catch { return defaultMedical; }
-        }
-
-        const allergiesOptions = [
-            'Nenhuma alergia conhecida',
-            'Alergia a medicamentos',
-            'Alergia a amendoim',
-            'Alergia a frutos do mar',
-            'Alergia a ovos',
-            'Alergia a látex',
-            'Alergia a picadas de insetos',
-            'Asma',
-            'Dermatite',
-            'Alergia ao pólen',
-            'Alergia ao leite',
-            'Alergia ao glúten',
-            'Outra alergia'
-        ];
 
         // Marcadores sem dados pessoais permitem detectar exclusões mesmo em abas suspensas.
         const resetVersion = StorageService.getItem('resetVersion');
-        let healthVersion = StorageService.getItem('healthVersion');
         const sessionVersionKey = 'jornadaBia:sessionVersion';
         if (sessionStorage.getItem(sessionVersionKey) !== resetVersion) {
             StorageService.clearSession();
         }
         if (resetVersion) sessionStorage.setItem(sessionVersionKey, resetVersion);
 
-        let medicalData = readMedical();
 
         // ============================================
         // IA: PREDITOR DE SÍMBOLOS (COM LIMPEZA DE REFERÊNCIAS)
@@ -597,7 +572,6 @@
         let aiFeedback = readStored('aiFeedback',{like:0,dislike:0});
         const INTENT_LABELS = {quero:'💙 Quero', preciso:'🆘 Preciso', sentindo:'😊 Como estou', lugar:'📍 Onde / ir', ajuda:'🆘 Preciso de ajuda'};
 
-        let selectedAllergies = [];
         let sensoryModeActive = false;
 
         // ============================================
@@ -637,9 +611,6 @@
         const symbolModalCancel = document.getElementById('symbolModalCancel');
         const symbolModalSave = document.getElementById('symbolModalSave');
         const editSymbolCount = document.getElementById('editSymbolCount');
-        const medicalSaveBtn = document.getElementById('medicalSaveBtn');
-        const allergiesModal = document.getElementById('allergiesModal');
-        const allergiesList = document.getElementById('allergiesList');
         const quickPhrasesGrid = document.getElementById('quickPhrasesGrid');
         const favoritesGrid = document.getElementById('favoritesGrid');
         const voicePreviewBtn = document.getElementById('voicePreviewBtn');
@@ -926,20 +897,6 @@
                 : action();
         }
 
-        function discardHealthForm() {
-            medicalData = defaultMedical;
-            closeAllergiesModal();
-            selectedAllergies = [];
-            document.getElementById('allergiesSearch').value = '';
-            allergiesList.replaceChildren();
-            document.getElementById('medicalBackupForm')?.reset();
-            document.getElementById('medicalBackupStatus').textContent = '';
-            document.querySelector('dialog.wg-review')?.remove();
-            document.getElementById('wgPrintReport')?.remove();
-            document.body.classList.remove('wg-printing');
-            renderMedical();
-        }
-
         let resetting = false;
         function syncDeletions() {
             if (resetting) return false;
@@ -947,15 +904,7 @@
                 resetting = true;
                 setGuardianMode(false);
                 StorageService.clearSession();
-                discardHealthForm();
                 location.reload();
-                return false;
-            }
-            const latest = StorageService.getItem('healthVersion');
-            if (latest !== healthVersion) {
-                healthVersion = latest;
-                discardHealthForm();
-                showToast('Dados de saúde apagados em outra aba.');
                 return false;
             }
             return true;
@@ -968,94 +917,6 @@
             if (!document.hidden) syncDeletions();
         });
 
-        function renderMedical() {
-
-            document.getElementById('medSupportLevel').value = medicalData.supportLevel || '';
-            document.getElementById('medAllergies').value = Array.isArray(medicalData.allergies) ? medicalData.allergies.join(', ') : (medicalData.allergies || '');
-            document.getElementById('medicalUpdated').textContent = '';
-        }
-
-        window.JBHealthCare={getFields(){
-            if(!guardianUnlocked||!SecurityService.isUnlocked()||!syncDeletions())return [];
-            const allergies = Array.isArray(medicalData.allergies) ? medicalData.allergies.join(', ') : medicalData.allergies;
-            return [
-                {key:'allergies',label:'Alergias',value:allergies},
-                {key:'supportLevel',label:'Nível de suporte informado',value:medicalData.supportLevel}
-            ].filter(field => field.value?.trim());
-        }};
-
-        function saveMedicalData(expectedVersion) {
-            if (!requireAdminAccess() || expectedVersion !== healthVersion) return;
-
-            const supportLevel = document.getElementById('medSupportLevel').value;
-            const allergies = document.getElementById('medAllergies').value.split(',').map(v => v.trim()).filter(Boolean);
-            if (!allowReplacement('medicalData')) return;
-            const nextMedical = {supportLevel, allergies};
-            if(!StorageService.setItem('medicalData', JSON.stringify(nextMedical))){showToast('Não foi possível salvar neste aparelho.');return;}
-            medicalData=nextMedical;
-            playSuccessSound();
-            renderMedical();
-            document.getElementById('medicalUpdated').textContent = 'Dados salvos neste aparelho.';
-            refreshOldDataPanel();
-            showToast('✅ Nível de suporte e alergias salvos.');
-        }
-
-        function openAllergiesSelector() {
-            if(!requireAdminAccess())return;
-            const current = document.getElementById('medAllergies').value || '';
-            selectedAllergies = current.split(',').map(v => v.trim()).filter(Boolean);
-            document.getElementById('allergiesSearch').value = '';
-            renderAllergiesOptions();
-            allergiesModal.classList.add('active');
-        }
-
-        function renderAllergiesOptions() {
-            allergiesList.innerHTML = '';
-            allergiesOptions.forEach(option => {
-                const div = document.createElement('div');
-                const isSelected = selectedAllergies.includes(option);
-                div.className = 'selector-option' + (isSelected ? ' selected' : '');
-                div.setAttribute('role','button');
-                div.setAttribute('aria-pressed', String(isSelected));
-                div.innerHTML = `<span>${option}</span><span class="option-check">${isSelected ? '✅' : '⬜'}</span>`;
-                div.onclick = () => selectAllergiesOption(option);
-                allergiesList.appendChild(div);
-            });
-        }
-
-        function selectAllergiesOption(option) {
-            if(!requireAdminAccess())return;
-            if (option === 'Nenhuma alergia conhecida') {
-                selectedAllergies = ['Nenhuma alergia conhecida'];
-            } else {
-                selectedAllergies = selectedAllergies.filter(v => v !== 'Nenhuma alergia conhecida');
-                if (selectedAllergies.includes(option)) {
-                    selectedAllergies = selectedAllergies.filter(v => v !== option);
-                } else {
-                    selectedAllergies.push(option);
-                }
-            }
-            renderAllergiesOptions();
-            filterAllergies();
-        }
-
-        function filterAllergies() {
-            const search = document.getElementById('allergiesSearch').value.toLowerCase();
-            document.querySelectorAll('#allergiesList .selector-option').forEach(opt => {
-                opt.style.display = opt.textContent.toLowerCase().includes(search) ? 'flex' : 'none';
-            });
-        }
-
-        function selectAllergies() {
-            if(!requireAdminAccess())return;
-            document.getElementById('medAllergies').value = selectedAllergies.join(', ');
-            closeAllergiesModal();
-            playClickSound();
-        }
-
-        function closeAllergiesModal() {
-            allergiesModal.classList.remove('active');
-        }
 
         // ============================================
         // MODO DE CRISE SENSORIAL
@@ -1822,7 +1683,6 @@
             'edit-symbols': 'page-edit-symbols',
             'history': 'page-history',
             'guardians': 'page-guardians',
-            'medical': 'page-medical',
             'sensory-crisis': 'page-sensory-crisis',
             'settings': 'page-settings',
             'about': 'page-about'
@@ -1840,7 +1700,7 @@
 
             // Configurações e Modo Calmo permanecem acessíveis. Dados pessoais
             // e gerenciamento só aparecem após desbloqueio administrativo.
-            if (['edit-symbols', 'medical'].includes(requestedPage) && !guardianUnlocked) {
+            if (requestedPage === 'edit-symbols' && !guardianUnlocked) {
                 showToast('🔐 Desbloqueie a administração nas Configurações');
                 requestedPage = 'settings';
             }
@@ -2370,13 +2230,9 @@
         // EXPORTA FUNÇÕES PARA O WINDOW (onclick)
         // ============================================
 
-        window.openAllergiesSelector = openAllergiesSelector;
 
-        window.closeAllergiesModal = closeAllergiesModal;
 
-        window.selectAllergies = selectAllergies;
 
-        window.filterAllergies = filterAllergies;
         window.contactGuardian = contactGuardian;
         window.sendQuickMessageToSelected = sendQuickMessageToSelected;
         window.closeContactModal = closeContactModal;
@@ -2497,111 +2353,6 @@
             emojiPickerToggle.focus();
             playClickSound();
         });
-        medicalSaveBtn.addEventListener('click', () => {
-            const expectedVersion = healthVersion;
-            withHealthLock(() => saveMedicalData(expectedVersion));
-        });
-
-        const medicalBackupForm = document.getElementById('medicalBackupForm');
-        if (medicalBackupForm) {
-            const tools = document.getElementById('medicalDataTools');
-            const controls = document.getElementById('medicalBackupControls');
-            const passwordInput = document.getElementById('medicalBackupPassword');
-            const fileInput = document.getElementById('medicalBackupFile');
-            const status = document.getElementById('medicalBackupStatus');
-            const erase = document.getElementById('medicalEraseBtn');
-
-            medicalBackupForm.addEventListener('submit', async event => {
-                event.preventDefault();
-                if (controls.disabled || !requireAdminAccess()) return;
-                const expectedVersion = healthVersion;
-                const accessRevision = guardianAccessRevision;
-                const stillCurrent = () => requireAdminAccess() &&
-                    expectedVersion === healthVersion && accessRevision === guardianAccessRevision;
-                const restoring = event.submitter?.value === 'restore';
-                const file = fileInput.files[0];
-                const saved = StorageService.getItem('medicalData');
-                if (restoring && !file) {
-                    status.textContent = 'Escolha o arquivo de backup de saúde.';
-                    fileInput.focus();
-                    return;
-                }
-                if (!restoring && saved === null) {
-                    status.textContent = 'Salve os dados de saúde antes de fazer o backup.';
-                    return;
-                }
-
-                const password = passwordInput.value;
-                passwordInput.value = '';
-                controls.disabled = true;
-                erase.disabled = true;
-                status.textContent = restoring ? 'Verificando o backup de saúde…' : 'Preparando o backup de saúde…';
-                try {
-                    if (!restoring) {
-                        const downloaded = await BackupService.exportHealth(JSON.parse(saved), password, stillCurrent);
-                        if (downloaded) status.textContent = 'Backup de saúde baixado. Guarde a senha separadamente.';
-                        return;
-                    }
-
-                    const restored = await BackupService.readHealth(file, password);
-                    if (!stillCurrent()) return;
-                    if (!confirm('Substituir os dados de Saúde e cuidados neste aparelho pelos dados do arquivo?')) {
-                        status.textContent = 'Restauração cancelada.';
-                        return;
-                    }
-                    await withHealthLock(() => {
-                        if (!stillCurrent()) return;
-                        if (StorageService.getItem('medicalData') !== saved) {
-                            status.textContent = 'Os dados de saúde mudaram durante a restauração. Revise os dados atuais e tente novamente.';
-                            return;
-                        }
-                        if (!allowReplacement('medicalData')) return;
-                        if (!StorageService.setJSON('medicalData', restored)) {
-                            status.textContent = 'Não foi possível salvar os dados de saúde neste aparelho.';
-                            return;
-                        }
-                        medicalData = restored;
-                        refreshOldDataPanel();
-                        renderMedical();
-                        fileInput.value = '';
-                        status.textContent = 'Dados de saúde restaurados. Confira os campos antes de usá-los.';
-                    });
-                } catch {
-                    status.textContent = restoring
-                        ? 'Não foi possível abrir este backup de saúde. Confira o arquivo e a senha.'
-                        : 'Não foi possível baixar o backup de saúde. Confira os dados salvos e tente novamente.';
-                } finally {
-                    controls.disabled = false;
-                    erase.disabled = false;
-                }
-            });
-
-            erase.addEventListener('click', () => {
-                if (erase.disabled || !requireAdminAccess()) return;
-                if (!confirm('Apagar todos os dados de Saúde e cuidados salvos neste aparelho?')) return;
-                const expectedVersion = healthVersion;
-                withHealthLock(() => {
-                    if (!requireAdminAccess() || expectedVersion !== healthVersion) return;
-                    const next = deletionVersion();
-                    if (!StorageService.removeItem('medicalData') || !StorageService.setItem('healthVersion', next)) {
-                        status.textContent = 'Não foi possível concluir a exclusão em todas as abas.';
-                        return;
-                    }
-                    healthVersion = next;
-                    refreshOldDataPanel();
-                    discardHealthForm();
-                    status.textContent = 'Dados de saúde apagados deste aparelho.';
-                });
-            });
-
-            document.addEventListener('bia:admin-access-changed', () => {
-                if (guardianUnlocked) return;
-                passwordInput.value = '';
-                fileInput.value = '';
-                status.textContent = '';
-                tools.open = false;
-            });
-        }
 
         voiceSelect.addEventListener('change', () => {
             const selected = voiceSelect.value;
@@ -2658,7 +2409,6 @@
                 [document.getElementById('guardianModal'), closeGuardianModal],
                 [contactModal, closeContactModal],
                 [symbolModal, closeSymbolModal],
-                [allergiesModal, closeAllergiesModal],
             ];
             const activeDialogs = dialogs.filter(([dialog]) => dialog?.classList.contains('active'));
             if (activeDialogs.length) {
@@ -2689,9 +2439,6 @@
         fabMain.addEventListener('click', toggleFab);
 
         // Modais médicos
-        document.getElementById('allergiesModal').addEventListener('click', (e) => {
-            if (e.target === e.currentTarget) closeAllergiesModal();
-        });
 
         // ============================================
         // PWA INSTALLATION
@@ -3063,11 +2810,11 @@
         const formerKeys = ['childProfile', 'medicalData', 'guardians'];
         function formerFields(key, raw) {
             if (raw === null) return false;
-            if (key === 'childProfile') return true;
+            if (key !== 'guardians') return true;
             try {
                 const value = JSON.parse(raw);
-                const allowed = key === 'guardians' ? ['id','name','phone','isPrimary'] : ['supportLevel','allergies'];
-                return (key === 'guardians' ? value : [value]).some(row =>
+                const allowed = ['id','name','phone','isPrimary'];
+                return value.some(row =>
                     Object.keys(row).some(field => !allowed.includes(field)));
             } catch { return true; }
         }
@@ -3104,18 +2851,12 @@
         document.getElementById('removeOldData').addEventListener('click', async () => {
             if (!requireAdminAccess()) return;
             const before = formerRecords();
-            if (!confirm('Remover definitivamente o perfil antigo e os campos descontinuados? Nível de suporte, alergias e contatos de apoio serão mantidos.')) return;
+            if (!confirm('Remover definitivamente o perfil e a ficha de saúde antigos, incluindo nível de suporte e alergias, e os campos descontinuados dos contatos? Referências e telefones serão mantidos.')) return;
             try {
                 await withHealthLock(() => {
                     if (!requireAdminAccess()) return;
                     if (JSON.stringify(before) !== JSON.stringify(formerRecords())) throw new Error();
-                    const writes = {childProfile:null};
-                    if (formerFields('medicalData',before.medicalData)) {
-                        const record = JSON.parse(before.medicalData);
-                        writes.medicalData = JSON.stringify(BackupService.selectHealthFields({
-                            supportLevel:record.supportLevel ?? '', allergies:record.allergies ?? []
-                        }));
-                    }
+                    const writes = {childProfile:null, medicalData:null};
                     if (formerFields('guardians',before.guardians)) {
                         const rows = JSON.parse(before.guardians);
                         if (!Array.isArray(rows) || rows.some(row => !row || typeof row !== 'object')) throw new Error();
@@ -3143,7 +2884,6 @@
             guardianUnlocked = unlocked;
             if (!unlocked) closeOldData();
             refreshOldDataPanel();
-            if(!unlocked){closeAllergiesModal();selectedAllergies=[];document.getElementById('allergiesSearch').value='';allergiesList.replaceChildren();}
             SecurityService.setSessionUnlocked(unlocked);
             document.dispatchEvent(new Event("bia:memory-refresh"));
             if (guardianModeBtn) guardianModeBtn.textContent = unlocked ? '🔒 Bloquear' : '🔓 Desbloquear';
@@ -3159,7 +2899,7 @@
         // Ponte explícita para o módulo de expiração por inatividade.
         window.setGuardianMode = setGuardianMode;
         document.addEventListener('jornadaBia:sessionExpired', () => {
-            if (['medical', 'edit-symbols'].includes(currentPage)) showPage('settings');
+            if (currentPage === 'edit-symbols') showPage('settings');
             document.getElementById('guardianModal')?.classList.remove('active');
             closeSymbolModal();
             showToast('🔒 Acesso administrativo expirado');
@@ -3435,7 +3175,6 @@
         renderSymbols();
 
         renderGuardians();
-        renderMedical();
         updateHistory();
         updateSuggestions();
         predictor.updateStats();

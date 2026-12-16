@@ -71,7 +71,6 @@
             <button class="nav-item" data-page="activities">🎵 Música e Atividades</button>
             <button class="nav-item" data-page="assistant">🦋 Assistente Inteligente</button>
             <button class="nav-item" data-page="emotions">🌷 Emoções</button>
-            <button class="nav-item" data-page="medical">🏥 Saúde e cuidados</button>
             <button class="nav-item" data-page="sensory-crisis">🌸 Modo Calmo</button>
             <button class="nav-item" data-page="settings">⚙️ Configurações e apoio</button>
             <button class="nav-item" data-page="about">ℹ️ Sobre</button>
@@ -84,7 +83,6 @@
         <button class="nav-item" data-page="routine" type="button"><span>📅</span><small>Rotina</small></button>
         <button class="nav-item" data-page="activities" type="button"><span>🎵</span><small>Música</small></button>
         <button class="nav-item" data-page="word-goals" type="button"><span>🌷</span><small>Jardim da Bia</small></button>
-        <button class="nav-item" data-page="medical" type="button"><span>🏥</span><small>Saúde e cuidados</small></button>
         <button class="nav-item" data-page="sensory-crisis" type="button"><span>🌸</span><small>Modo Calmo</small></button>
         <button class="nav-item" data-page="settings" type="button"><span>⚙</span><small>Apoio</small></button>
     </nav>
@@ -421,67 +419,6 @@
                 <button class="add-guardian-btn admin-protected" hidden id="addGuardianBtn" aria-label="Adicionar novo responsável">
                     ➕ Adicionar Responsável
                 </button>
-            </section>
-        </div>
-
-        <!-- ===== PÁGINA: MÉDICO ===== -->
-        <div class="page-section" id="page-medical">
-            <div class="sakura-board-hero sakura-page-banner">
-                <h2>Saúde e cuidados</h2>
-            </div>
-            <section class="medical-container">
-                <p class="medical-subtitle">Guarde apenas o nível de suporte e as alergias, se necessário. São dados sensíveis deste aparelho. O PIN restringe a tela, mas não criptografa os dados locais. Não entram na conta, nos convites nem no backup geral. Não informe CPF, endereço ou documentos.</p>
-
-                <form class="medical-form" id="medicalForm">
-                    <!-- Grau de suporte -->
-                    <div class="medical-field">
-                        <label for="medSupportLevel">Nível de suporte (opcional)</label>
-                        <div class="field-input-group">
-                            <select id="medSupportLevel" aria-label="Selecionar grau de suporte">
-                                <option value="">Não informado</option>
-                                <option value="Nível 1">Nível 1 — necessidade de suporte</option>
-                                <option value="Nível 2">Nível 2 — necessidade de suporte substancial</option>
-                                <option value="Nível 3">Nível 3 — necessidade de suporte muito substancial</option>
-                            </select>
-                        </div>
-                        <div class="medical-support-note">Informado pelo responsável. Não determina automaticamente necessidades ou cuidados e não substitui avaliação profissional.</div>
-                    </div>
-
-                    <div class="medical-section-title">⚠️ Segurança e cuidados</div>
-                    <!-- Alergias -->
-                    <div class="medical-field">
-                        <label for="medAllergies">Alergias (opcional, separe por vírgulas)</label>
-                        <div class="field-input-group">
-                            <input type="text" id="medAllergies" placeholder="Ex.: amendoim, leite">
-                            <button type="button" class="field-select-btn" onclick="openAllergiesSelector()" aria-label="Selecionar alergias">
-                                Selecionar
-                            </button>
-                        </div>
-                    </div>
-
-<p id="medicalUpdated" role="status"></p>
-                    <!-- Botão Salvar -->
-                    <button type="button" class="medical-save-btn" id="medicalSaveBtn">
-                        💾 Salvar
-                    </button>
-                </form>
-                <details id="medicalDataTools" class="medical-data-tools admin-protected" hidden>
-                    <summary>Backup e exclusão dos dados de saúde</summary>
-                    <p>O backup contém somente os dados de saúde já salvos. O arquivo é criptografado neste aparelho e fica protegido pela senha que você escolher.</p>
-                    <form id="medicalBackupForm">
-                        <fieldset id="medicalBackupControls">
-                            <label for="medicalBackupPassword">Senha do backup (mínimo de 8 caracteres)</label>
-                            <input id="medicalBackupPassword" type="password" minlength="8" required autocomplete="off">
-                            <button type="submit" name="medicalAction" value="export">Baixar backup de saúde</button>
-                            <label for="medicalBackupFile">Arquivo de backup para restaurar</label>
-                            <input id="medicalBackupFile" type="file" accept=".json,application/json">
-                            <button type="submit" name="medicalAction" value="restore">Restaurar dados de saúde</button>
-                        </fieldset>
-                    </form>
-                    <p>Apagar os dados de saúde remove os registros deste aparelho. Os arquivos baixados ficam na pasta de downloads.</p>
-                    <button id="medicalEraseBtn" type="button">Apagar dados de saúde</button>
-                    <p id="medicalBackupStatus" role="status"></p>
-                </details>
             </section>
         </div>
 
@@ -870,7 +807,7 @@
                     </details>
                 </section></details>
 <details id="supportDanger" class="support-danger"><summary>Limpar dados deste aparelho</summary><div class="settings-group">
-                    <p>Apaga os dados locais da Jornada de Bia neste navegador, incluindo Saúde e cuidados. Os arquivos de backup já baixados e os dados da conta na nuvem permanecem disponíveis.</p>
+                    <p>Apaga os dados locais da Jornada de Bia neste navegador, incluindo fichas antigas. Os arquivos de backup já baixados e os dados da conta na nuvem permanecem disponíveis.</p>
 
                     <div class="settings-item">
                         <div class="settings-label">
@@ -1066,24 +1003,6 @@
                 </div>
             </div>
         </dialog>
-
-        <!-- ===== MODAL SELETOR DE ALERGIAS ===== -->
-        <div class="selector-modal" id="allergiesModal">
-            <div class="selector-modal-content">
-                <div class="selector-modal-header">
-                    <h4>Selecionar Alergias</h4>
-                    <button class="selector-modal-close" onclick="closeAllergiesModal()" aria-label="Fechar">✕</button>
-                </div>
-                <div class="selector-search">
-                    <input type="text" id="allergiesSearch" placeholder="Buscar alergia..." oninput="filterAllergies()">
-                </div>
-                <div class="selector-list" id="allergiesList"></div>
-                <div class="selector-modal-actions">
-                    <button class="btn-cancel" onclick="closeAllergiesModal()" aria-label="Cancelar">Cancelar</button>
-                    <button class="btn-save" onclick="selectAllergies()" aria-label="Selecionar">Selecionar</button>
-                </div>
-            </div>
-        </div>
 
         <!-- ===== FAB - BOTÃO FLUTUANTE ===== -->
         <div class="quick-contact-fab" id="quickContactFab">

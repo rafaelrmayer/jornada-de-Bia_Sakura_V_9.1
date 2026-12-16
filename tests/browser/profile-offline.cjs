@@ -58,14 +58,14 @@ const assert = require('node:assert/strict');
         await page.evaluate(()=>{window.blocked=false;});
         await page.click('#removeOldData');
         await page.waitForFunction(()=>!localStorage.childProfile);
-        assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.medicalData)),health);
+        assert.equal(await page.evaluate(()=>localStorage.getItem('medicalData')),null);
         assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.guardians)),backup.guardians);
         await page.evaluate(()=>deleteGuardian(guardians[0].id));
         assert.deepEqual(await page.evaluate(()=>guardians.map(g=>g.name)),['Dois']);
         await context.setOffline(true);
         for (const path of ['?origem=teste','index.html?novo=1#inicio','']) {
             assert.equal((await page.goto(site+path)).status(),200);
-            assert.deepEqual(await page.evaluate(()=>[medicalData,guardians[0].phone]),[health,'11900000001']);
+            assert.deepEqual(await page.evaluate(()=>[localStorage.getItem('medicalData'),guardians[0].phone]),[null,'11900000001']);
             assert.equal(await page.evaluate(()=>localStorage.getItem('childProfile')),null);
         }
         await assert.rejects(page.goto(site+'pagina-inexistente'), /ERR_/);

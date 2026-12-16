@@ -6,9 +6,7 @@ await context.addInitScript(()=>{for(const key of ['symbolsData','guardians','sy
 const p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept('senha-ficticia-teste'));
 await p.goto(site);await p.waitForFunction(()=>window.JBCommunication);assert.deepEqual(errors,[]);
 assert.equal(await p.evaluate(()=>localStorage.getItem('symbolHistory')),'{invalid-json');
-await p.evaluate(()=>{setGuardianMode(true);showPage('medical');openAllergiesSelector()});
-assert.equal(await p.locator('#allergiesModal').evaluate(e=>e.classList.contains('active')),true);
-await p.evaluate(()=>setGuardianMode(false));assert.equal(await p.locator('#allergiesModal').evaluate(e=>e.classList.contains('active')),false);assert.equal(await p.locator('#allergiesList').innerText(),'');assert.equal(await p.locator('#healthPlanModal').count(),0);
+assert.equal(await p.locator('#allergiesModal,#page-medical').count(),0);
 // Bloquear e desbloquear não autoriza retomar uma importação iniciada na sessão anterior.
 await p.evaluate(()=>{setGuardianMode(true);window.__saved=localStorage.getItem('symbolsData');BackupService.readAndValidate=()=>new Promise(resolve=>window.__resolveRead=resolve)});
 await p.locator('#importDataInput').setInputFiles({name:'teste.json',mimeType:'application/json',buffer:Buffer.from('{}')});await p.waitForFunction(()=>window.__resolveRead);
@@ -27,5 +25,5 @@ assert.equal(await p.evaluate(()=>localStorage.getItem('symbolHistory')),'[]');
 await p.evaluate(()=>{BackupService.readAndValidate=async()=>({type:'full',data:{symbolsData:[],guardians:[]}});BackupService.export=()=>new Promise(resolve=>window.__resolveExport=resolve);for(const k of ['predictorData','predictivePhraseData','phraseUsage','contextBrainData'])localStorage.setItem(k,'{}');});
 await p.locator('#importDataInput').setInputFiles({name:'teste2.json',mimeType:'application/json',buffer:Buffer.from('{}')});await p.waitForFunction(()=>window.__resolveExport);
 await p.evaluate(()=>{setGuardianMode(false);setGuardianMode(true);window.__resolveExport({data:{}})});await p.waitForTimeout(100);assert.equal(await p.evaluate(()=>localStorage.getItem('symbolsData')===window.__saved),true);
-assert.deepEqual(errors,[]);console.log('PASS: malformed local JSON does not stop app or overwrite originals; allergy dialog closes on lock; imports stop after session changes at both async stages. No production requests.');
+assert.deepEqual(errors,[]);console.log('PASS: malformed local JSON does not stop app or overwrite originals; medical page and allergy dialog absent; imports stop after session changes at both async stages. No production requests.');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

@@ -28,11 +28,10 @@ A aplicação é uma PWA: pode ser instalada em navegadores compatíveis. Após 
 | **Música e atividades** | Desenho, sons, jogos visuais e atividades de exploração. |
 | **Jardim da Bia** | Até cinco expressões em acompanhamento, flores, registros do adulto, contextos, apoio observado e variedade de funções comunicativas. |
 | **Relatório para a fono** | Resumo semanal visual, contagens por expressão, contexto e função, observações e revisão antes de imprimir em PDF ou compartilhar texto. |
-| **Saúde e cuidados** | Nível de suporte e alergias, ambos opcionais e armazenados no aparelho. |
 | **Modo Calmo** | Ambiente e recursos voltados ao conforto sensorial. |
 | **Apoio** | Quatro blocos: Aparência e acessibilidade, Voz, Conta e backup e Família e compartilhamento. |
 
-A navegação principal mantém Saúde e cuidados e Modo Calmo como destinos separados. Cartões, símbolos e frases estão reunidos em Comunicação.
+Cartões, símbolos e frases estão reunidos em Comunicação.
 
 ### Jardim e relatórios
 
@@ -40,7 +39,7 @@ O adulto registra se houve apoio, o contexto e a função comunicativa: pedir, r
 
 As flores representam o acompanhamento, sem ranking ou notas. A consolidação de uma expressão é uma decisão manual com o responsável e a fono, não uma conclusão automática baseada em frequência.
 
-Na revisão do relatório, informações de Saúde e cuidados só são incluídas se o responsável selecionar os campos. Todos começam desmarcados. A prévia permite conferir o conteúdo antes de gerar uma cópia.
+Os relatórios não consultam fichas médicas antigas.
 
 ## Conta Google e compartilhamento
 
@@ -91,8 +90,7 @@ O código e os materiais próprios usam a [PolyForm Noncommercial 1.0.0](LICENSE
 com [aviso de autoria](NOTICE). Pictogramas e demais componentes de terceiros
 mantêm suas condições próprias.
 
-- Não há campos de CPF, endereço ou documentos no formulário de Saúde e cuidados.
-- Saúde permanece no aparelho e exige desbloqueio administrativo para acesso pela interface. Não é enviada à conta nem incluída nos novos backups gerais.
+- A ficha médica foi retirada até a avaliação jurídica. Para conferir e remover dados anteriores, desbloqueie a administração e abra Apoio → Família e compartilhamento → Conferir e remover dados antigos.
 - O importador descarta saúde de backups antigos. Arquivos já exportados anteriormente não são alterados por uma atualização do app.
 - O backup local por arquivo é protegido com senha e criptografia. Essa senha não é o PIN e não é recuperada pelo Google.
 - O banco da conta possui rotina de backup criptografado, separada do backup local. A restauração foi exercitada em ambiente separado; a primeira execução diária agendada foi conferida.
@@ -157,7 +155,7 @@ Arquivos `CHANGELOG_*`, `NOTAS_*` e documentos de versões anteriores registram 
 
 - Conferir permissões de consulta e edição com uma segunda conta real.
 - Repetir o teste de lixeira e restauração na interface simplificada.
-- Conferir Saúde e cuidados e a seleção no relatório após publicar.
+- Verificar ausência da aba médica e dos campos de saúde nos relatórios.
 - Continuar os testes de voz, navegação e acessibilidade em dispositivos reais.
 
 ## Autor

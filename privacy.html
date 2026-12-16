@@ -42,15 +42,13 @@
 
     <h2>O que fica neste aparelho</h2>
     <p>Cartões, frases, preferências, histórico de comunicação e aprendizado local
-        ficam no perfil do navegador. Dados de Saúde e cuidados ficam neste aparelho
-        e o aplicativo pede o PIN administrativo para mostrar ou editar esses dados.
+        ficam no perfil do navegador. A ficha médica foi retirada. Registros antigos podem ser consultados para exclusão após desbloqueio administrativo.
         O PIN protege a interface. Os dados locais do navegador não são criptografados pelo PIN.</p>
     <p>As sugestões locais usam o histórico deste aparelho. Esse histórico não integra
         uma base global de treinamento. Se o dispositivo for compartilhado, proteja o acesso
         ao perfil do navegador.</p>
 
-    <p>A ficha não pede nome nem foto da criança. Os únicos campos são nível de suporte e alergias.
-        Ambos são opcionais e podem revelar dados sensíveis de saúde. Os contatos de apoio guardam
+    <p>O aplicativo não solicita nível de suporte nem alergias em uma ficha. Os contatos de apoio guardam
         uma referência, telefone, indicação de contato principal e identificador local. Mesmo uma frase, uma rotina ou um registro de
         emoção pode revelar informações sobre saúde. Use apenas o necessário e proteja o aparelho
         com bloqueio de tela. Em aparelhos compartilhados, prefira um perfil de navegador separado.</p>
@@ -62,7 +60,7 @@
         Arquivos já exportados continuam intactos.</p>
     <p>O histórico mantém até 50 mensagens salvas e o registro de emoções, até 30 entradas.
         Ao atingir esses limites, novos registros substituem os mais antigos. Esses limites
-        não são prazos em dias. Contatos e ficha de saúde podem permanecer no navegador
+        não são prazos em dias. Contatos e fichas antigas podem permanecer no navegador
         até serem alterados ou apagados. O navegador também pode remover dados locais.</p>
 
     <h2>Memória de frases e sugestões</h2>
@@ -104,7 +102,7 @@
         A API é hospedada no Render e os dados da conta são armazenados em PostgreSQL no Neon.</p>
     <p>Ao escolher guardar frases na conta, frases e categorias são enviadas à API.
         Cartões e categorias da família podem ser compartilhados com pessoas convidadas,
-        de acordo com a permissão concedida. Saúde e cuidados, Jardim e relatórios ficam fora
+        de acordo com a permissão concedida. Fichas antigas, Jardim e relatórios ficam fora
         desse compartilhamento. Revogar um convite ou acesso não apaga cópias já recebidas.</p>
 
     <h2>Outros serviços online</h2>
@@ -121,7 +119,7 @@
             e o último cartão escolhido no próprio painel de demonstração ao pedir sugestões externas.</li>
         <li>Ao abrir o WhatsApp, o serviço pode receber o telefone do destinatário e o texto
             preparado antes de você confirmar o envio. Esse texto pode incluir os cartões escolhidos
-            ou informações de saúde selecionadas para um relatório. O SOS usa um pedido de ajuda sem incluir o nome da criança.
+            ou o texto de um relatório. O SOS usa um pedido de ajuda sem incluir o nome da criança.
             Confira o destinatário e compartilhe apenas o necessário.</li>
         <li>A hospedagem e os serviços
             acessados podem receber IP e informações técnicas da requisição. A fonte Nunito é fornecida pelo próprio aplicativo.</li>
@@ -133,9 +131,7 @@
         do aplicativo neste perfil. Limpar os dados do site no navegador também pode
         removê-los. Dados da conta, arquivos já baixados e cópias compartilhadas são separados.</p>
     <p>Os backups atuais por arquivo são protegidos por senha. A exportação geral
-        deixa Saúde e cuidados de fora. Existe um backup de saúde separado, também
-        protegido por senha. Relatórios são gerados no aparelho e podem incluir campos
-        de saúde que a pessoa responsável selecionar na prévia. Proteja e apague
+        exclui fichas antigas. A importação e a exportação de fichas foram desativadas. Relatórios não recuperam dados dessas fichas. Proteja e apague
         separadamente os relatórios e arquivos que baixar.</p>
 
     <h2 id="direitos">Seus direitos e contato privado</h2>
