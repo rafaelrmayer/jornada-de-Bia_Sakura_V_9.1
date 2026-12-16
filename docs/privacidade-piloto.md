@@ -52,3 +52,27 @@ O benefício esperado é permitir expressão e autonomia. O maior dano previsív
 - [Enunciado da ANPD sobre crianças e adolescentes](https://www.gov.br/anpd/pt-br/assuntos/noticias/anpd-divulga-enunciado-sobre-o-tratamento-de-dados-pessoais-de-criancas-e-adolescentes)
 - [ANPD — comunicação de incidentes](https://www.gov.br/anpd/pt-br/assuntos/incidente-de-seguranca)
 - [Lei nº 15.211/2025 — Estatuto Digital da Criança e do Adolescente](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15211.htm)
+
+## Evidências para decidir sobre a voz conectada
+
+O piloto estático restringe conexões à própria origem. A versão completa mantém a Francisca opcional. A confirmação na tela é uma escolha técnica e não comprova autorização legal. A opção local deve continuar disponível sem adesão ao serviço externo.
+
+| Verificação | Evidência ou pendência |
+|---|---|
+| Dados enviados pelo navegador | POST para `https://servi-o-edge-tts.onrender.com/api/tts` com texto, voz, velocidade e tom. A conexão expõe metadados como IP e origem. Sem cookies, referência da página ou redirecionamento permitido pelo cliente. |
+| Retenção no aplicativo | Até 16 frases e áudios em memória por aba. Limpeza ao trocar para voz local, bloquear administração ou sair da página. O cache offline só grava a lista estática da instalação. |
+| Testes reproduzíveis | Executar `tests/browser/voice-privacy.cjs` na versão completa com interceptação e `tests/browser/pilot-privacy.cjs` no pacote estático. Testar apenas conteúdo inventado. |
+| Antes de permitir textos reais | Rafael deve documentar quem opera a API e os serviços seguintes, regiões de processamento, contratos, acesso a logs e conteúdo, retenção, exclusão, eventual uso para treino e mecanismo de transferência internacional quando aplicável. Validar com assessoria a base legal por finalidade, melhor interesse, dados sensíveis e aplicação do ECA Digital. |
+| Retirada da escolha | Interromper novos envios e orientar como solicitar exclusão de conteúdo já enviado. Validar o procedimento com o operador antes da liberação. |
+
+As verificações do navegador não comprovam o comportamento interno do fornecedor. Registrar decisões e comprovantes em ambiente restrito, sem inserir frases reais no repositório.
+
+## Troca de aparelho sem conta
+
+A distribuição estática omite as telas e os scripts de Google, convites e sincronização. A versão completa conserva as integrações para avaliação separada. Esta alteração não apaga dados anteriores de provedores. Antes de reativar a conta, avaliar os fluxos de login e sincronização separadamente, inclusive escopos, destinatários, retenção, transferência internacional, exclusão e revogação.
+
+O responsável pode exportar apenas aprendizado em arquivo AES-GCM com senha própria. A finalidade é dar continuidade ao uso pela mesma pessoa. Frases, contextos, horários e avanços podem revelar informações sensíveis. A opção não transporta os cartões personalizados, portanto algumas sugestões podem depender de cartões ausentes no destino. O backup completo inclui também contatos e mensagens. Ambos incluem as tentativas das sete atividades a partir desta versão. Cópias mais antigas não recuperam tentativas que não foram exportadas.
+
+Usar dispositivos protegidos, conferir se a pasta de downloads está sincronizada e preferir transferência direta por cabo. Não compartilhar a senha junto com o arquivo. A importação substitui os conjuntos presentes no arquivo e mantém os demais. A cópia de segurança anterior deve ser conferida antes da confirmação. Excluir cópias de transporte após a verificação. A exclusão dentro do aplicativo não alcança arquivos externos.
+
+Teste com dados fictícios em dois perfis independentes do Chromium em tests/browser/learning-transfer.cjs. Pendente a validação de transferência em aparelhos físicos e com leitor de tela.

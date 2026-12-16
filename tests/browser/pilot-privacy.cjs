@@ -14,6 +14,12 @@ const assert = require('node:assert/strict');
     const page = await context.newPage();
     await page.goto(site.href);
     await page.waitForFunction(() => navigator.serviceWorker.controller);
+    assert.equal(await page.locator('#childName,#page-medical,[data-page=medical]').count(),0);
+    assert.equal(await page.evaluate(async()=>{
+      const url = new URL('privacy.html?teste=ficticio',location.href);
+      if (!(await fetch(url)).ok) throw Error('Falha ao carregar política');
+      return Boolean(await caches.match(url));
+    }),false);
     assert.equal(await page.locator('#voiceSelect').getAttribute('data-local-only'), 'true');
     assert.equal(await page.locator('#voiceSelect option[value="edge-francisca"]').count(),0);
     await page.evaluate(async () => {

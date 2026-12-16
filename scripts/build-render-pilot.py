@@ -15,6 +15,8 @@ def build():
     policy = (
         '    <meta http-equiv="Content-Security-Policy" '
         'content="connect-src \'self\'; script-src \'self\' \'unsafe-inline\'; '
+        'img-src \'self\' data: blob:; media-src \'self\' blob: data:; font-src \'self\' data:; '
+        'style-src \'self\' \'unsafe-inline\'; object-src \'none\'; '
         'frame-src \'none\'; form-action \'self\'; base-uri \'self\'">\n'
         '    <meta name="robots" content="noindex, nofollow">\n'
         '    <style>\n'
@@ -44,12 +46,33 @@ def build():
         "O piloto usa apenas vozes locais disponíveis neste aparelho.",
     )
 
+    # O pacote público não carrega login, convites ou sincronização.
+    for start, end in [
+        ('<section class="settings-group data-account" aria-labelledby="dataAccountTitle">', '<div class="settings-group backup-section'),
+        ('<div class="data-account support-sharing">', '<details class="support-option admin-protected" hidden><summary>Biometria'),
+    ]:
+        left = html.index(start)
+        right = html.index(end, left)
+        html = html[:left] + ('</div>' if 'support-sharing' in start else '') + html[right:]
+    html = html.replace('Conta e backup', 'Backup e troca de aparelho').replace('Contatos de apoio, PIN e convites.', 'Contatos de apoio e PIN.')
+    html = html.replace('Guardar frases e recuperar cópias.', 'Desbloqueie a administração para transferir o aprendizado.')
+    offline = (ROOT / "sw.js").read_text(encoding="utf-8")
+    account_modules = ('google-access', 'data-api-client', 'data-account')
+    for module in account_modules:
+        html = html.replace(f'<script src="js/{module}.js"></script>', '')
+        offline = offline.replace(f"'./js/{module}.js', ", '')
+    if 'dataAccountTitle">' in html or 'dataSharingConnect' in html:
+        raise RuntimeError("Revisar remoção da conta no piloto.")
+
     OUTPUT.mkdir(exist_ok=True)
     (OUTPUT / "index.html").write_text(html, encoding="utf-8")
     for name in FILES:
         shutil.copy2(ROOT / name, OUTPUT / name)
+    (OUTPUT / "sw.js").write_text(offline, encoding="utf-8")
     for name in DIRECTORIES:
         shutil.copytree(ROOT / name, OUTPUT / name, dirs_exist_ok=True)
+    for module in account_modules:
+        (OUTPUT / "js" / f"{module}.js").unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

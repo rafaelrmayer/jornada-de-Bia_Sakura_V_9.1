@@ -50,15 +50,16 @@
   window.BackupService = {
     minimalContact,
     async export(data, opts={}) {
-      const clean = opts.configurationOnly ? Object.fromEntries(Object.entries(data).filter(([k])=>CONFIG_KEYS.has(k))) : minimizeGeneral(data);
-      const payload = { app:'A Jornada de Bia', appVersion:'31.1.0', backupVersion:BACKUP_VERSION, type:opts.configurationOnly?'configuration':'full', exportedAt:new Date().toISOString(), data:clean };
+      const clean = opts.learningOnly ? data : opts.configurationOnly ? Object.fromEntries(Object.entries(data).filter(([k])=>CONFIG_KEYS.has(k))) : minimizeGeneral(data);
+      const payload = { app:'A Jornada de Bia', appVersion:'31.1.0', backupVersion:BACKUP_VERSION, type:opts.learningOnly?'learning':opts.configurationOnly?'configuration':'full', exportedAt:new Date().toISOString(), data:clean };
       payload.integrity = await digest(JSON.stringify(payload));
       if (typeof opts.password !== 'string' || opts.password.length < 8) throw new Error('Backup protegido exige uma senha com pelo menos 8 caracteres');
-      if(!opts.configurationOnly)validateData(clean);
+      if(opts.learningOnly)JornadaModuleData.validateLearning(clean);
+      else if(!opts.configurationOnly)validateData(clean);
       checkPayload(payload);
       const text=JSON.stringify(await BackupCrypto.encrypt(payload, opts.password),null,2);
       checkSize(text.length,MAX_ENCRYPTED_BYTES);
-      const suffix=opts.preImport?'pre-import':(opts.configurationOnly?'config':'completo');
+      const suffix=opts.learningOnly?'aprendizado':opts.preImport?'pre-import':(opts.configurationOnly?'config':'completo');
       if(opts.canDownload&&!opts.canDownload())return null;
       download(text, `jornada-bia-backup-${suffix}-${new Date().toISOString().slice(0,10)}.json`);
       return payload;
@@ -67,6 +68,7 @@
       checkSize(file.size,MAX_ENCRYPTED_BYTES);
       const text=await file.text(); checkSize(text.length,MAX_ENCRYPTED_BYTES);
       let p=JSON.parse(text);
+      const protectedFile=p.encrypted===true;
       if(p.encrypted){
         if(!window.BackupCrypto) throw new Error('Módulo de criptografia indisponível');
         const password=prompt('Digite a senha deste backup:');
@@ -75,11 +77,16 @@
         checkPayload(p);
       } else checkSize(file.size);
       if (!p || typeof p!=='object' || !p.data) throw new Error('Formato inválido');
-      if (!['full','configuration'].includes(p.type || 'full')) throw new Error('Tipo de backup inválido');
+      if (!['full','configuration','learning'].includes(p.type || 'full')) throw new Error('Tipo de backup inválido');
       if (p.backupVersion && p.backupVersion > BACKUP_VERSION) throw new Error('Versão de backup não suportada');
       if (p.integrity) {
         const copy={...p}; delete copy.integrity;
         if (await digest(JSON.stringify(copy)) !== p.integrity) throw new Error('Integridade inválida');
+      }
+      if(p.type==='learning'){
+        if(!protectedFile || p.app!=='A Jornada de Bia' || !p.integrity)throw new Error('Aprendizado exige arquivo protegido');
+        JornadaModuleData.validateLearning(p.data);
+        return p;
       }
       if (p.type === 'configuration') {
         if (!Array.isArray(p.data.symbolsData)) throw new Error('Configuração inválida');

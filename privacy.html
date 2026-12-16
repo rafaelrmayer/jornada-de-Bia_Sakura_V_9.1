@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
+    <meta name="referrer" content="no-referrer">
     <meta charset="utf-8">
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -83,7 +84,7 @@
         até 350 respostas para os sete exercícios. Só a primeira resposta de cada rodada
         sem ajuda entra no histórico. Você pode escolher praticar sem salvar. Dicas, pausas
         e rodadas interrompidas também ficam fora do registro. Os resultados servem para
-        sugerir revisões da atividade e ficam fora do backup de comunicação.</p>
+        sugerir revisões da atividade e entram no backup completo e no de aprendizado.</p>
     <p>O Assistente guarda até 200 testes manuais dos modelos, com ambiente, período,
         previsões e frase escolhida. Bloquear a administração encerra o teste pendente.
         Os testes concluídos e os padrões de frases podem constar no backup completo.
@@ -111,9 +112,12 @@
             Se nenhuma estiver disponível, confira a instalação de uma voz no aparelho.
             Nas versões com Francisca Neural, a pessoa responsável pode ativá-la após
             desbloquear a administração e confirmar o aviso. O serviço Edge TTS recebe
-            o texto solicitado, inclusive em leituras automáticas. Evite informações pessoais
-            ou de saúde. Para interromper os próximos envios, escolha a voz local ou recarregue
-            a página. A ativação online não é restaurada por backup.</li>
+            o texto solicitado, inclusive em leituras automáticas, o identificador da voz, a velocidade e o tom.
+            A API hospedada no Render pode ver o IP da conexão. Use apenas frases fictícias.
+            Até 16 áudios e suas frases ficam temporariamente na memória da aba para evitar reenvios.
+            Escolher uma voz local, bloquear a administração ou sair da página encerra a ativação e limpa essa memória.
+            Isso não apaga o que já chegou ao serviço. A retenção pelo fornecedor ainda está em avaliação.
+            A ativação online não é restaurada por backup.</li>
         <li>Buscar imagens no ARASAAC envia o termo digitado. Use palavras genéricas, como “água”.</li>
         <li>Se estiver configurado, o laboratório administrativo pode enviar o período do dia
             e o último cartão escolhido no próprio painel de demonstração ao pedir sugestões externas.</li>
@@ -130,6 +134,17 @@
     <p>Em <strong>Apoio</strong>, a opção de apagar os dados locais remove os registros
         do aplicativo neste perfil. Limpar os dados do site no navegador também pode
         removê-los. Dados da conta, arquivos já baixados e cópias compartilhadas são separados.</p>
+    <h3>Trocar de aparelho sem conta</h3>
+    <p>Em Apoio, desbloqueie a administração e abra a área de backup. A opção
+        <strong>Exportar só aprendizado</strong> salva um arquivo criptografado com frases e padrões aprendidos,
+        contagens, preferências de sugestões, respostas dos exercícios e progresso das palavras do Jardim.
+        Esses registros podem identificar a pessoa. A cópia não leva contatos, PIN, cartões personalizados,
+        lista de mensagens, emoções nem anotações livres do Jardim.</p>
+    <p>Transfira o arquivo diretamente, por exemplo por cabo. No aparelho da mesma pessoa, escolha
+        <strong>Importar backup</strong>. Os conjuntos incluídos substituem os correspondentes, sem combinar históricos.
+        Se já houver aprendizado, o aplicativo oferece uma cópia de segurança antes da troca.
+        Confira a restauração antes de apagar o original. A senha não pode ser recuperada.
+        Proteja o arquivo e apague as cópias desnecessárias nos dois aparelhos.</p>
     <p>Os backups atuais por arquivo são protegidos por senha. A exportação geral
         exclui fichas antigas. A importação e a exportação de fichas foram desativadas. Relatórios não recuperam dados dessas fichas. Proteja e apague
         separadamente os relatórios e arquivos que baixar.</p>

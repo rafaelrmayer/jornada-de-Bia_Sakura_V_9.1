@@ -1402,7 +1402,7 @@
                 if (!blob) {
                     edgeVoiceStatus('Francisca Neural · preparando a voz…', true);
                     const response = await fetch(EDGE_TTS_URL, {
-                        method: 'POST', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
+                        method: 'POST', credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer',
                         headers: { 'Content-Type': 'application/json', 'Accept': 'audio/mpeg' },
                         body: JSON.stringify({ text: phrase, voice: 'pt-BR-FranciscaNeural', rate: -8, pitch: 0 }),
                         signal: controller.signal
@@ -1503,6 +1503,7 @@
             if (!phrase) return;
             document.dispatchEvent(new Event('bia:speech-starting'));
             if (!preview) document.dispatchEvent(new CustomEvent('bia:communication-activated', {detail:{text:phrase}}));
+            if (onlineVoiceEnabled && (!guardianUnlocked || !SecurityService.isUnlocked())) endOnlineVoice();
             if (voiceSelect.value === 'edge-francisca' && onlineVoiceEnabled && voiceSelect.dataset.localOnly !== 'true') {
                 speakWithEdgeTTS(phrase, preview);
                 return;
@@ -2358,14 +2359,14 @@
             const selected = voiceSelect.value;
             if (selected === 'edge-francisca') {
                 if (voiceSelect.dataset.localOnly === 'true' || !requireAdminAccess() ||
-                    !confirm('Ativar Francisca nesta aba? Cada texto lido, inclusive na fala automática, pode ser enviado pela internet ao serviço de voz. Evite dados pessoais e de saúde. Para parar, escolha uma voz local ou recarregue a página.')) {
+                    !confirm('Ativar Francisca até bloquear a administração ou sair da página? A API Edge TTS hospedada no Render receberá o texto de cada leitura, inclusive automática, e poderá ver seu IP. Use textos fictícios. Para parar antes, selecione uma voz local. Cancelar mantém a voz local.')) {
                     loadVoices();
                     return;
                 }
                 onlineVoiceEnabled = true;
             } else {
-                onlineVoiceEnabled = false;
-                edgeAudioCache.clear();
+                endOnlineVoice();
+                voiceSelect.value = selected;
                 StorageService.setItem('selectedVoice', selected);
             }
             currentVoice = selected;
@@ -2702,6 +2703,17 @@
             try {
                 const password = prompt('Crie uma senha para proteger este backup (mínimo 8 caracteres):');
                 if(password === null) return;
+                if(options.learningOnly){
+                    const learning = JornadaModuleData.learningSnapshot(localStorage);
+                    if(!Object.keys(learning.model).length && !Object.keys(learning.progress).length){
+                        showToast('Ainda não há aprendizado salvo para transferir.');
+                        return;
+                    }
+                    if(await BackupService.export(learning,{learningOnly:true,password,canDownload:canContinue})){
+                        document.getElementById('backupLocalStatus').textContent='Arquivo de aprendizado gerado. Guarde a senha separadamente.';
+                    }
+                    return;
+                }
                 const payload = collectBackupData();
                 const canDownload = () => canContinue() && (options.configurationOnly || checkBackupHistory(payload));
                 if (!await BackupService.export(payload, {configurationOnly: !!options.configurationOnly, password, canDownload})) return;
@@ -2722,6 +2734,34 @@
             try {
                 const p=await BackupService.readAndValidate(file);
                 if(!canContinue())return;
+                if(p.type==='learning'){
+                    const current=()=>JSON.stringify(JornadaModuleData.learningSnapshot(localStorage));
+                    const before=current();
+                    if(!confirm('Importar o aprendizado desta mesma pessoa? Os conjuntos presentes no arquivo substituem os correspondentes neste aparelho. Os demais dados ficam como estão. Não há fusão.'))return;
+                    const prior=JSON.parse(before);
+                    if(Object.keys(prior.model).length || Object.keys(prior.progress).length){
+                        const password=prompt('Crie uma senha de pelo menos 8 caracteres para salvar o aprendizado atual antes de substituir:');
+                        if(password===null || !canContinue())return;
+                        if(!await BackupService.export(prior,{learningOnly:true,password,canDownload:canContinue}))return;
+                        if(!canContinue() || !confirm('Confira se a cópia do aprendizado atual foi salva em Downloads. Continuar e substituir os conjuntos importados?'))return;
+                    }
+                    const restored=await withHistoryLock(()=>{
+                        if(!canContinue())return false;
+                        if(current()!==before)throw new Error('Aprendizado alterado durante a transferência');
+                        JornadaModuleData.validateLearning(p.data);
+                        const progress={...p.data.progress};
+                        if(progress.jb_word_goals_v2){
+                            const raw=localStorage.getItem('jb_word_goals_v2')??localStorage.getItem('jb_word_goals_v1');
+                            const state=raw===null?JBWordPractice.empty():JBWordPractice.normalize(JSON.parse(raw));
+                            state.goals=JBWordPractice.normalize(JSON.parse(progress.jb_word_goals_v2)).goals;
+                            progress.jb_word_goals_v2=JSON.stringify(state);
+                        }
+                        StorageService.restoreBackup(p.data.model,progress);
+                        return true;
+                    });
+                    if(restored)location.reload();
+                    return;
+                }
                 const preImportPassword = prompt('Crie uma senha para o backup de segurança antes da importação (mínimo 8 caracteres):');
                 if (preImportPassword === null) { showToast('Importação cancelada'); return; }
                 if (preImportPassword.length < 8) { showToast('A senha deve ter pelo menos 8 caracteres'); return; }
@@ -2879,7 +2919,20 @@
         });
         document.addEventListener('visibilitychange', () => { if (document.hidden) closeOldData(); });
 
+        function endOnlineVoice() {
+            if (!onlineVoiceEnabled) return;
+            onlineVoiceEnabled = false;
+            stopCurrentSpeech();
+            edgeAudioCache.clear();
+            loadVoices();
+            updateVoiceQuality();
+            const notice = document.getElementById('biaVoiceNotice');
+            if (notice) notice.hidden = true;
+        }
+        window.addEventListener('pagehide', endOnlineVoice);
+
         function setGuardianMode(unlocked) {
+            if (!unlocked) endOnlineVoice();
             if(guardianUnlocked!==unlocked)guardianAccessRevision++;
             guardianUnlocked = unlocked;
             if (!unlocked) closeOldData();
@@ -3111,6 +3164,7 @@
         document.getElementById('aiLikeBtn')?.addEventListener('click',()=>rateAI('like'));
         document.getElementById('aiDislikeBtn')?.addEventListener('click',()=>rateAI('dislike'));
         document.getElementById('exportDataBtn')?.addEventListener('click',exportBackup);
+        document.getElementById('exportLearningBtn')?.addEventListener('click',()=>exportBackup({learningOnly:true}));
         document.getElementById('exportConfigBtn')?.addEventListener('click',()=>exportBackup({configurationOnly:true}));
         document.getElementById('importDataBtn')?.addEventListener('click',()=>document.getElementById('importDataInput')?.click());
         document.getElementById('importDataInput')?.addEventListener('change',importBackupFile);
