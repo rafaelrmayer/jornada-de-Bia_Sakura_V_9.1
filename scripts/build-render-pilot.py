@@ -26,9 +26,9 @@ def build():
         '    </style>\n'
     )
     notice = (
-        '\n        <details class="bia-pilot-notice"><summary>Versão de testes — use dados fictícios</summary>'
-        '<p>Conta Google e voz online desativadas. O WhatsApp pode receber o texto ao abrir. '
-        '<a href="privacy.html">Privacidade e contato</a></p></details>'
+        '\n        <p class="settings-group">Versão de testes. Use dados fictícios. '
+        'Conta Google e voz online desativadas. O WhatsApp pode receber o texto ao abrir. '
+        '<a href="privacy.html">Privacidade e contato</a></p>'
     )
     head = '    <meta charset="UTF-8">\n'
     main = '<main class="main-content" id="mainContent" tabindex="-1">'
