@@ -53,3 +53,26 @@ test('backup geral ignora perfil e limita contatos, inclusive em arquivos antigo
  const loaded=await service.readAndValidate(file);
  assert.deepEqual(JSON.parse(JSON.stringify(loaded.data)),{symbolsData:[],guardians:[contact]});
 });
+
+test('aprendizado protegido rejeita formatos antigos, texto, dados extras e frequências exatas fora das faixas',()=>{
+ const {api}=env();
+ const key='jornadaBia:cardPracticeBkt:v1:water';
+ const safe={model:{agua:5},progress:{[key]:[true,false]}};
+ api.validateLearning(safe);
+ for(const data of [
+   {...safe,name:'Ana'}, {...safe,progress:{[key]:['Ana']}},
+   {...safe,progress:{[key]:Array(51).fill(true)}},
+   {...safe,progress:{jb_word_goals_v2:'{}'}},
+   ...[{agua:7},{agua:'5'},{'agua|medico':1},{'board-quero|Ana':1},{phraseUsage:'{}'},{predictorData:'{}'}].map(model=>({...safe,model}))
+ ])assert.throws(()=>api.validateLearning(data));
+});
+
+test('aprendizado não exporta apenas textos ou cartões privados e não preenche cartão renomeado',()=>{
+ const cards=[{id:'agua',category:'comer',label:'Beber água',emoji:'🥤'}];
+ const {api,storage}=env({symbolsData:JSON.stringify([{...cards[0],label:'Ana'}]),symbolUsage:'{"agua":15}',phraseUsage:'{"Ana":20}'});
+ const empty=api.learningSnapshot(storage,cards);
+ assert.equal(Object.keys(empty.model).length,0);
+ assert.throws(()=>api.validateLearning(empty));
+ const writes=api.learningWrites(storage,cards,{model:{agua:10},progress:{}});
+ assert.equal(Object.keys(writes.values).length,0);
+});
