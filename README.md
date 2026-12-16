@@ -15,7 +15,7 @@ O aplicativo respeita diferentes formas de comunicação, incluindo símbolos, f
 1. Abra o aplicativo e explore **Comunicação**. As funções locais não exigem conta Google.
 2. Personalize frases, categorias, símbolos e preferências conforme as necessidades da pessoa.
 3. Em **Apoio**, ajuste aparência, acessibilidade e voz. A administração utiliza um PIN local.
-4. Se desejar guardar e trazer frases entre aparelhos, conecte sua conta Google em **Apoio → Conta e backup**.
+4. Para trocar de aparelho sem conta, desbloqueie a administração e abra **Apoio → Backup e troca de aparelho → Exportar só aprendizado** no piloto. Transfira o arquivo por cabo e escolha **Importar backup** no destino. A senha é indispensável. Os conjuntos importados substituem os correspondentes. Para levar também cartões personalizados e mensagens, use a cópia completa, que inclui contatos.
 
 A aplicação é uma PWA: pode ser instalada em navegadores compatíveis. Após o carregamento e cache dos recursos, as funções locais podem ser usadas offline. A disponibilidade da voz offline depende das vozes instaladas no dispositivo. Conta online e serviços externos exigem conexão.
 

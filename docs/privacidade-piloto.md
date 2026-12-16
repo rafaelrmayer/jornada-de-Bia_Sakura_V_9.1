@@ -66,3 +66,13 @@ O piloto estático restringe conexões à própria origem. A versão completa ma
 | Retirada da escolha | Interromper novos envios e orientar como solicitar exclusão de conteúdo já enviado. Validar o procedimento com o operador antes da liberação. |
 
 As verificações do navegador não comprovam o comportamento interno do fornecedor. Registrar decisões e comprovantes em ambiente restrito, sem inserir frases reais no repositório.
+
+## Troca de aparelho sem conta
+
+A distribuição estática omite as telas e os scripts de Google, convites e sincronização. A versão completa conserva as integrações para avaliação separada. Esta alteração não apaga dados anteriores de provedores. Antes de reativar a conta, avaliar os fluxos de login e sincronização separadamente, inclusive escopos, destinatários, retenção, transferência internacional, exclusão e revogação.
+
+O responsável pode exportar apenas aprendizado em arquivo AES-GCM com senha própria. A finalidade é dar continuidade ao uso pela mesma pessoa. Frases, contextos, horários e avanços podem revelar informações sensíveis. A opção não transporta os cartões personalizados, portanto algumas sugestões podem depender de cartões ausentes no destino. O backup completo inclui também contatos e mensagens. Ambos incluem as tentativas das sete atividades a partir desta versão. Cópias mais antigas não recuperam tentativas que não foram exportadas.
+
+Usar dispositivos protegidos, conferir se a pasta de downloads está sincronizada e preferir transferência direta por cabo. Não compartilhar a senha junto com o arquivo. A importação substitui os conjuntos presentes no arquivo e mantém os demais. A cópia de segurança anterior deve ser conferida antes da confirmação. Excluir cópias de transporte após a verificação. A exclusão dentro do aplicativo não alcança arquivos externos.
+
+Teste com dados fictícios em dois perfis independentes do Chromium em tests/browser/learning-transfer.cjs. Pendente a validação de transferência em aparelhos físicos e com leitor de tela.
