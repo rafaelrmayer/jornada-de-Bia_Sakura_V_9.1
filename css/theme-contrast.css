@@ -57,3 +57,87 @@ html:root:is(.bia-a11y-contrast,.bia-high-contrast) #page-my-communication :is(.
 html:root[data-theme^="dark"] body > header .logo-container::before {
   color:var(--friendly-ink)!important;-webkit-text-fill-color:var(--friendly-ink)!important;
 }
+
+/* Sakura claro: marfim e branco como base; rosa apenas como destaque.
+   Não interfere nas outras paletas nem nas preferências de alto contraste. */
+html:root:is(:not([data-theme]),[data-theme="pink"]):not(.bia-a11y-contrast,.bia-high-contrast) {
+  --page-background:#FAF8F5!important;
+  --primary:#FAF8F5;--primary-dark:#EFEAE5;--secondary:#EBD4DA;
+  --accent:#986174;--accent-dark:#79485B;--accent-gradient:linear-gradient(135deg,#986174,#79485B);
+  --text:#343238;--text-light:#665D64;--white:#FFFFFF;
+  --card-bg:#FFFFFF;--input-bg:#FFFFFF;--surface-bg:#FAF8F5;--text-color:#343238;--border-color:#CDBDC1;
+  --ui-surface:#FFFFFF;--ui-surface-soft:#F6F1EF;--ui-border:#CDBDC1;--ui-heading:#79485B;--ui-card-text:#343238;
+  --calm-bg:#FAF8F5;--calm-surface:#FFFFFF;--calm-panel:#FFFFFF;--calm-ink:#343238;
+  --calm-muted:#665D64;--calm-stroke:#CDBDC1;--calm-accent:#986174;--calm-a:#F6F1EF;
+  --friendly-background:#FAF8F5;--friendly-header:#FFFFFF;--friendly-paper:#FFFFFF;--friendly-soft:#FAF8F5;
+  --friendly-ink:#343238;--friendly-muted:#665D64;--friendly-line:#CDBDC1;--friendly-petal:#EBD4DA;--friendly-selected:#EBD4DA;
+  --sakura-panel:#FFFFFF;--sakura-ink:#343238;--sakura-muted:#665D64;--sakura-control:#F6F1EF;--sakura-nav:#FFFFFF;
+  --sakura-access-ink:#343238;--sakura-access-action:#79485B;
+  --bia-home-card:#FFFFFF;--bia-home-ink:#343238;--bia-home-border:#CDBDC1;
+  background:#FAF8F5!important;
+}
+html:root:is(:not([data-theme]),[data-theme="pink"]):not(.bia-a11y-contrast,.bia-high-contrast) body,
+html:root:is(:not([data-theme]),[data-theme="pink"]):not(.bia-a11y-contrast,.bia-high-contrast) body:has(#page-home.active) {
+  background:#FAF8F5!important;
+}
+html:root:is(:not([data-theme]),[data-theme="pink"]):not(.bia-a11y-contrast,.bia-high-contrast) body :is(header[role="banner"],.sakura-board-hero) {
+  --friendly-paper:#FFFFFF;--friendly-soft:#FAF8F5;--friendly-ink:#343238;
+  --friendly-muted:#665D64;--friendly-line:#CDBDC1;--friendly-petal:#EBD4DA;
+}
+html:root:is(:not([data-theme]),[data-theme="pink"]):not(.bia-a11y-contrast,.bia-high-contrast) body .sakura-board {
+  --board-accent:#79485B;
+}
+html:root:is(:not([data-theme]),[data-theme="pink"]):not(.bia-a11y-contrast,.bia-high-contrast) body .sakura-board-hero {
+  background:linear-gradient(110deg,#FFFFFF,#FAF8F5 65%,#F6EBEE)!important;
+}
+html:root:is(:not([data-theme]),[data-theme="pink"]):not(.bia-a11y-contrast,.bia-high-contrast) #page-settings .calm-appearance-settings button.sakura-color-dot[data-sakura-color="pink"] {
+  background:#EBD4DA!important;
+}
+
+/* Comunicação: hierarquia, espaçamento e largura; sem alterar cartões ou ações. */
+html body #page-my-communication {
+  width:100%!important;max-width:1050px;margin:0 auto!important;min-width:0;
+}
+html body #page-my-communication > .sakura-page-banner {margin-bottom:20px;}
+html body #page-my-communication > .my-comm-panel {
+  min-width:0;
+  padding:clamp(14px,3vw,24px)!important;
+  margin:0 0 18px!important;
+}
+html body #page-my-communication .my-comm-panel > .section-header {
+  margin-bottom:14px;
+}
+html body #page-my-communication .my-comm-panel :is(h3,h4) {
+  line-height:1.35;
+}
+html body #page-my-communication #pictogramBoard h4 {
+  margin:22px 0 6px;
+}
+html body #page-my-communication .my-comm-helper {
+  margin:6px 0;
+  line-height:1.5;
+}
+html body #page-my-communication #pictogramBoard > p {
+  margin-block:8px;
+  line-height:1.5;
+}
+html body #page-my-communication #pictogramBoard > .pictogram-credit {
+  font-size:.85rem;
+  overflow-wrap:anywhere;
+}
+html body #page-my-communication .my-comm-inline-form input {
+  flex:1 1 14rem;min-width:0;width:auto;
+}
+html body #page-my-communication .my-comm-actions button {
+  min-width:44px;min-height:48px;
+}
+html body #page-my-communication #pictogramBoard .pictogram-actions button {
+  flex:1 1 10rem;
+  white-space:normal;
+}
+@media(max-width:540px) {
+  html body #page-my-communication #pictogramBoard .pictogram-actions button {flex-basis:42%;}
+  html body #page-my-communication .my-comm-panel > .section-header {align-items:flex-start!important;}
+  html body #page-my-communication .my-comm-form-actions {width:100%;}
+  html body #page-my-communication .my-comm-form-actions button {flex:1 1 8rem;}
+}
