@@ -53,7 +53,9 @@ def build():
     ]:
         left = html.index(start)
         right = html.index(end, left)
-        html = html[:left] + ('</div>' if 'support-sharing' in start else '') + html[right:]
+        # O intervalo já inclui todos os fechamentos da seção removida.
+        # Não fechar o contêiner de Apoio, que contém as opções finais.
+        html = html[:left] + html[right:]
     html = html.replace('Conta e backup', 'Backup e troca de aparelho').replace('Contatos de apoio, PIN e convites.', 'Contatos de apoio e PIN.')
     html = html.replace('Guardar frases e recuperar cópias.', 'Desbloqueie a administração para transferir o aprendizado.')
     offline = (ROOT / "sw.js").read_text(encoding="utf-8")
