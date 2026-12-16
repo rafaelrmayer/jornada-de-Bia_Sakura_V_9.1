@@ -36,11 +36,6 @@ html:root[data-theme^="dark"] .sakura-board-pictogram {color:#202020!important;-
 html:root[data-theme^="dark"] :is(input,textarea)::placeholder {color:var(--friendly-muted)!important;opacity:1;}
 /* O relatório mantém suas próprias cores de papel e texto. */
 html:root[data-theme^="dark"] :is(.wg-report,#wgPrintReport) {color-scheme:light;}
-html:root:is(.bia-a11y-contrast,.bia-high-contrast) {
-  --friendly-paper:#000;--friendly-soft:#000;--friendly-ink:#fff;--friendly-muted:#fff;
-  --friendly-line:#fff;--friendly-petal:#000;--friendly-selected:#222;--calm-bg:#000;--calm-accent:#fff;
-}
-
 html:root[data-theme^="dark"] .sos-floating-button {background:#116b41!important;color:#fff!important;}
 /* Botões de ação nos temas claros usam texto branco sobre o destaque escuro. */
 html:root:not([data-theme^="dark"]) #page-my-communication :is(.btn-primary,.btn-save) {
@@ -50,9 +45,6 @@ html:root:not([data-theme^="dark"]) #page-my-communication :is(.btn-primary,.btn
 html:root[data-theme^="dark"] body .wg-report,
 html:root[data-theme^="dark"] body .wg-report :is(h1,h2,h3,p,span,strong,small,li,footer) {
   color:#2d3c35!important;-webkit-text-fill-color:#2d3c35!important;
-}
-html:root:is(.bia-a11y-contrast,.bia-high-contrast) #page-my-communication :is(.btn-primary,.btn-save) {
-  background:#fff!important;color:#000!important;-webkit-text-fill-color:#000!important;
 }
 html:root[data-theme^="dark"] body > header .logo-container::before {
   color:var(--friendly-ink)!important;-webkit-text-fill-color:var(--friendly-ink)!important;
@@ -140,4 +132,91 @@ html body #page-my-communication #pictogramBoard .pictogram-actions button {
   html body #page-my-communication .my-comm-panel > .section-header {align-items:flex-start!important;}
   html body #page-my-communication .my-comm-form-actions {width:100%;}
   html body #page-my-communication .my-comm-form-actions button {flex:1 1 8rem;}
+}
+
+/* Alto contraste prevalece sobre todas as paletas, inclusive nas regras legadas.
+   O desenho original dos pictogramas e o papel dos relatórios são preservados. */
+html:root:is(.bia-a11y-contrast,.bia-high-contrast) {
+  color-scheme:dark;
+  --page-background:#000!important;--primary:#000!important;--primary-dark:#000!important;--secondary:#222!important;
+  --text:#fff!important;--text-light:#fff!important;--text-color:#fff!important;
+  --card-bg:#000!important;--input-bg:#000!important;--surface-bg:#000!important;--border-color:#fff!important;
+  --ui-surface:#000!important;--ui-surface-soft:#222!important;--ui-border:#fff!important;--ui-heading:#fff!important;--ui-card-text:#fff!important;
+  --calm-bg:#000!important;--calm-panel:#000!important;--calm-surface:#000!important;
+  --calm-ink:#fff!important;--calm-muted:#fff!important;--calm-subtitle:#fff!important;--calm-stroke:#fff!important;--calm-accent:#fff!important;
+  --calm-a:#222!important;--calm-b:#222!important;--calm-c:#222!important;--calm-d:#222!important;
+  --friendly-background:#000!important;--friendly-header:#000!important;--friendly-paper:#000!important;--friendly-soft:#000!important;
+  --friendly-ink:#fff!important;--friendly-muted:#fff!important;--friendly-line:#fff!important;--friendly-petal:#000!important;--friendly-selected:#222!important;
+  --sakura-ink:#fff!important;--sakura-muted:#fff!important;--sakura-heading:#fff!important;--sakura-panel:#000!important;--sakura-control:#222!important;--sakura-nav:#000!important;
+  --sakura-access-ink:#fff!important;--sakura-access-action:#fff!important;
+  --bia-home-card:#000!important;--bia-home-ink:#fff!important;--bia-home-border:#fff!important;
+  --category-want:#222!important;--category-need:#222!important;--category-feel:#222!important;--category-here:#222!important;
+  background:#000!important;
+}
+html:root:is(.bia-a11y-contrast,.bia-high-contrast) body {
+  background:#000!important;color:#fff!important;
+}
+html:root:is(.bia-a11y-contrast,.bia-high-contrast) body .sakura-page-banner,
+html:root:is(.bia-a11y-contrast,.bia-high-contrast) body .sakura-board-hero {
+  background:#000!important;color:#fff!important;border-color:#fff!important;
+}
+html:root:is(.bia-a11y-contrast,.bia-high-contrast) body .sakura-board-hero :is(h2,p),
+html:root:is(.bia-a11y-contrast,.bia-high-contrast) body #page-my-communication :is(h2,h3,h4,summary) {
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+/* Mantém estados ativos distinguíveis e ações desabilitadas legíveis. */
+html:root:is(.bia-a11y-contrast,.bia-high-contrast) body #page-my-communication button:not(.pictogram-card) {
+  background:#000!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#fff!important;
+}
+html:root:is(.bia-a11y-contrast,.bia-high-contrast) body #page-my-communication :is(.btn-primary,.btn-save):not(:disabled) {
+  background:#fff!important;color:#000!important;-webkit-text-fill-color:#000!important;
+}
+html:root:is(.bia-a11y-contrast,.bia-high-contrast) body #page-my-communication button[aria-pressed="true"]:not(.pictogram-card) {
+  background:#222!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:2px solid #fff!important;
+}
+html:root:is(.bia-a11y-contrast,.bia-high-contrast) body #page-my-communication button:disabled {
+  background:#000!important;color:#ccc!important;-webkit-text-fill-color:#ccc!important;opacity:1!important;border-color:#aaa!important;
+}
+html:root:is(.bia-a11y-contrast,.bia-high-contrast) body :is(#mainContent > p.settings-group,#mainContent > p.settings-group a) {
+  background:#000!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+html:root:is(.bia-a11y-contrast,.bia-high-contrast) body #mainContent > p.settings-group a {text-decoration:underline!important;}
+html:root:is(.bia-a11y-contrast,.bia-high-contrast) body :is(input[type="checkbox"],input[type="range"]) {accent-color:#fff;}
+html:root:is(.bia-a11y-contrast,.bia-high-contrast) body :is(button,a,input,select,textarea,summary,[role="button"]):focus-visible {
+  outline:3px solid #fff!important;outline-offset:3px!important;box-shadow:0 0 0 2px #000!important;
+}
+
+/* Não restringir o título a uma percentagem fixa quando o texto aumenta.
+   Mantém o nome no mesmo lugar, permitindo quebra apenas se for necessária. */
+html body > header[role="banner"] .header-left .header-brand-title.sakura-home-link {
+  flex:0 1 auto!important;width:auto!important;max-width:100%!important;min-width:0!important;
+  overflow:visible!important;text-overflow:clip!important;white-space:normal!important;
+  overflow-wrap:anywhere!important;min-height:44px;
+}
+html body > header[role="banner"] .header-left .header-brand-title strong {
+  max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;
+}
+
+/* Alvos de toque: ampliar os controles pequenos sem reorganizar os módulos. */
+html body #page-settings .calm-appearance-settings button.sakura-color-dot {
+  min-width:44px!important;min-height:44px!important;width:44px!important;height:44px!important;
+}
+html body #page-activities .bia-draw-controls :is(input[type="color"],input[type="range"],select) {
+  min-width:44px!important;min-height:44px!important;max-width:100%;box-sizing:border-box;cursor:pointer;
+}
+html body #page-activities .bia-draw-controls label {
+  display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px;max-width:100%;
+}
+html body #page-settings .settings-item input[type="range"] {
+  min-height:44px!important;min-width:44px!important;cursor:pointer;
+}
+html body #page-settings #biaA11yReset {min-height:44px!important;max-width:100%;white-space:normal;}
+/* O rótulo inteiro já aciona as caixas, portanto não é preciso aumentar
+   o desenho do checkbox e perturbar o alinhamento das preferências. */
+html body #page-word-goals label:has(> input[type="checkbox"]),
+html body #page-settings label:has(> input[type="checkbox"]) {
+  display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;
+}
+html body #page-my-communication .my-comm-bulk-clear > summary {
+  min-height:44px;box-sizing:border-box;padding-block:10px;cursor:pointer;overflow-wrap:anywhere;
 }
