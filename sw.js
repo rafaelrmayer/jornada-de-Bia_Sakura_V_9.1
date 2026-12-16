@@ -1,4 +1,4 @@
-const CACHE = 'jornada-bia-sakura-v9-6-91-comunicacao-rosa';
+const CACHE = 'jornada-bia-sakura-v9-6-92-sem-convite-instalacao';
 const CORE = [
   './assets/fonts/nunito-latin.woff2', './assets/fonts/OFL.txt',
   './', './privacy.html', './LICENSE', './NOTICE',
