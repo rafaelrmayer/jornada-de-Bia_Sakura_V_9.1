@@ -52,6 +52,7 @@
     async export(data, opts={}) {
       const clean = opts.learningOnly ? data : opts.configurationOnly ? Object.fromEntries(Object.entries(data).filter(([k])=>CONFIG_KEYS.has(k))) : minimizeGeneral(data);
       const payload = { app:'A Jornada de Bia', appVersion:'31.1.0', backupVersion:BACKUP_VERSION, type:opts.learningOnly?'learning':opts.configurationOnly?'configuration':'full', exportedAt:new Date().toISOString(), data:clean };
+      if(opts.learningOnly)delete payload.exportedAt;
       payload.integrity = await digest(JSON.stringify(payload));
       if (typeof opts.password !== 'string' || opts.password.length < 8) throw new Error('Backup protegido exige uma senha com pelo menos 8 caracteres');
       if(opts.learningOnly)JornadaModuleData.validateLearning(clean);
@@ -61,7 +62,7 @@
       checkSize(text.length,MAX_ENCRYPTED_BYTES);
       const suffix=opts.learningOnly?'aprendizado':opts.preImport?'pre-import':(opts.configurationOnly?'config':'completo');
       if(opts.canDownload&&!opts.canDownload())return null;
-      download(text, `jornada-bia-backup-${suffix}-${new Date().toISOString().slice(0,10)}.json`);
+      download(text, opts.learningOnly?'jornada-bia-aprendizado.json':`jornada-bia-backup-${suffix}-${new Date().toISOString().slice(0,10)}.json`);
       return payload;
     },
     async readAndValidate(file) {
