@@ -10,7 +10,7 @@ const assert = require('node:assert/strict');
       setGuardianMode(true);
       return Array.from(document.querySelectorAll('[id^="page-"]'), el => el.id.slice(5));
     });
-    assert.ok(pages.length >= 14);
+    assert.deepEqual(pages.sort(), 'home sensory-crisis edit-symbols history guardians word-goals routine activities assistant settings about my-communication emotions'.split(' ').sort());
     for (const [width, height] of [[320,568],[360,780],[390,844],[768,1024],[844,390]]) {
       await page.setViewportSize({ width, height });
       for (const size of [100, 200]) {
