@@ -596,7 +596,7 @@
         const clearHistoryBtn2 = document.getElementById('clearHistoryBtn2');
         const themeToggle = document.getElementById('theme-toggle');
         const themeTooltip = document.getElementById('themeTooltip');
-        const navItems = document.querySelectorAll('.nav-item');
+        const navItems = document.querySelectorAll('.nav-item[data-page]');
         const guardiansList = document.getElementById('guardiansList');
         const addGuardianBtn = document.getElementById('addGuardianBtn');
         const toggleSymbolsView = document.getElementById('toggleSymbolsView');
