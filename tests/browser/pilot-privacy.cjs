@@ -15,6 +15,15 @@ const assert = require('node:assert/strict');
     await page.goto(site.href);
     await page.waitForFunction(() => navigator.serviceWorker.controller);
     assert.equal(await page.locator('#childName,#page-medical,[data-page=medical]').count(),0);
+    // Mesmo quando o navegador disponibiliza a instalação da PWA,
+    // o piloto não exibe um convite automático nem dispara o prompt.
+    assert.equal(await page.locator('#installBanner,#installBtn,#installClose').count(),0);
+    assert.equal(await page.evaluate(()=>{
+      const event = new Event('beforeinstallprompt',{cancelable:true});
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    }),true);
+
     assert.equal(await page.evaluate(async()=>{
       const url = new URL('privacy.html?teste=ficticio',location.href);
       if (!(await fetch(url)).ok) throw Error('Falha ao carregar política');

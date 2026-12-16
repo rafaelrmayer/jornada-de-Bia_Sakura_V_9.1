@@ -2443,34 +2443,12 @@
         // Modais médicos
 
         // ============================================
-        // PWA INSTALLATION
+        // INSTALAÇÃO PWA — convite suspenso nesta etapa do projeto.
+        // Mantém o manifesto e o funcionamento offline. A instalação manual
+        // pelo navegador continua possível, sem convite automático do app.
         // ============================================
-        let deferredPrompt;
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
-            deferredPrompt = e;
-            document.getElementById('installBanner').style.display = 'flex';
-        });
-
-        document.getElementById('installBtn').addEventListener('click', async () => {
-            if (deferredPrompt) {
-                deferredPrompt.prompt();
-                const result = await deferredPrompt.userChoice;
-                if (result.outcome === 'accepted') {
-                    document.getElementById('installBanner').style.display = 'none';
-                    playSuccessSound();
-                }
-                deferredPrompt = null;
-            }
-        });
-
-        document.getElementById('installClose').addEventListener('click', () => {
-            document.getElementById('installBanner').style.display = 'none';
-        });
-
-        window.addEventListener('appinstalled', () => {
-            document.getElementById('installBanner').style.display = 'none';
-            playSuccessSound();
         });
 
         // ============================================
