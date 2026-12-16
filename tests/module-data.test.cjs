@@ -46,7 +46,7 @@ test('backup de saúde criptografa apenas o perfil de saúde e recusa arquivos d
  }
  const service = e.ctx.window.BackupService;
  const health = {
-  allergies: ['Alergia fictícia'], gesture: 'Gesto fictício', observations: 'Observação anterior', healthPlan: 'Convênio anterior',
+  supportLevel:'Nível 2', allergies: ['Alergia fictícia'], gesture: 'Gesto fictício', observations: 'Observação anterior', healthPlan: 'Convênio anterior',
   sensoryPreferences: {sound: true, helps: ['Silêncio']}, updatedAt: '2026-11-18T16:00:00Z'
  };
  const data = {...health, guardians: ['Contato fora do backup'], history: ['Mensagem fora do backup']};
@@ -58,7 +58,11 @@ test('backup de saúde criptografa apenas o perfil de saúde e recusa arquivos d
  const text = await file.text();
  assert.equal(JSON.parse(text).encrypted, true);
  assert.doesNotMatch(text, /Gesto fictício|Alergia fictícia|Contato fora do backup/);
- assert.deepEqual(JSON.parse(JSON.stringify(await service.readHealth(file, password))), health);
+ assert.deepEqual(JSON.parse(JSON.stringify(await service.readHealth(file, password))), {supportLevel:'Nível 2', allergies:['Alergia fictícia']});
+ const recovered = await e.ctx.BackupCrypto.decrypt(JSON.parse(text),password);
+ assert.deepEqual(Object.keys(recovered.data).sort(),['allergies','supportLevel']);
+ const legacyHealth = await e.ctx.BackupCrypto.encrypt({...recovered,data:health},password);
+ assert.deepEqual(Object.keys(await service.readHealth(new Blob([JSON.stringify(legacyHealth)]),password)).sort(),['allergies','supportLevel']);
  await assert.rejects(service.readHealth(file, 'outra-senha'));
  await assert.rejects(service.readHealth(new Blob([JSON.stringify({type: 'health', data: health})]), password));
  await assert.rejects(service.readAndValidate(file), /Tipo de backup inválido/);
@@ -79,4 +83,15 @@ test('backup em processamento não baixa arquivo se a sessão foi bloqueada',asy
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/backup.js'),'utf8'),e.ctx);
  const result=await e.ctx.window.BackupService.export({symbolsData:[],guardians:[]},{password:'senha-ficticia-teste',canDownload:()=>allowed});
  assert.equal(result,null);assert.equal(downloads,0);
+});
+
+test('backup geral ignora perfil e limita contatos, inclusive em arquivos antigos',async()=>{
+ const service=backupService();
+ const contact={id:1,name:'Mãe',phone:'11900000000',isPrimary:true};
+ const data={symbolsData:[],childProfile:{name:'Privado',photo:'Foto'},medicalData:{allergies:['Leite']},
+   guardians:[{...contact,email:'antigo',relationship:'antigo',observations:'antigo'}]};
+ const text=JSON.stringify({type:'full',backupVersion:3,data});
+ const file={size:text.length,text:async()=>text};
+ const loaded=await service.readAndValidate(file);
+ assert.deepEqual(JSON.parse(JSON.stringify(loaded.data)),{symbolsData:[],guardians:[contact]});
 });

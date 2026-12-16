@@ -81,11 +81,12 @@
             return rows.filter(row => row && typeof row === 'object').map(row => {
                 let id = Number(row.id);
                 if (!Number.isSafeInteger(id) || id <= 0 || seen.has(id)) {
-                    id = uniqueGuardianId(reserved);
+                    id = 1;
+                    while (reserved.has(id)) id++;
                     reserved.add(id);
                 }
                 seen.add(id);
-                return {...row, id};
+                return {...BackupService.minimalContact(row), id};
             });
         }
         let guardians = loadGuardians();
@@ -95,15 +96,13 @@
         // ============================================
         // DADOS MÉDICOS (NOVA VERSÃO)
         // ============================================
-        const defaultMedical = {
-            supportLevel: '',
-            allergies: [],
-            observations: '',
-            sensoryPreferences: {
-                sound: false, light: false, touch: false, smells: false, crowds: false, fabrics: false,
-                helps: []
-            }
-        };
+        const defaultMedical = {supportLevel:'', allergies:[]};
+
+        function readMedical() {
+            const saved = StorageService.getJSON('medicalData', defaultMedical);
+            try { return BackupService.selectHealthFields(saved); }
+            catch { return defaultMedical; }
+        }
 
         const allergiesOptions = [
             'Nenhuma alergia conhecida',
@@ -130,7 +129,7 @@
         }
         if (resetVersion) sessionStorage.setItem(sessionVersionKey, resetVersion);
 
-        let medicalData = StorageService.getJSON('medicalData', defaultMedical) || defaultMedical;
+        let medicalData = readMedical();
 
         // ============================================
         // IA: PREDITOR DE SÍMBOLOS (COM LIMPEZA DE REFERÊNCIAS)
@@ -591,7 +590,7 @@
             {text:'Preciso de ajuda', ids:['help']},
             {text:'Quero ir para casa', ids:['home']}
         ];
-        let childProfile = readStored('childProfile',{name:'Bia',greeting:'Olá! 🌻 Vamos conversar?',photo:''});
+
         let selectedIntent = StorageService.getItem('selectedIntent') || '';
         let activeHub = StorageService.getItem('activeHub') || '';
         let symbolUsage = readStored('symbolUsage',{});
@@ -973,19 +972,16 @@
 
             document.getElementById('medSupportLevel').value = medicalData.supportLevel || '';
             document.getElementById('medAllergies').value = Array.isArray(medicalData.allergies) ? medicalData.allergies.join(', ') : (medicalData.allergies || '');
-            for(const [id,key] of [['medSignal','signal'],['medGesture','gesture'],['medMeaning','meaning'],['medSensoryBothers','sensoryBothers'],['medSensoryHelps','sensoryHelps'],['medCare','care']])document.getElementById(id).value=medicalData[key]||'';
-            document.getElementById('medicalUpdated').textContent=medicalData.updatedAt?'Última atualização pelo responsável: '+new Date(medicalData.updatedAt).toLocaleString('pt-BR'):'Ainda não revisado pelo responsável.';
-            const sp = medicalData.sensoryPreferences || {};
-            ['sound','light','touch','smells','crowds','fabrics'].forEach(k => { const el=document.getElementById('sens'+k.charAt(0).toUpperCase()+k.slice(1)); if(el) el.checked=!!sp[k]; });
-            const helps = Array.isArray(sp.helps) ? sp.helps : [];
-            document.querySelectorAll('.sensHelp').forEach(el => { el.checked = helps.includes(el.value); });
+            document.getElementById('medicalUpdated').textContent = '';
         }
 
         window.JBHealthCare={getFields(){
             if(!guardianUnlocked||!SecurityService.isUnlocked()||!syncDeletions())return [];
-            const sp=medicalData.sensoryPreferences||{};
-            const senses=[['sound','Sons'],['light','Luzes'],['touch','Contato físico'],['smells','Cheiros'],['crowds','Ambientes cheios'],['fabrics','Tecidos/roupas']].filter(([k])=>sp[k]).map(([,label])=>label);
-            return [['allergies','Alergias',Array.isArray(medicalData.allergies)?medicalData.allergies.join(', '):medicalData.allergies],['supportLevel','Nível de suporte informado',medicalData.supportLevel],['signal','Como sinaliza',medicalData.signal],['gesture','Qual é o gesto',medicalData.gesture],['meaning','Significado segundo o responsável',medicalData.meaning],['sensoryBothers','O que incomoda',[senses.join(', '),medicalData.sensoryBothers].filter(Boolean).join(' — ')],['sensoryHelps','O que ajuda',[...(Array.isArray(sp.helps)?sp.helps:[]),medicalData.sensoryHelps].filter(Boolean).join(' — ')],['care','Cuidados no atendimento',medicalData.care],['updatedAt','Atualizado pelo responsável',medicalData.updatedAt?new Date(medicalData.updatedAt).toLocaleString('pt-BR'):'']].filter(([, ,value])=>typeof value==='string'&&value.trim()).map(([key,label,value])=>({key,label,value}));
+            const allergies = Array.isArray(medicalData.allergies) ? medicalData.allergies.join(', ') : medicalData.allergies;
+            return [
+                {key:'allergies',label:'Alergias',value:allergies},
+                {key:'supportLevel',label:'Nível de suporte informado',value:medicalData.supportLevel}
+            ].filter(field => field.value?.trim());
         }};
 
         function saveMedicalData(expectedVersion) {
@@ -993,26 +989,15 @@
 
             const supportLevel = document.getElementById('medSupportLevel').value;
             const allergies = document.getElementById('medAllergies').value.split(',').map(v => v.trim()).filter(Boolean);
-
-            const sensoryPreferences = {
-                sound: !!document.getElementById('sensSound')?.checked,
-                light: !!document.getElementById('sensLight')?.checked,
-                touch: !!document.getElementById('sensTouch')?.checked,
-                smells: !!document.getElementById('sensSmells')?.checked,
-                crowds: !!document.getElementById('sensCrowds')?.checked,
-                fabrics: !!document.getElementById('sensFabrics')?.checked,
-                helps: Array.from(document.querySelectorAll('.sensHelp:checked')).map(el => el.value)
-            };
-            const details=Object.fromEntries([['medSignal','signal'],['medGesture','gesture'],['medMeaning','meaning'],['medSensoryBothers','sensoryBothers'],['medSensoryHelps','sensoryHelps'],['medCare','care']].map(([id,key])=>[key,document.getElementById(id).value.trim().slice(0,1000)]));
-            const previous = StorageService.getJSON('medicalData', {});
-            const legacy = Object.fromEntries(['healthPlan', 'observations']
-                .filter(key => typeof previous?.[key] === 'string').map(key => [key, previous[key]]));
-            const nextMedical={...legacy,supportLevel,allergies,sensoryPreferences,...details,updatedAt:new Date().toISOString()};
+            if (!allowReplacement('medicalData')) return;
+            const nextMedical = {supportLevel, allergies};
             if(!StorageService.setItem('medicalData', JSON.stringify(nextMedical))){showToast('Não foi possível salvar neste aparelho.');return;}
             medicalData=nextMedical;
             playSuccessSound();
-            showToast('✅ Informações médicas salvas com sucesso!');
             renderMedical();
+            document.getElementById('medicalUpdated').textContent = 'Dados salvos neste aparelho.';
+            refreshOldDataPanel();
+            showToast('✅ Nível de suporte e alergias salvos.');
         }
 
         function openAllergiesSelector() {
@@ -1917,15 +1902,11 @@
                             ${escapeHtml(g.name)}
                             ${g.isPrimary ? '<span class="primary-badge">⭐ Principal</span>' : ''}
                         </div>
-                        <div class="relationship">${escapeHtml(g.relationship)}</div>
                         <div class="phone">📞 ${escapeHtml(g.phone)}</div>
-                        ${g.email ? `<div class="email">✉️ ${escapeHtml(g.email)}</div>` : ''}
-                        ${g.observations ? `<div class="observations">📝 ${escapeHtml(g.observations)}</div>` : ''}
                     </div>
                     <div class="guardian-actions">
                         <button class="whatsapp-btn" onclick="contactGuardian('${g.id}', 'whatsapp')" title="WhatsApp" aria-label="Enviar WhatsApp para ${escapeHtml(g.name)}">💬</button>
                         <button class="call-btn" onclick="contactGuardian('${g.id}', 'call')" title="Ligar" aria-label="Ligar para ${escapeHtml(g.name)}">📞</button>
-                        ${g.email ? `<button class="email-btn" onclick="emailGuardianById(${g.id})" title="Enviar e-mail" aria-label="Enviar e-mail para ${escapeHtml(g.name)}">✉️</button>` : ''}
                         <button class="primary-btn" onclick="togglePrimary(${g.id})" title="Marcar como principal" aria-label="Marcar ${escapeHtml(g.name)} como principal">⭐</button>
                         <button class="edit-btn" onclick="openEditGuardian(${g.id})" title="Editar" aria-label="Editar ${escapeHtml(g.name)}">✏️</button>
                         <button class="delete-btn" onclick="deleteGuardian(${g.id})" title="Excluir" aria-label="Excluir ${escapeHtml(g.name)}">🗑️</button>
@@ -1941,10 +1922,7 @@
             document.getElementById('modalTitle').textContent = '➕ Adicionar Responsável';
             document.getElementById('modalSubtitle').textContent = 'Preencha os dados do novo responsável';
             document.getElementById('guardianName').value = '';
-            document.getElementById('guardianRelationship').value = '';
             document.getElementById('guardianPhone').value = '';
-            document.getElementById('guardianEmail').value = '';
-            document.getElementById('guardianObservations').value = '';
             document.getElementById('guardianPrimary').checked = false;
             document.getElementById('guardianError').textContent = '';
             document.getElementById('guardianModal').classList.add('active');
@@ -1958,10 +1936,7 @@
             document.getElementById('modalTitle').textContent = '✏️ Editar Responsável';
             document.getElementById('modalSubtitle').textContent = 'Atualize os dados do responsável';
             document.getElementById('guardianName').value = guardian.name || '';
-            document.getElementById('guardianRelationship').value = guardian.relationship || '';
             document.getElementById('guardianPhone').value = guardian.phone || '';
-            document.getElementById('guardianEmail').value = guardian.email || '';
-            document.getElementById('guardianObservations').value = guardian.observations || '';
             document.getElementById('guardianPrimary').checked = guardian.isPrimary || false;
             document.getElementById('guardianError').textContent = '';
             document.getElementById('guardianModal').classList.add('active');
@@ -1975,22 +1950,13 @@
         function saveGuardian() {
             if (!requireAdminAccess()) return;
             const name = document.getElementById('guardianName').value.trim();
-            const relationship = document.getElementById('guardianRelationship').value.trim();
             const phone = document.getElementById('guardianPhone').value.trim();
-            const email = document.getElementById('guardianEmail').value.trim();
-            const observations = document.getElementById('guardianObservations').value.trim();
             const isPrimary = document.getElementById('guardianPrimary').checked;
             document.getElementById('guardianError').textContent = '';
             if (!name) {
                 playErrorSound();
                 showToast('⚠️ Por favor, informe o nome do responsável');
                 document.getElementById('guardianName').focus();
-                return;
-            }
-            if (!relationship) {
-                playErrorSound();
-                showToast('⚠️ Por favor, informe o parentesco');
-                document.getElementById('guardianRelationship').focus();
                 return;
             }
             if (!contactNumber(phone)) {
@@ -2000,7 +1966,7 @@
             }
             const editing = editingGuardianId != null;
             const next = guardians.map(g => isPrimary ? {...g, isPrimary:false} : g);
-            const fields = {name, relationship, phone, email, observations, isPrimary};
+            const fields = {name, phone, isPrimary};
             if (editing) {
                 const index = next.findIndex(g => g.id === editingGuardianId);
                 if (index < 0) return showToast('Responsável não encontrado.');
@@ -2015,6 +1981,8 @@
         }
 
         function persistGuardians(next) {
+            if (!allowReplacement('guardians')) return false;
+            next = next.map(BackupService.minimalContact);
             if (!StorageService.setItem('guardians', JSON.stringify(next))) {
                 const message = 'Não foi possível salvar. Verifique o espaço e as permissões do navegador e tente de novo.';
                 document.getElementById('guardianError').textContent = message;
@@ -2022,6 +1990,7 @@
                 return false;
             }
             guardians = next;
+            refreshOldDataPanel();
             renderGuardians();
             return true;
         }
@@ -2043,14 +2012,6 @@
             if (!persistGuardians(guardians.map(g => ({...g, isPrimary:g.id === id})))) return;
             playSuccessSound();
             showToast('⭐ Responsável principal atualizado!');
-        }
-
-        function emailGuardian(email) {
-            window.location.href = `mailto:${encodeURIComponent(email).replace(/%40/g, '@')}`;
-        }
-        function emailGuardianById(id) {
-            const guardian = guardians.find(g => g.id === id);
-            if (guardian?.email) emailGuardian(guardian.email);
         }
 
         // ============================================
@@ -2123,7 +2084,6 @@
                 <div class="contact-option">
                     <div class="contact-info">
                         <div class="name">${escapeHtml(g.name)}${g.isPrimary ? '<span class="emergency-badge">⭐ Principal</span>' : ''}</div>
-                        <div class="relationship">${escapeHtml(g.relationship)}</div>
                         <div class="phone-display">📞 ${escapeHtml(g.phone)}</div>
                     </div>
                     <button class="contact-action whatsapp-action" onclick="contactGuardian('${g.id}', 'whatsapp')" title="WhatsApp" aria-label="Enviar WhatsApp para ${escapeHtml(g.name)}">💬</button>
@@ -2424,7 +2384,6 @@
         window.deleteSymbol = deleteSymbol;
         window.filterCategory = filterCategory;
         window.togglePrimary = togglePrimary;
-        window.emailGuardian = emailGuardian;
 
         // ============================================
         // EVENT LISTENERS
@@ -2596,11 +2555,13 @@
                             status.textContent = 'Os dados de saúde mudaram durante a restauração. Revise os dados atuais e tente novamente.';
                             return;
                         }
+                        if (!allowReplacement('medicalData')) return;
                         if (!StorageService.setJSON('medicalData', restored)) {
                             status.textContent = 'Não foi possível salvar os dados de saúde neste aparelho.';
                             return;
                         }
                         medicalData = restored;
+                        refreshOldDataPanel();
                         renderMedical();
                         fileInput.value = '';
                         status.textContent = 'Dados de saúde restaurados. Confira os campos antes de usá-los.';
@@ -2627,6 +2588,7 @@
                         return;
                     }
                     healthVersion = next;
+                    refreshOldDataPanel();
                     discardHealthForm();
                     status.textContent = 'Dados de saúde apagados deste aparelho.';
                 });
@@ -2776,71 +2738,6 @@
         // ============================================
         // V14: PERFIL, INTENÇÕES, SOS E BACKUP
         // ============================================
-        function renderChildProfile(){
-            const name = childProfile.name || 'Bia';
-            const greeting = childProfile.greeting || `Olá, ${name}! 🌻`;
-            const avatar = document.getElementById('childAvatar');
-            const preview = document.getElementById('profilePhotoPreview');
-            [avatar,preview].forEach(el=>{ if(!el)return; el.replaceChildren(); if(childProfile.photo && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(childProfile.photo) && childProfile.photo.length <= 3*1024*1024){ const img=document.createElement('img'); img.src=childProfile.photo; img.alt=`Foto de ${name}`; el.appendChild(img); } else { el.textContent='🌻'; } });
-            const g=document.getElementById('childGreeting'); if(g) g.textContent=greeting;
-            const hg=document.getElementById('headerGreeting'); if(hg) hg.textContent=`Oi, ${name}`;
-            const homeGreeting = document.getElementById('homeGreeting');
-            if (homeGreeting) homeGreeting.textContent = `Oi, ${name}!`;
-            const np=document.getElementById('profileNamePreview'); if(np) np.textContent=name;
-            const ni=document.getElementById('childName'); if(ni) ni.value=childProfile.name||'';
-            const gi=document.getElementById('childGreetingInput'); if(gi) gi.value=childProfile.greeting||'';
-        }
-        let photoRequest = 0;
-        function persistChildProfile(next, message, keepDraft = false) {
-            if (!StorageService.setItem('childProfile', JSON.stringify(next))) {
-                showToast('Não foi possível salvar o perfil. Confira o espaço e as permissões do navegador.');
-                return false;
-            }
-            childProfile = next;
-            const inputs = [...document.querySelectorAll('#childName, #childGreetingInput')];
-            const draft = inputs.map(input => input.value);
-            renderChildProfile();
-            if (keepDraft) inputs.forEach((input, i) => { input.value = draft[i]; });
-            showToast(message);
-            return true;
-        }
-
-        function saveChildProfile() {
-            if (!requireAdminAccess()) return;
-            const name = document.getElementById('childName').value.trim() || 'Bia';
-            const greeting = document.getElementById('childGreetingInput').value.trim() || `Olá, ${name}! 🌻`;
-            persistChildProfile({...childProfile, name, greeting}, '🌻 Perfil salvo');
-        }
-
-        function resetChildProfile() {
-            if (!requireAdminAccess()) return;
-            if (persistChildProfile({name:'Bia', greeting:'Olá! 🌻 Vamos conversar?', photo:''}, '↩️ Perfil restaurado')) {
-                photoRequest++;
-            }
-        }
-
-        function handleChildPhoto(e) {
-            if (!requireAdminAccess()) return;
-            const file = e.target.files?.[0];
-            if (!file) return;
-            const request = ++photoRequest;
-            e.target.value = '';
-            if (file.size > 2*1024*1024) return showToast('Escolha uma foto de até 2 MB.');
-            if (!/^image\/(png|jpe?g|webp|gif)$/i.test(file.type)) return showToast('Use PNG, JPEG, WebP ou GIF.');
-            const reader = new FileReader();
-            const failed = () => {
-                if (request === photoRequest) showToast('Não foi possível ler a foto. Escolha outra imagem.');
-            };
-            reader.onerror = failed;
-            reader.onload = async () => {
-                const image = new Image();
-                image.src = reader.result;
-                try { await image.decode(); } catch { return failed(); }
-                if (request !== photoRequest || !requireAdminAccess()) return;
-                persistChildProfile({...childProfile, photo:reader.result}, '📷 Foto atualizada', true);
-            };
-            reader.readAsDataURL(file);
-        }
         const intentCards = {
             quero: [
                 ['agua', 'Quero água.', 'Beber água'], [2746, 'Quero ouvir música.', 'Ouvir música'], ['brincar', 'Quero brincar.', 'Brincar'],
@@ -3031,7 +2928,7 @@
         }
         function collectBackupData() {
             return {
-                    symbolsData, guardians, history: storedHistory(), favoriteIds, childProfile,
+                    symbolsData, guardians, history: storedHistory(), favoriteIds,
                     symbolUsage:readStored('symbolUsage',{}), aiFeedback:readStored('aiFeedback',{like:0,dislike:0}),
                     voiceRate, voicePitch, autoSpeak, theme: StorageService.getItem('theme'),
                     predictorData: JSON.parse(StorageService.getItem('predictorData') || '{\"sequences\":[],\"frequency\":{}}'),
@@ -3094,7 +2991,7 @@
                 // Saúde é exclusiva deste aparelho; backups antigos não a sobrescrevem.
                 if (d.history) values.symbolHistory = JSON.stringify(Array.isArray(d.history) ? d.history.slice(0, 50) : []);
                 if (d.favoriteIds) values.favoriteIds = JSON.stringify(Array.isArray(d.favoriteIds) ? d.favoriteIds : []);
-                for (const key of ['symbolUsage', 'childProfile', 'aiFeedback', 'predictorData',
+                for (const key of ['symbolUsage', 'aiFeedback', 'predictorData',
                     'predictivePhraseData', 'phraseUsage', 'myCommunicationData', 'contextBrainData']) {
                     if (d[key]) values[key] = JSON.stringify(d[key]);
                 }
@@ -3105,7 +3002,7 @@
                     if (typeof d[key] === type) values[key] = String(d[key]);
                 }
                 const restored = await withHistoryLock(() => {
-                    if (!canRestore()) return false;
+                    if (!canRestore() || (values.guardians && !allowReplacement('guardians'))) return false;
                     StorageService.restoreBackup(values, p.type === 'configuration' ? undefined : d.moduleData);
                     return true;
                 });
@@ -3161,9 +3058,91 @@
             return false;
         }
 
+        // Dados aposentados não entram no estado normal do app nem em novos backups.
+        // Só o responsável pode consultar a cópia anterior e confirmar o descarte.
+        const formerKeys = ['childProfile', 'medicalData', 'guardians'];
+        function formerFields(key, raw) {
+            if (raw === null) return false;
+            if (key === 'childProfile') return true;
+            try {
+                const value = JSON.parse(raw);
+                const allowed = key === 'guardians' ? ['id','name','phone','isPrimary'] : ['supportLevel','allergies'];
+                return (key === 'guardians' ? value : [value]).some(row =>
+                    Object.keys(row).some(field => !allowed.includes(field)));
+            } catch { return true; }
+        }
+        function allowReplacement(key) {
+            return !formerFields(key, StorageService.getItem(key)) ||
+                confirm('Salvar vai descartar os campos antigos deste cadastro. Para consultá-los antes, cancele e abra Apoio → Família e compartilhamento. Continuar?');
+        }
+        function refreshOldDataPanel() {
+            const panel = document.getElementById('oldDataPanel');
+            panel.hidden = !guardianUnlocked || !formerKeys.some(k => formerFields(k, StorageService.getItem(k)));
+        }
+        function closeOldData() {
+            const dialog = document.getElementById('oldDataReview');
+            if (dialog.open) dialog.close();
+            document.getElementById('oldDataText').value = '';
+            document.getElementById("oldDataStatus").textContent = "";
+        }
+        function formerRecords() {
+            return Object.fromEntries(formerKeys.map(key => [key,localStorage.getItem(key)]));
+        }
+        document.getElementById('reviewOldData').addEventListener('click', () => {
+            if (!requireAdminAccess()) return;
+            const records = formerRecords();
+            const labels = {childProfile:'Perfil', medicalData:'Saúde', guardians:'Contatos'};
+            const text = document.getElementById('oldDataText');
+            text.value = formerKeys.filter(k => formerFields(k, records[k])).map(k => {
+                let value = records[k];
+                try { value = JSON.stringify(JSON.parse(value), null, 2); } catch {}
+                return labels[k] + '\n' + value;
+            }).join('\n\n');
+            document.getElementById('oldDataReview').showModal();
+        });
+        document.getElementById('oldDataReview').addEventListener('close', event => { if (!event.target.open) closeOldData(); });
+        document.getElementById('removeOldData').addEventListener('click', async () => {
+            if (!requireAdminAccess()) return;
+            const before = formerRecords();
+            if (!confirm('Remover definitivamente o perfil antigo e os campos descontinuados? Nível de suporte, alergias e contatos de apoio serão mantidos.')) return;
+            try {
+                await withHealthLock(() => {
+                    if (!requireAdminAccess()) return;
+                    if (JSON.stringify(before) !== JSON.stringify(formerRecords())) throw new Error();
+                    const writes = {childProfile:null};
+                    if (formerFields('medicalData',before.medicalData)) {
+                        const record = JSON.parse(before.medicalData);
+                        writes.medicalData = JSON.stringify(BackupService.selectHealthFields({
+                            supportLevel:record.supportLevel ?? '', allergies:record.allergies ?? []
+                        }));
+                    }
+                    if (formerFields('guardians',before.guardians)) {
+                        const rows = JSON.parse(before.guardians);
+                        if (!Array.isArray(rows) || rows.some(row => !row || typeof row !== 'object')) throw new Error();
+                        writes.guardians = JSON.stringify(loadGuardians());
+                    }
+                    StorageService.restoreBackup(writes);
+                    closeOldData();
+                    refreshOldDataPanel();
+                    showToast('Campos antigos removidos deste navegador.');
+                });
+            } catch {
+                document.getElementById('oldDataStatus').textContent = 'Não foi possível concluir. Confira os dados e tente novamente.';
+            }
+        });
+        window.addEventListener('storage', event => {
+            if (event.key === null || formerKeys.includes(event.key)) {
+                closeOldData();
+                refreshOldDataPanel();
+            }
+        });
+        document.addEventListener('visibilitychange', () => { if (document.hidden) closeOldData(); });
+
         function setGuardianMode(unlocked) {
             if(guardianUnlocked!==unlocked)guardianAccessRevision++;
             guardianUnlocked = unlocked;
+            if (!unlocked) closeOldData();
+            refreshOldDataPanel();
             if(!unlocked){closeAllergiesModal();selectedAllergies=[];document.getElementById('allergiesSearch').value='';allergiesList.replaceChildren();}
             SecurityService.setSessionUnlocked(unlocked);
             document.dispatchEvent(new Event("bia:memory-refresh"));
@@ -3391,9 +3370,6 @@
         document.getElementById('sosBtn')?.addEventListener('click',emergencyHelp);
         document.getElementById('aiLikeBtn')?.addEventListener('click',()=>rateAI('like'));
         document.getElementById('aiDislikeBtn')?.addEventListener('click',()=>rateAI('dislike'));
-        document.getElementById('saveProfileBtn')?.addEventListener('click',saveChildProfile);
-        document.getElementById('resetProfileBtn')?.addEventListener('click',resetChildProfile);
-        document.getElementById('childPhotoInput')?.addEventListener('change',handleChildPhoto);
         document.getElementById('exportDataBtn')?.addEventListener('click',exportBackup);
         document.getElementById('exportConfigBtn')?.addEventListener('click',()=>exportBackup({configurationOnly:true}));
         document.getElementById('importDataBtn')?.addEventListener('click',()=>document.getElementById('importDataInput')?.click());
@@ -3405,7 +3381,6 @@
         contextBrain.render();
 
         document.getElementById('settingsAdminUnlock')?.addEventListener('click', toggleGuardianMode);
-        renderChildProfile();
         renderContextualQuickPhrases();
         if(activeHub) openHub(activeHub);
 

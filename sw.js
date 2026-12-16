@@ -1,4 +1,4 @@
-const CACHE = 'jornada-bia-sakura-v9-6-83-privacidade-local';
+const CACHE = 'jornada-bia-sakura-v9-6-84-dados-minimos';
 const CORE = [
   './assets/fonts/nunito-latin.woff2', './assets/fonts/OFL.txt',
   './', './privacy.html', './LICENSE', './NOTICE',

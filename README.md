@@ -28,7 +28,7 @@ A aplicação é uma PWA: pode ser instalada em navegadores compatíveis. Após 
 | **Música e atividades** | Desenho, sons, jogos visuais e atividades de exploração. |
 | **Jardim da Bia** | Até cinco expressões em acompanhamento, flores, registros do adulto, contextos, apoio observado e variedade de funções comunicativas. |
 | **Relatório para a fono** | Resumo semanal visual, contagens por expressão, contexto e função, observações e revisão antes de imprimir em PDF ou compartilhar texto. |
-| **Saúde e cuidados** | Alergias, nível de suporte informado, sensibilidades, gestos de dor ou desconforto e preferências de atendimento, apenas no aparelho. |
+| **Saúde e cuidados** | Nível de suporte e alergias, ambos opcionais e armazenados no aparelho. |
 | **Modo Calmo** | Ambiente e recursos voltados ao conforto sensorial. |
 | **Apoio** | Quatro blocos: Aparência e acessibilidade, Voz, Conta e backup e Família e compartilhamento. |
 

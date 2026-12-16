@@ -27,7 +27,8 @@
       try {
         for (const [storageKey, value] of writes) {
           if (previous.get(storageKey) === value) continue;
-          localStorage.setItem(storageKey, value);
+          if (storageKey === 'childProfile' && value === null) localStorage.removeItem(storageKey);
+          else localStorage.setItem(storageKey, value);
           applied.push(storageKey);
         }
       } catch {

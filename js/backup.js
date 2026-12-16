@@ -16,8 +16,6 @@
   const HEALTH_BACKUP_VERSION = 1;
   const MAX_HEALTH_DATA_BYTES = 64 * 1024;
   const MAX_HEALTH_FILE_BYTES = 128 * 1024;
-  const HEALTH_TEXT_FIELDS = ['healthPlan','supportLevel','observations','signal','gesture','meaning','sensoryBothers','sensoryHelps','care','updatedAt'];
-  const SENSORY_FLAGS = ['sound','light','touch','smells','crowds','fabrics'];
   const CONFIG_KEYS = new Set(['symbolsData','voiceRate','voicePitch','autoSpeak','theme']);
 
   async function digest(text) {
@@ -34,8 +32,6 @@
     if (!d || typeof d !== 'object') throw new Error('Dados ausentes');
     if (!Array.isArray(d.symbolsData) || !Array.isArray(d.guardians)) throw new Error('Estrutura principal inválida');
     if (d.symbolsData.length > 2000 || d.guardians.length > 50) throw new Error('Quantidade de registros excedida');
-    const textFields = ['childProfile','medicalData'];
-    textFields.forEach(k => { if (d[k] && JSON.stringify(d[k]).length > 200000) throw new Error('Dados sensíveis excedem o limite'); });
     if (d.history && !Array.isArray(d.history)) throw new Error('Histórico inválido');
     if (d.favoriteIds && !Array.isArray(d.favoriteIds)) throw new Error('Favoritos inválidos');
     if (d.symbolUsage && typeof d.symbolUsage !== 'object') throw new Error('Uso de símbolos inválido');
@@ -51,37 +47,32 @@
     const invalid = () => new Error('Dados de saúde inválidos');
     if (!healthRecord(source)) throw invalid();
     const result = {};
-    for (const key of HEALTH_TEXT_FIELDS) {
-      if (!Object.hasOwn(source, key)) continue;
-      const value = source[key];
-      if (typeof value !== 'string' || (key === 'updatedAt' && value && !Number.isFinite(Date.parse(value)))) throw invalid();
-      result[key] = value;
+    if (Object.hasOwn(source,'supportLevel')) {
+      if (!['','Nível 1','Nível 2','Nível 3'].includes(source.supportLevel)) throw invalid();
+      result.supportLevel = source.supportLevel;
     }
     const textList = value => Array.isArray(value) && value.every(item => typeof item === 'string');
     if (Object.hasOwn(source, 'allergies')) {
       if (typeof source.allergies !== 'string' && !textList(source.allergies)) throw invalid();
       result.allergies = source.allergies;
     }
-    if (Object.hasOwn(source, 'sensoryPreferences')) {
-      const preferences = source.sensoryPreferences;
-      if (!healthRecord(preferences)) throw invalid();
-      const sensory = {};
-      for (const key of SENSORY_FLAGS) {
-        if (!Object.hasOwn(preferences, key)) continue;
-        if (typeof preferences[key] !== 'boolean') throw invalid();
-        sensory[key] = preferences[key];
-      }
-      if (Object.hasOwn(preferences, 'helps')) {
-        if (!textList(preferences.helps)) throw invalid();
-        sensory.helps = preferences.helps;
-      }
-      result.sensoryPreferences = sensory;
-    }
     if (!Object.keys(result).length || new TextEncoder().encode(JSON.stringify(result)).length > MAX_HEALTH_DATA_BYTES) throw invalid();
     return result;
   }
 
+  function minimalContact(row) {
+    const text = value => typeof value === 'string' ? value : '';
+    return {id:Number(row.id), name:text(row.name), phone:Number.isSafeInteger(row.phone) ? String(row.phone) : text(row.phone), isPrimary:!!row.isPrimary};
+  }
+
+  function minimizeGeneral(data) {
+    const {medicalData,childProfile,...clean} = data;
+    if (Array.isArray(clean.guardians)) clean.guardians = clean.guardians.map(minimalContact);
+    return clean;
+  }
+
   window.BackupService = {
+    selectHealthFields, minimalContact,
     async exportHealth(data, password, canDownload) {
       const payload = { app: 'A Jornada de Bia', type: 'health', backupVersion: HEALTH_BACKUP_VERSION, data: selectHealthFields(data) };
       const encrypted = await BackupCrypto.encrypt(payload, password);
@@ -102,7 +93,7 @@
       return selectHealthFields(payload.data);
     },
     async export(data, opts={}) {
-      const clean = opts.configurationOnly ? Object.fromEntries(Object.entries(data).filter(([k])=>CONFIG_KEYS.has(k))) : Object.fromEntries(Object.entries(data).filter(([k])=>k!=='medicalData'));
+      const clean = opts.configurationOnly ? Object.fromEntries(Object.entries(data).filter(([k])=>CONFIG_KEYS.has(k))) : minimizeGeneral(data);
       const payload = { app:'A Jornada de Bia', appVersion:'31.1.0', backupVersion:BACKUP_VERSION, type:opts.configurationOnly?'configuration':'full', exportedAt:new Date().toISOString(), data:clean };
       payload.integrity = await digest(JSON.stringify(payload));
       if (typeof opts.password !== 'string' || opts.password.length < 8) throw new Error('Backup protegido exige uma senha com pelo menos 8 caracteres');
@@ -137,7 +128,7 @@
         if (!Array.isArray(p.data.symbolsData)) throw new Error('Configuração inválida');
         p.data=Object.fromEntries(Object.entries(p.data).filter(([key])=>CONFIG_KEYS.has(key)));
       } else { validateData(p.data); }
-      delete p.data.medicalData; // Saúde não é transportada nem por backups antigos.
+      p.data = minimizeGeneral(p.data);
       return p;
     },
     validateData
