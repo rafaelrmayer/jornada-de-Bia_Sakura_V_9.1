@@ -62,6 +62,7 @@
       checkSize(text.length,MAX_ENCRYPTED_BYTES);
       const suffix=opts.learningOnly?'aprendizado':opts.preImport?'pre-import':(opts.configurationOnly?'config':'completo');
       if(opts.canDownload&&!opts.canDownload())return null;
+      if(opts.prepareFile)return new File([text], 'copia-protegida.json', {type:'application/json'});
       download(text, opts.learningOnly?'jornada-bia-aprendizado.json':`jornada-bia-backup-${suffix}-${new Date().toISOString().slice(0,10)}.json`);
       return payload;
     },

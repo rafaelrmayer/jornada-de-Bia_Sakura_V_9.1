@@ -684,7 +684,7 @@
                     <div class="group-title">📦 Backup e restauração</div>
                     <p style="font-size:.8rem;color:var(--text-light);margin:0 0 12px;font-weight:600;">O backup completo inclui símbolos, contatos, mensagens, preferências e aprendizado.</p>
                     <p>Para trocar de aparelho, use Exportar aprendizado protegido. Leva frequências aproximadas de cartões e combinações permitidas e acertos e erros de sete exercícios. Não leva frases originais, cartões personalizados ou palavras do Jardim. No destino, escolha Importar backup. O progresso existente é preservado. Guarde a senha separadamente.</p>
-                    <div class="data-buttons"><button id="exportLearningBtn" type="button">Exportar aprendizado protegido</button><button id="exportDataBtn" type="button">⬇️ Backup completo privado</button><button id="exportConfigBtn" type="button">⚙️ Backup configuração</button><button id="importDataBtn" type="button">⬆️ Importar backup</button><input id="importDataInput" type="file" accept="application/json" hidden></div><p id="backupLocalStatus" role="status" aria-live="polite"></p>
+                    <div class="data-buttons"><button type="button" id="openBackupShare" aria-haspopup="dialog">Salvar no Drive ou compartilhar</button><button id="exportLearningBtn" type="button">Exportar aprendizado protegido</button><button id="exportDataBtn" type="button">⬇️ Backup completo privado</button><button id="exportConfigBtn" type="button">⚙️ Backup configuração</button><button id="importDataBtn" type="button">⬆️ Importar backup</button><input id="importDataInput" type="file" accept="application/json" hidden></div><p id="backupLocalStatus" role="status" aria-live="polite"></p>
                 </div></div>
 </details>
 <details id="support-family" class="support-block" name="support-sections">
@@ -1172,6 +1172,28 @@
      <button id="guidedVoiceDisable" type="button">Desativar voz guiada</button>
     </section>
     <script src="js/module-data.js"></script>
+    <dialog id="backupShare" aria-labelledby="shareHeading">
+        <h2 id="shareHeading">Guardar uma cópia</h2>
+        <p>Escolha o Google Drive ou outro aplicativo no menu do aparelho. O destino recebe o arquivo criptografado e pode registrar metadados. Confira a conta e use uma pasta privada.</p>
+        <form id="prepareShare">
+            <label for="shareKind">Conteúdo do arquivo</label>
+            <select id="shareKind">
+                <option value="learning">Aprendizado protegido</option>
+                <option value="full">Backup completo privado</option>
+            </select>
+            <p id="shareScope"></p>
+            <label for="sharePassword">Crie uma senha de pelo menos 8 caracteres</label>
+            <input type="password" id="sharePassword" required minlength="8" autocomplete="new-password">
+            <button class="btn-save" type="submit">Preparar arquivo</button>
+        </form>
+        <p>Guarde a senha separadamente. Se a perder, não será possível recuperar o arquivo.</p>
+        <p id="shareNotice" role="status" tabindex="-1"></p>
+        <div id="shareActions" hidden>
+            <button class="btn-save" id="sendBackup" type="button">Escolher aplicativo</button>
+            <button class="btn-save" id="downloadPrepared" type="button">Baixar arquivo</button>
+        </div>
+        <button class="btn-cancel" id="dismissShare" type="button">Fechar</button>
+    </dialog>
     <dialog id="oldDataReview" aria-labelledby="oldDataTitle" style="max-width:min(32rem,90vw);overflow-wrap:anywhere">
         <h2 id="oldDataTitle">Dados de versões anteriores</h2>
         <p>Confira em local privado. Se precisar, guarde uma cópia segura antes de remover. Os backups já baixados não mudam.</p>
