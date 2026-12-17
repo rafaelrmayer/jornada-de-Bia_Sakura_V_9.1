@@ -31,7 +31,7 @@ try{
  await p.evaluate(()=>{window.__routineSetItem=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='bia-routine-sakura-v1')throw new DOMException('teste','QuotaExceededError');return window.__routineSetItem.call(this,k,v)}});
  await add(p,'Não salvar');await p.waitForFunction(()=>document.getElementById('biaRoutineSaveStatus').textContent.includes('Não foi possível salvar'));
  assert.equal(await p.locator('#biaRoutineName').inputValue(),'Não salvar');assert.equal((await p.locator('#biaRoutineList').innerText()).includes('Não salvar'),false);assert.deepEqual(await read(p),before);
- await p.locator('#biaRoutineLearn').uncheck();await p.waitForFunction(()=>document.getElementById('biaRoutineLearn').checked);assert.deepEqual(await read(p),before);
+ assert.equal(await p.locator('#biaRoutineLearn').isChecked(),true);await p.locator('#biaRoutineLearn').click();await p.waitForFunction(()=>document.getElementById('biaRoutineLearn').checked);assert.deepEqual(await read(p),before);
  await p.locator('#biaRoutineFinishNow').click();await p.waitForTimeout(100);assert.deepEqual(await read(p),before);assert.equal(await p.locator('.bia-routine-card.done').count(),0);
  await p.evaluate(()=>Storage.prototype.setItem=window.__routineSetItem);
  await p.locator('#biaRoutineAdd').click();await p.waitForFunction(()=>document.getElementById('biaRoutineName').value==='');
