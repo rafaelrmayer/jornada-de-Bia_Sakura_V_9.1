@@ -220,3 +220,70 @@ html body #page-settings label:has(> input[type="checkbox"]) {
 html body #page-my-communication .my-comm-bulk-clear > summary {
   min-height:44px;box-sizing:border-box;padding-block:10px;cursor:pointer;overflow-wrap:anywhere;
 }
+
+/* Sakura — superfícies quentes e cabeçalho compacto */
+html:root:is(:not([data-theme]),[data-theme="pink"]):not(.bia-a11y-contrast,.bia-high-contrast) {
+  --rose-bg:#fff3eb; --rose-card:#fffcf6; --rose-ink:#502c35; --rose-muted:#704853;
+  --rose-line:#deb8ac; --rose-petal:#f8d4cd; --rose-action:#913e54; --rose-flower:#d96c7d;
+  --rose-glow:#ffe7c9;
+}
+html:root[data-theme="dark"]:not(.bia-a11y-contrast,.bia-high-contrast) {
+  --rose-bg:#291d26; --rose-card:#402b35; --rose-ink:#ffefe2; --rose-muted:#edc8bf;
+  --rose-line:#885d68; --rose-petal:#663948; --rose-action:#ffb4aa; --rose-flower:#ffa199;
+  --rose-glow:#57352e;
+}
+html:root:is(:not([data-theme]),[data-theme="pink"],[data-theme="dark"]):not(.bia-a11y-contrast,.bia-high-contrast) {
+  &, & body :is(header[role="banner"],.sakura-board-hero) {
+    --friendly-paper:var(--rose-card); --friendly-soft:var(--rose-bg);
+    --friendly-ink:var(--rose-ink); --friendly-muted:var(--rose-muted);
+    --friendly-line:var(--rose-line); --friendly-petal:var(--rose-petal);
+    --friendly-selected:var(--rose-petal); --calm-bg:var(--rose-bg);
+    --calm-accent:var(--rose-action);
+  }
+  & body, & body:has(#page-home.active) {background:var(--rose-bg)!important}
+  & body > header[role="banner"] {background:var(--rose-bg)!important;border:0!important;box-shadow:none!important}
+  & body #stats-btn {background:var(--rose-card)!important;color:var(--rose-action)!important;border:1px solid var(--rose-line)!important}
+  & body .logo-container {color:var(--rose-flower)!important}
+  & body #mainContent > p.settings-group {
+    background:var(--rose-card)!important;color:var(--rose-muted)!important;
+    font-size:.875rem;line-height:1.45;padding:12px 16px!important;border-radius:18px;margin:0 0 18px!important;
+  }
+  & body #mainContent > p.settings-group a {color:var(--rose-action)!important}
+  & body #page-home .sakura-board-hero {
+    background:linear-gradient(115deg,var(--rose-petal),var(--rose-glow))!important;
+    border:none!important;
+  }
+  & body #page-home .sakura-board-hero :is(h2,p) {color:var(--rose-ink)!important;-webkit-text-fill-color:currentColor!important}
+  & body #page-home .sakura-board-hero h2 {font:700 2rem/1.25 system-ui!important;letter-spacing:-.03em!important}
+  & body #page-home :is(.sakura-board-categories,.sakura-board-help) button:is([aria-expanded=false],[aria-pressed=false]) {
+    background:var(--rose-card)!important;border:1px solid var(--rose-line)!important;
+    border-radius:20px!important;box-shadow:0 3px 0 #7d3a4710!important;
+  }
+  & body .visual-bottom-nav {background:var(--rose-card)!important}
+  & body .visual-bottom-nav .nav-item.active {background:var(--rose-petal)!important;border-color:var(--rose-action)!important}
+}
+html body > header[role=banner] .header-container {padding:10px 16px!important;min-height:64px!important}
+html body > header[role=banner] .header-left {display:flex!important;align-items:center!important;gap:10px!important}
+html body > header[role=banner] .header-left .logo-container {background:transparent!important;box-shadow:none!important;overflow:visible!important}
+html body > header[role=banner] .logo-container::before {content:none!important}
+html body > header[role=banner] .header-left .header-brand-title.sakura-home-link {
+  display:flex!important;justify-content:center!important;align-items:flex-start!important;flex-direction:column!important;padding:0!important;margin:0!important;
+}
+html body > header[role=banner] .header-left .header-brand-title strong {font:700 1.17rem/1.25 system-ui,sans-serif!important;letter-spacing:-.03em!important}
+html body > header[role=banner] #stats-btn {border-radius:50%!important;display:grid!important;place-items:center!important}
+html:root[data-theme="dark"]:not(.bia-a11y-contrast,.bia-high-contrast) body > header .logo-container svg path {fill:var(--rose-flower)!important}
+@media (max-width:600px) {
+  html body #page-home .sakura-board-meta {padding-inline:56px;text-align:center;text-wrap:pretty}
+}
+/* Evita cores intermediárias ao ativar alto contraste. */
+html:root:is(.bia-a11y-contrast,.bia-high-contrast) body,
+html:root:is(.bia-a11y-contrast,.bia-high-contrast) body * {transition:none!important}
+html body > header[role=banner] .header-left .header-brand-title.sakura-home-link {
+  height:auto!important;max-height:none!important;padding-block:4px!important;
+}
+html body > header[role=banner] .header-left .header-brand-title strong {
+  display:block!important;line-height:1.45!important;text-align:left!important;
+}
+@media(max-width:360px) {
+  html body > header[role=banner] .header-left .header-brand-title strong {font-size:1rem!important}
+}
