@@ -843,6 +843,16 @@
             setTheme(currentThemeDark ? (currentThemeColor==='pink'?'light':currentThemeColor) : (currentThemeColor==='pink'?'dark':'dark-'+currentThemeColor));
         }
         function loadTheme() {
+            // O piloto já circulou com outras paletas. Volta ao rosa claro
+            // uma única vez nesta revisão; escolhas posteriores são preservadas.
+            if (document.documentElement.dataset?.releasePilot === 'true' &&
+                StorageService.getItem('themeDefaultRevision') !== 'pink-light-20261217') {
+                setTheme('light', false);
+                if (StorageService.setItem('theme', 'light')) {
+                    StorageService.setItem('themeDefaultRevision', 'pink-light-20261217');
+                }
+                return;
+            }
             const stored = StorageService.getItem('theme') || 'light';
             let saved = stored.replace('green', 'blue');
             if(saved==='pink')saved='light';

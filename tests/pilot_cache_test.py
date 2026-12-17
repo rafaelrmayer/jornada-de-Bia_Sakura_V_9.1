@@ -20,6 +20,7 @@ class PilotCacheTest(unittest.TestCase):
             first = worker.read_bytes()
             html = (project / "dist-render-pilot/index.html").read_text()
             self.assertIn('data-release-pilot="true"', html)
+            self.assertIn('<a href="privacy.html">Política de Privacidade</a> · <a href="terms.html">Termos de Uso</a></p>', html)
             self.assertNotIn('data-local-only="true"', html)
             self.assertIn('value="edge-francisca"', html)
             self.assertIn('id="arasaacSearch"', html)
