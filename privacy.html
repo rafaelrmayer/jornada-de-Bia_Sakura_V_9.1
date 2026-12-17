@@ -105,16 +105,12 @@
 
     <h2>Outros serviços online</h2>
     <ul>
-        <li>Por padrão, a fala usa somente vozes que o navegador identifica como locais.
-            Se nenhuma estiver disponível, confira a instalação de uma voz no aparelho.
-            A pessoa responsável pode ativar a voz Francisca Neural após
-            desbloquear a administração e confirmar o aviso. A API de voz encaminha para um serviço online da Microsoft, por meio da biblioteca não oficial edge-tts,
-            o texto solicitado, inclusive em leituras automáticas, o identificador da voz, a velocidade e o tom.
-            A API intermediária está hospedada no Render, na região Oregon, Estados Unidos, e pode ver o IP da conexão. Use apenas frases fictícias.
+        <li><strong>Síntese de voz online (opcional – Microsoft Edge TTS):</strong> Por padrão, o aplicativo utiliza apenas vozes que o navegador identifica como locais, sem enviar o texto à API de voz online. Se nenhuma estiver disponível, confira a instalação de uma voz no aparelho.
+            Caso o responsável desbloqueie a administração e confirme a ativação opcional da voz <em>Francisca Neural</em>, o texto do cartão ou da frase (inclusive em leituras automáticas), a voz, a velocidade e o tom são enviados por HTTPS à API intermediária da Jornada de Bia, hospedada no Render (Oregon, Estados Unidos). Essa API utiliza a biblioteca não oficial edge-tts para encaminhar a solicitação ao serviço de leitura em voz alta da Microsoft, com a finalidade de gerar o áudio em tempo real. Os serviços envolvidos podem receber metadados técnicos da conexão, como endereço IP, e o processamento pode envolver transferência internacional de dados.
+            Não é solicitado nem enviado um campo de identificação da criança, mas o próprio texto pode conter informações que a identifiquem ou revelem dados pessoais. Use somente frases fictícias enquanto as condições dos fornecedores não forem validadas.
             Até 16 áudios e suas frases ficam temporariamente na memória da aba para evitar reenvios.
-            Escolher uma voz local, bloquear a administração ou sair da página encerra a ativação e limpa essa memória.
-            Isso não apaga o que já chegou ao serviço. Não se trata de uma integração contratada do Azure Speech Brasil. O código da API intermediária gera o áudio em memória, sem gravação explícita do texto em banco ou arquivo; não foi comprovada a retenção pelos provedores. Região de processamento posterior, logs, retenção e condições de transferências internacionais ainda precisam ser verificados antes de permitir textos reais.
-            A ativação online não é restaurada por backup.</li>
+            Escolher uma voz local, bloquear a administração ou sair da página encerra a ativação e limpa essa memória. Isso não apaga o que já chegou ao serviço.
+            Não se trata de uma integração contratada do Azure Speech Brasil. O código da API intermediária gera o áudio em memória, sem gravação explícita do texto em banco ou arquivo; a retenção, os logs, as condições de processamento e transferências internacionais pelos fornecedores ainda precisam ser verificados antes de permitir textos reais. A ativação online não é restaurada por backup.</li>
         <li>Quando o responsável desbloqueia a administração, cria ou edita um símbolo e escolhe Buscar pictogramas, o termo digitado, o IP e informações técnicas da conexão podem ser recebidos pelo ARASAAC (Governo de Aragão, Espanha). A seleção carrega as imagens solicitadas. Não há busca automática ao abrir o aplicativo. Use palavras genéricas, como “água”, nunca nomes ou informações pessoais. O pictograma selecionado passa a ficar no aparelho ao salvar o símbolo, podendo ser utilizado offline.</li>
         <li>Ao abrir o WhatsApp, o serviço pode receber o telefone do destinatário e o texto
             preparado antes de você confirmar o envio. Esse texto pode incluir os cartões escolhidos

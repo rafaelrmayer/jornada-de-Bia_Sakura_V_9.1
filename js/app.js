@@ -3331,7 +3331,7 @@
             const configured = SecurityService.isBiometricConfigured();
             const available = await SecurityService.isBiometricAvailable();
             biometricStatus.textContent = configured
-                ? 'Biometria configurada neste navegador/aparelho. O PIN continua disponível como alternativa. Esta etapa ainda é uma prova de conceito local.'
+                ? 'Biometria configurada neste navegador/aparelho. O PIN continua disponível como alternativa. A verificação é local, sem validação por servidor.'
                 : available
                     ? 'Autenticador do aparelho detectado. Crie primeiro o PIN da administração e depois configure a biometria. Use HTTPS.'
                     : 'Autenticador não detectado. Abra pelo Chrome em HTTPS e confira o bloqueio de tela/biometria do aparelho.';

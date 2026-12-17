@@ -1,4 +1,4 @@
-const CACHE = 'jornada-bia-sakura-v9-6-96-lgpd';
+const CACHE = 'jornada-bia-sakura-v9-6-97-lgpd';
 const CORE = [
   './assets/fonts/nunito-latin.woff2', './assets/fonts/OFL.txt',
   './', './privacy.html', './terms.html', './LICENSE', './NOTICE',

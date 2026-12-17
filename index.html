@@ -742,7 +742,7 @@
                        </fieldset>
                       </form>
                      </details>
-                    </section></div></div><details class="support-option admin-protected" hidden><summary>Biometria do aparelho (teste)</summary><div class="settings-group biometric-settings admin-protected" hidden>
+                    </section></div></div><details class="support-option admin-protected" hidden><summary>Biometria do aparelho</summary><div class="settings-group biometric-settings admin-protected" hidden>
                     <div class="group-title security-biometric-title"><span class="icon" aria-hidden="true">🔐</span> Segurança e biometria</div>
                     <p class="setting-help">Configure primeiro o PIN administrativo. A biometria usa o autenticador do aparelho quando disponível; o PIN continua como alternativa.</p>
                     <div class="settings-item">
@@ -756,7 +756,7 @@
                             <button type="button" id="biometricRemoveBtn" disabled>Remover biometria</button>
                         </div>
                     </div>
-                    <p class="setting-help biometric-warning">ETAPA DE TESTE: esta prova de conceito usa WebAuthn local no navegador, mas ainda não tem validação por servidor. Não a use como única proteção de dados sensíveis. Publique apenas em HTTPS; a Jornada de Bia não recebe nem armazena sua impressão digital ou rosto.</p>
+                    <p class="setting-help biometric-warning">A biometria usa o WebAuthn local do navegador, sem validação por servidor. Não a use como única proteção de dados sensíveis. O recurso requer HTTPS; a Jornada de Bia não recebe nem armazena sua impressão digital ou rosto.</p>
                 </div></details></div>
 </details>
 <details id="supportMoreOptions" class="support-extra"><summary>Mais opções</summary><section class="support-links" aria-label="Área de apoio">
@@ -769,9 +769,9 @@
                   <p>O aplicativo pode sugerir atividades escolhidas em pelo menos três dias diferentes perto do mesmo horário. Os registros ficam neste navegador. Não são previsões de necessidades.</p>
                   <label><input type="checkbox" id="biaHabitSuggestions" checked> Mostrar sugestões discretas dentro do aplicativo</label>
                   <p id="biaHabitStats" role="status"></p>
-                  <h4>Notificações no dispositivo (teste)</h4>
-                  <label><input type="checkbox" id="biaHabitNotify"> Permitir notificações de teste</label>
-                  <div class="bia-habit-actions"><button type="button" id="biaHabitTest">🔔 Testar notificação</button><button type="button" id="biaHabitClear">Apagar histórico de atividades</button></div>
+                  <h4>Notificações manuais no dispositivo</h4>
+                  <label><input type="checkbox" id="biaHabitNotify"> Permitir notificações manuais</label>
+                  <div class="bia-habit-actions"><button type="button" id="biaHabitTest">🔔 Enviar notificação de demonstração</button><button type="button" id="biaHabitClear">Apagar histórico de atividades</button></div>
                   <p id="biaHabitNotificationStatus" role="status">Notificações automáticas com o aplicativo fechado exigem configuração futura de push e HTTPS. A permissão não ativa envios automáticos.</p>
                 </div></details><details class="support-option"><summary>Histórico de uso e aprendizado</summary><div class="settings-group learning-dashboard">
                     <div class="group-title">🧠 Aprendizado da Jornada de Bia</div>
