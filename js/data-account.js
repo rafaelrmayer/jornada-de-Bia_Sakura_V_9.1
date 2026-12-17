@@ -1,6 +1,7 @@
 /* Conta opcional: Google somente por escolha do adulto; sessões em memória. */
 (function(root){
  'use strict';
+ if (root.JBReleasePrivacy?.development !== true) return;
  const $=id=>document.getElementById(id),api=root.JBDataAPI.createClient();if(!$('dataGoogleStart'))return;
  let session=null,job=null,generation=0,expiry=null,googleAttempt=null,historyBefore=null,historyFamily=null,inviteMessage='',statusTarget='dataAccountStatus';
  const allowed=()=>!!root.SecurityService?.isUnlocked?.();

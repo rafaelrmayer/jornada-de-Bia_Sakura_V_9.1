@@ -734,9 +734,13 @@
             return score;
         }
 
+        function onlineVoiceAllowed() {
+            return voiceSelect.dataset?.localOnly !== 'true' && StorageService.getItem('onlineVoiceAllowedV1') === 'true';
+        }
+
         function availableVoices() {
-            const voices = window.speechSynthesis.getVoices();
-            return voiceSelect.dataset?.localOnly === 'true' ? voices.filter(voice => voice.localService) : voices;
+            // Não usar vozes remotas do navegador sem uma decisão explícita.
+            return window.speechSynthesis.getVoices().filter(voice => voice.localService === true);
         }
 
         function getBestVoice() {
@@ -748,7 +752,8 @@
 
         function loadVoices() {
             const localOnly = voiceSelect.dataset?.localOnly === 'true';
-            const preferredVoice = StorageService.getItem('selectedVoice') || (localOnly ? 'default' : 'edge-francisca');
+            const storedVoice = StorageService.getItem('selectedVoice') || 'default';
+            const preferredVoice = storedVoice === 'edge-francisca' && !onlineVoiceAllowed() ? 'default' : storedVoice;
             const voices = availableVoices();
             voiceSelect.innerHTML = '<option value="default">✨ Melhor voz disponível (navegador)</option>';
             if (!localOnly) {
@@ -1500,7 +1505,7 @@
             synthesis.cancel();
             const utterance = new SpeechSynthesisUtterance(phrase);
             const selectedVoice = getSelectedVoice() || getBestVoice();
-            if (!selectedVoice && voiceSelect.dataset?.localOnly === 'true') {
+            if (!selectedVoice) {
                 edgeVoiceStatus('Nenhuma voz local está disponível neste aparelho.', true);
                 return;
             }
@@ -1512,8 +1517,7 @@
             utterance.rate = preview ? Math.max(0.86, Math.min(configuredRate, 0.98)) : Math.max(0.78, Math.min(configuredRate, 1.12));
             utterance.pitch = Math.max(0.85, Math.min(configuredPitch, 1.15));
             utterance.volume = 1;
-            // Falar no próprio gesto, inclusive quando a lista de vozes ainda
-            // está vazia: o sistema pode usar sua voz padrão para pt-BR.
+            // Falar no próprio gesto, somente com uma voz identificada como local.
             activeBrowserUtterance = utterance;
             utterance.onend = () => {
                 if (activeBrowserUtterance === utterance) activeBrowserUtterance = null;
@@ -1534,7 +1538,7 @@
             if (!phrase) return;
             document.dispatchEvent(new Event('bia:speech-starting'));
             if (!preview) document.dispatchEvent(new CustomEvent('bia:communication-activated', {detail:{text:phrase}}));
-            if (voiceSelect.value === 'edge-francisca') {
+            if (voiceSelect.value === 'edge-francisca' && onlineVoiceAllowed()) {
                 speakWithEdgeTTS(phrase, preview);
                 return;
             }
@@ -1856,6 +1860,7 @@
             window.location.href = `mailto:${encodeURIComponent(email).replace(/%40/g, '@')}`;
         }
         function emailGuardianById(id) {
+            if (!requireAdminAccess()) return;
             const guardian = guardians.find(g => g.id === id);
             if (guardian?.email) emailGuardian(guardian.email);
         }
@@ -2036,7 +2041,7 @@
         function clearAllData() {
             if (!requireAdminAccess()) return;
             if (!confirm('Apagar todos os dados locais da Jornada de Bia neste navegador?')) return;
-            if (!confirm('Isso apaga dados de saúde, histórico, símbolos, responsáveis, preferências e aprendizado local. A conta na nuvem e os backups baixados permanecem. Confirmar?')) return;
+            if (!confirm('Isso apaga dados de saúde, histórico, símbolos, responsáveis, preferências e aprendizado local. Arquivos já baixados e cópias compartilhadas permanecem. Confirmar?')) return;
             // Apaga somente dados pertencentes à Jornada de Bia; preserva outras aplicações
             // que compartilhem a mesma origem. Também encerra a sessão de responsáveis.
             const localCleared = StorageService.clear();
@@ -2407,7 +2412,24 @@
 
         voiceSelect.addEventListener('change', () => {
             const selected = voiceSelect.value;
-            StorageService.setItem('selectedVoice', selected);
+            if (selected === 'edge-francisca') {
+                if (voiceSelect.dataset?.localOnly === 'true' || !requireAdminAccess()) { loadVoices(); return; }
+                if (!onlineVoiceAllowed()) {
+                    const accepted = confirm('A voz Francisca online envia a frase ao serviço Edge TTS no Render e à Microsoft. Não inclua dados pessoais ou de saúde. Você pode voltar à voz local quando quiser. Ativar voz online?');
+                    if (!accepted || !StorageService.setItem('onlineVoiceAllowedV1', 'true')) { loadVoices(); return; }
+                }
+            } else {
+                stopCurrentSpeech();
+                edgeAudioCache.clear();
+                // Desativar a opção online é permitido sem PIN.
+                StorageService.removeItem('onlineVoiceAllowedV1');
+            }
+            if (!StorageService.setItem('selectedVoice', selected)) {
+                StorageService.removeItem('onlineVoiceAllowedV1');
+                loadVoices();
+                showToast('Não foi possível salvar a preferência de voz.');
+                return;
+            }
             currentVoice = selected;
             updateVoiceQuality();
             previewVoice();
@@ -2939,6 +2961,23 @@
             return guardianUnlockRequest;
         };
 
+        // Links informativos externos e e-mail exigem desbloqueio; comunicação
+        // com responsáveis (inclusive SOS) permanece disponível à criança.
+        function guardInformationalLinks(event) {
+            const link = event.target.closest?.('a[data-parental-link]');
+            if (!link || (guardianUnlocked && SecurityService.isUnlocked())) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            if (event.type !== 'click') return;
+            window.requestGuardianUnlock().then(unlocked => {
+                if (unlocked) showToast('Link liberado. Toque novamente para abrir.');
+            });
+        }
+        document.addEventListener('click', guardInformationalLinks, true);
+        document.addEventListener('auxclick', guardInformationalLinks, true);
+        document.addEventListener('contextmenu', guardInformationalLinks, true);
+
+
         // ============================================
         // V15: FLUXOS DE COMUNICAÇÃO E CONTEXTO
         // ============================================
@@ -3263,7 +3302,7 @@
         if(!window.SecurityService?.isUnlocked?.()){feedback.textContent='Desbloqueie a organização para mover todas as frases para a lixeira.';return;}
         if(!data.phrases.length)return;
         try{assertCloudState();}catch(error){feedback.textContent=error.message;return;}
-        const message='Mover as '+data.phrases.length+' frases deste aparelho para a lixeira? Você poderá restaurá-las. A conta online não será alterada.';
+        const message='Mover as '+data.phrases.length+' frases deste aparelho para a lixeira? Você poderá restaurá-las.';
         if(!confirm(message))return;
         const next={...data,phrases:[],trash:[...(data.trash||[]),...data.phrases.map(p=>({...p,deletedAt:new Date().toISOString()}))]};
         if(JSON.stringify(next).length>1000000||StorageService.setItem(STORE_KEY,JSON.stringify(next))===false){feedback.textContent='Não foi possível mover as frases. Elas foram preservadas.';return;}
@@ -3286,7 +3325,7 @@
                 assertCloudState();
                 const restore=!!b.dataset.restorePhrase,id=restore?b.dataset.restorePhrase:b.dataset.delete;
                 const phrase=(restore?data.trash:data.phrases).find(x=>x.id===id);if(!phrase)return;
-                if(!restore&&!confirm(`Mover “${phrase.text}” para a lixeira deste aparelho? Você poderá restaurar. A conta online não será alterada.`))return;
+                if(!restore&&!confirm(`Mover “${phrase.text}” para a lixeira deste aparelho? Você poderá restaurar.`))return;
                 const next=JSON.parse(JSON.stringify(data));
                 if(restore){
                     if(!next.phrases.some(p=>p.id===id)){const {deletedAt,...saved}=phrase;next.phrases.push(saved);if(!next.categories.includes(saved.category||'Geral'))next.categories.push(saved.category||'Geral');}

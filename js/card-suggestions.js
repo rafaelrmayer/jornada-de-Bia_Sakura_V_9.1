@@ -51,7 +51,7 @@
     return {order:validateOrder(local()), source:'local'};
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = {endpoint, validate, request, resolveOrder};
-  if (!root.document) return;
+  if (!root.document || root.JBReleasePrivacy?.development !== true) return;
   const el = id => document.getElementById(id);
   const grid = el('neuralCards');
   if (!grid) return;

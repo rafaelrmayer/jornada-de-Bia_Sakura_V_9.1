@@ -12,12 +12,12 @@ O aplicativo respeita diferentes formas de comunicação, incluindo símbolos, f
 
 ## Começar a usar
 
-1. Abra o aplicativo e explore **Comunicação**. As funções locais não exigem conta Google.
+1. Abra o aplicativo e explore **Comunicação**. A versão pública não exige cadastro nem login.
 2. Personalize frases, categorias, símbolos e preferências conforme as necessidades da pessoa.
 3. Em **Apoio**, ajuste aparência, acessibilidade e voz. A administração utiliza um PIN local.
-4. Se desejar guardar e trazer frases entre aparelhos, conecte sua conta Google em **Apoio → Conta e backup**.
+4. Se desejar guardar uma cópia dos dados, use **Apoio → Backup e restauração**, após desbloquear a administração.
 
-A aplicação é uma PWA: pode ser instalada em navegadores compatíveis. Após o carregamento e cache dos recursos, as funções locais podem ser usadas offline. A disponibilidade da voz offline depende das vozes instaladas no dispositivo. Conta online e serviços externos exigem conexão.
+A aplicação é uma PWA: pode ser instalada em navegadores compatíveis. Após o carregamento e cache dos recursos, as funções locais podem ser usadas offline. A disponibilidade da voz offline depende das vozes instaladas no dispositivo. Serviços externos opcionais exigem conexão.
 
 ## O que o aplicativo oferece
 
@@ -30,7 +30,7 @@ A aplicação é uma PWA: pode ser instalada em navegadores compatíveis. Após 
 | **Relatório para a fono** | Resumo semanal visual, contagens por expressão, contexto e função, observações e revisão antes de imprimir em PDF ou compartilhar texto. |
 | **Saúde e cuidados** | Alergias, nível de suporte informado, sensibilidades, gestos de dor ou desconforto e preferências de atendimento, apenas no aparelho. |
 | **Modo Calmo** | Ambiente e recursos voltados ao conforto sensorial. |
-| **Apoio** | Quatro blocos: Aparência e acessibilidade, Voz, Conta e backup e Família e compartilhamento. |
+| **Apoio** | Quatro blocos: Aparência e acessibilidade, Voz, Backup e restauração e Família e responsáveis. |
 
 A navegação principal mantém Saúde e cuidados e Modo Calmo como destinos separados. Cartões, símbolos e frases estão reunidos em Comunicação.
 
@@ -42,56 +42,27 @@ As flores representam o acompanhamento, sem ranking ou notas. A consolidação d
 
 Na revisão do relatório, informações de Saúde e cuidados só são incluídas se o responsável selecionar os campos. Todos começam desmarcados. A prévia permite conferir o conteúdo antes de gerar uma cópia.
 
-## Conta Google e compartilhamento
+## Arquitetura e recursos experimentais
 
-O Google é usado para **entrada opcional na conta**, substituindo os formulários de senha e recuperação do aplicativo. Isso não move o banco para o Google Cloud: a API está no Render e o PostgreSQL no Neon.
-
-- **Guardar minhas frases na conta** e **Trazer frases da conta** são ações explícitas.
-- Não há sincronização automática em segundo plano. Edições conflitantes são revisadas por frase; exclusões não são propagadas automaticamente.
-- Convites permitem **Só visualizar** ou **Pode editar** os cartões e categorias da família. O código é compartilhado manualmente e vale por 48 horas.
-- Somente o responsável da família gerencia pessoas e consulta o histórico dos cartões da conta.
-- Saúde, Jardim e relatórios não são disponibilizados aos convidados por esses convites.
-- Revogar acesso à conta não apaga cópias que alguém já tenha importado ou recebido.
-
-O login Google e o PIN administrativo local são mecanismos diferentes. O token da API fica apenas na memória da sessão, não no backup ou no armazenamento persistente do navegador.
-
-## APIs e arquitetura
-
-| Componente | Papel e limites |
-|---|---|
-| **Aplicativo web / GitHub Pages** | HTML, CSS e JavaScript; interface, dados locais e cache PWA. |
-| **Data API / Render** | Backend Python com FastAPI: autenticação Google, famílias, categorias, cartões, revisão de edições, lixeira, convites, permissões e histórico. |
-| **PostgreSQL / Neon** | Persistência dos dados da conta. A conexão do banco existe somente no backend. |
-| **Google Identity Services** | Login com Google; a API valida a credencial antes de emitir a sessão própria do aplicativo. |
-| **Web Speech API** | Vozes disponíveis no navegador/dispositivo. |
-| **Serviço Edge TTS** | Opção de voz online; o texto solicitado é enviado ao serviço de voz. |
-| **Neural API** | Demonstração opcional de ordenação de cartões, separada do uso cotidiano e restrita ao laboratório administrativo na interface. |
-
-**Data API:** https://jornada-de-bia-data-api.onrender.com
-
-**Repositório do backend:** [jornada-de-bia-data-api](https://github.com/rafaelrmayer/jornada-de-bia-data-api) — acesso conforme as permissões do repositório.
-
-O navegador não recebe credenciais PostgreSQL, segredo JWT ou chaves privadas de serviços. CORS restringe as origens permitidas; autenticação e permissões são verificadas pela API. Hospedagens gratuitas podem apresentar espera ao reativar serviços após inatividade.
-
-### Aprendizado e laboratório
-
-O projeto contém aprendizado local, sugestões contextuais e experimentos com Random Forest e rede neural. A demonstração neural usa pesos sintéticos e pode executar no navegador; a consulta externa é opcional e explícita. Não é um modelo clinicamente validado nem determina a intenção da pessoa.
-
-O laboratório fica oculto para contas comuns e depende da autorização específica do backend, além do desbloqueio local. Essa restrição da interface não torna o JavaScript público privado nem substitui controles próprios da API externa.
+A versão pública usa HTML, CSS e JavaScript, armazenamento local e cache PWA.
+A voz inicial é local; Francisca Neural online é opção do responsável após aviso e PIN, quando disponível.
+A busca ARASAAC é explícita, administrativa e opcional.
+A Data API, entrada Google, convites e laboratório remoto foram mantidos no código histórico para testes isolados
+em loopback, mas não são carregados como funcionalidades da interface pública.
+O aprendizado e as sugestões cotidianas executam no dispositivo e não são avaliações clínicas.
 
 ## Privacidade, saúde e backups
 
 A [página de privacidade e licenças](https://rafaelrmayer.github.io/jornada-de-Bia_Sakura_V_9.1/privacy.html) explica
-quais dados ficam no aparelho, quais serviços recebem dados e como apagar ou exportar informações.
+quais dados ficam no aparelho, quais serviços recebem dados e como apagar ou exportar informações. Consulte também [Termos de Uso](terms.html).
 O código e os materiais próprios usam a [PolyForm Noncommercial 1.0.0](LICENSE),
 com [aviso de autoria](NOTICE). Pictogramas e demais componentes de terceiros
 mantêm suas condições próprias.
 
 - Não há campos de CPF, endereço ou documentos no formulário de Saúde e cuidados.
-- Saúde permanece no aparelho e exige desbloqueio administrativo para acesso pela interface. Não é enviada à conta nem incluída nos novos backups gerais.
+- Saúde permanece no aparelho e exige desbloqueio administrativo para acesso pela interface. Não é incluída nos novos backups gerais.
 - O importador descarta saúde de backups antigos. Arquivos já exportados anteriormente não são alterados por uma atualização do app.
-- O backup local por arquivo é protegido com senha e criptografia. Essa senha não é o PIN e não é recuperada pelo Google.
-- O banco da conta possui rotina de backup criptografado, separada do backup local. A restauração foi exercitada em ambiente separado; a primeira execução diária agendada foi conferida.
+- O backup local por arquivo é protegido com senha e criptografia. Essa senha não é o PIN; guarde-a separadamente.
 - O PIN protege a interface, mas não criptografa os dados locais do navegador. Limpar o navegador ou perder o aparelho pode eliminar informações locais, inclusive saúde, que não entra no backup geral.
 - Um PDF ou texto exportado fica fora do controle do aplicativo. Compartilhe apenas o necessário com pessoas escolhidas pelo responsável.
 
@@ -113,7 +84,7 @@ python -m http.server 8000 --bind 127.0.0.1
 
 Abra **http://localhost:8000**. Evite abrir `index.html` diretamente por `file://`, pois recursos de segurança e PWA dependem de um contexto apropriado.
 
-Os recursos locais não precisam do backend. O acesso Google em desenvolvimento exige configuração da origem e do cliente OAuth correspondente; não habilite origens indiscriminadamente na API de produção.
+Os recursos locais não precisam do backend. O fluxo legado de conta e laboratório é exclusivo de teste explícito em loopback; não o habilite em sites públicos.
 
 ### Verificação técnica
 
@@ -129,7 +100,7 @@ O fluxo de navegador em `tests/browser/simpler-phrases.cjs` exige Playwright, Ch
 BIA_TEST_SITE=http://127.0.0.1:8000 node tests/browser/simpler-phrases.cjs
 ```
 
-Se necessário, informe o executável em `BIA_CHROMIUM_PATH`. O teste usa API, Google e vozes simulados, sem validar entrega de serviços reais. A suíte Node atual possui 95 testes; validação automatizada não substitui os testes de uso.
+Se necessário, informe o executável em `BIA_CHROMIUM_PATH`. O teste usa API, Google e vozes simulados, sem validar entrega de serviços reais. A suíte Node possui testes automatizados; validação automatizada não substitui os testes de uso.
 
 ## Documentação por assunto
 
@@ -149,7 +120,7 @@ Arquivos `CHANGELOG_*`, `NOTAS_*` e documentos de versões anteriores registram 
 
 ## Próximas validações
 
-- Conferir permissões de consulta e edição com uma segunda conta real.
+- Confirmar as condições do serviço externo Edge TTS, inclusive logs e localização, antes da homologação da distribuição.
 - Repetir o teste de lixeira e restauração na interface simplificada.
 - Conferir Saúde e cuidados e a seleção no relatório após publicar.
 - Continuar os testes de voz, navegação e acessibilidade em dispositivos reais.
@@ -169,7 +140,7 @@ O piloto usa um site estático separado. Configure o comando de build como
 `dist-render-pilot`. Use uma branch de homologação com deploy manual.
 
 A compilação adiciona um aviso de teste e restringe conexões do aplicativo à
-origem do piloto. Controles de conta e compartilhamento ficam ocultos. Faça os
+origem do piloto. Conta, compartilhamento, laboratório e chamadas externas de voz e busca ficam desativados. Faça os
 testes com dados fictícios. O piloto é acessível por URL pública.
 
 A homologação cobre comunicação por cartões, composição de frases,

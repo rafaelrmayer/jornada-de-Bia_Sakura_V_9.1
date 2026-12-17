@@ -6,7 +6,7 @@
     'predictivePhraseData','contextBrainData','environmentContext','phraseUsage','symbolUsage',
     'childProfile','aiFeedback','selectedVoice','voiceRate','voicePitch','autoSpeak','theme','selectedIntent','activeHub','tempMessage',
     // Dados de segurança pertencentes à Jornada de Bia (formato legado e atual).
-    'guardianPinHash','guardianPin'
+    'guardianPinHash','guardianPin','jornadaGuardianAttempts'
   ]);
   const sessionKeys = new Set([
     'jornadaGuardianUnlocked','jornadaGuardianAttempts','jornadaBia:guardianSessionAt'
