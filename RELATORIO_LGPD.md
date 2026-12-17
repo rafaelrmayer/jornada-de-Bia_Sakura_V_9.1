@@ -40,3 +40,7 @@
 A partir desta revisão, `python3 scripts/build-render-pilot.py` continua gerando o piloto com aviso de uso de dados fictícios. Para conferir separadamente a aparência de loja, execute `python3 scripts/build-render-pilot.py --store-candidate`, que gera `dist-store-candidate/`. O candidato não exibe o aviso geral de testes, mantém os dois links legais no topo e não inclui a conta nem o painel ou script de API externa experimental. Biometria continua local, sem validação por servidor; notificações são apenas manuais. A documentação do candidato identifica Microsoft Edge TTS, Render, ARASAAC e WhatsApp.
 
 **Não publicar esse candidato nem utilizá-lo com dados reais antes de concluir as verificações jurídicas e dos fornecedores.** A voz online continua limitada a frases fictícias até essa validação. O comando não altera nem publica o piloto.
+
+## Registro Simplificado de Operações de Tratamento
+
+A [minuta de ROPA](docs/ropa.md), datada de 17/12/2026, consolida o mapeamento das operações, dados, titulares, finalidades, hipóteses legais em avaliação, terceiros, retenção, medidas de segurança e resposta a incidentes. Deve ser validada juntamente com o inventário, a matriz de bases legais e o RIPD. Não comprova aprovação jurídica, dispensa de encarregado nem autorização para uso de dados reais.
