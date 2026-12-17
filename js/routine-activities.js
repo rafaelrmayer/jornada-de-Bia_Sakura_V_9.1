@@ -64,6 +64,35 @@ function resetDay(next) {
     next.priorityId=null;next.pausedId=null;
     next.completions=recentCompletions(next.completions,now);
 }
+// Sem Web Locks, uma transação exclusiva ordena as gravações entre abas.
+// O banco guarda apenas o mecanismo de coordenação, sem dados da família.
+function withRoutineLock(write) {
+    if (navigator.locks?.request) {
+        return navigator.locks.request('bia-routine-write', {ifAvailable:true}, async lock=>{
+            if(!lock){
+                feedback('Há uma gravação em outra aba. Confira a rotina antes de tentar novamente.');
+                return false;
+            }
+            const ok=write();
+            // Deixe o navegador publicar a alteração antes de liberar o bloqueio.
+            if(ok) await new Promise(resolve=>setTimeout(resolve,0));
+            return ok;
+        });
+    }
+    if (!window.indexedDB) return write();
+    return new Promise((resolve,reject)=>{
+        const request=indexedDB.open('bia-routine-lock',1);
+        request.onupgradeneeded=()=>request.result.createObjectStore('lock');
+        request.onerror=()=>reject(request.error);
+        request.onsuccess=()=>{
+            const db=request.result;
+            const tx=db.transaction('lock','readwrite');
+            db.close();
+            tx.onabort=()=>reject(tx.error);
+            tx.objectStore('lock').get(1).onsuccess=()=>resolve(write());
+        };
+    });
+}
 async function commit(change,{restricted=false,notice='Rotina salva neste aparelho.'}={}) {
     if(routineWriting)return false;
     routineWriting=true;
@@ -80,12 +109,23 @@ async function commit(change,{restricted=false,notice='Rotina salva neste aparel
             const next=JSON.parse(JSON.stringify(state)),newDay=next.date!==dayKey(new Date());resetDay(next);change(next);
             const encoded=JSON.stringify(next);
             localStorage.setItem(KEY,encoded);
-            state=next;savedRaw=encoded;if(newDay)dismissed.clear();feedback(notice);render();return true;
+            state=next;savedRaw=encoded;if(newDay)dismissed.clear();render();return true;
         }catch{feedback('Não foi possível salvar a rotina neste aparelho. Nada foi alterado; o texto digitado foi mantido.');render();return false;}
     };
     try {
         // Serializa gravações entre abas em navegadores com Web Locks.
-        return await (navigator.locks?.request?navigator.locks.request('bia-routine-write',write):write());
+        const ok=await withRoutineLock(write);
+        if(!ok)return false;
+        // Confirme a persistência em outra tarefa antes de apagar o rascunho.
+        await new Promise(resolve=>setTimeout(resolve,0));
+        const persisted=localStorage.getItem(KEY);
+        if(persisted!==savedRaw){
+            state=normalize(persisted);savedRaw=persisted;
+            feedback('A rotina mudou em outra aba. Confira a lista antes de tentar novamente.');
+            render();return false;
+        }
+        feedback(notice);
+        return true;
     }catch{feedback('Não foi possível salvar a rotina. Tente novamente.');return false;}
     finally{routineWriting=false;}
 }

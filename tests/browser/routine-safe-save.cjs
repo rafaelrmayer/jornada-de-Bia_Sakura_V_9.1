@@ -4,6 +4,7 @@ const browser=await chromium.launch({executablePath:process.env.BIA_CHROMIUM_PAT
 try{
  const site=process.env.BIA_TEST_SITE||'http://127.0.0.1:8147';
  const context=await browser.newContext({viewport:{width:390,height:900},serviceWorkers:'block'});
+ if(process.env.BIA_NO_LOCKS) await context.addInitScript(()=>Object.defineProperty(navigator,'locks',{value:undefined}));
  await context.route('**/*',r=>r.request().url().startsWith(site)?r.continue():r.abort());
  async function open(){const p=await context.newPage();await p.goto(site);await p.waitForFunction(()=>window.setGuardianMode);await p.evaluate(()=>{setGuardianMode(true);showPage('routine')});await p.locator('#biaRoutineManage').click();return p;}
  const a=await open(),b=await open();
@@ -18,7 +19,11 @@ try{
  // Duas inclusões concorrentes: uma vence; a outra deve exigir revisão.
  const c=await open(),d=await open();await c.locator('#biaRoutineName').fill('Concorrente C');await d.locator('#biaRoutineName').fill('Concorrente D');
  await Promise.all([c.locator('#biaRoutineAdd').click(),d.locator('#biaRoutineAdd').click()]);
- await c.waitForTimeout(150);
+ await Promise.all([c,d].map(page=>page.waitForFunction(()=>{
+   const text=document.getElementById('biaRoutineSaveStatus').textContent;
+   return text.includes('outra aba') || (text.includes('Rotina salva') && !document.getElementById('biaRoutineName').value);
+ })));
+ assert.deepEqual(await read(c),await read(d));
  const names=(await read(c)).items.map(x=>x.name);assert.equal(names.filter(n=>/^Concorrente/.test(n)).length,1);
  const loser=names.includes('Concorrente C')?d:c;assert.match(await loser.locator('#biaRoutineSaveStatus').innerText(),/outra aba/);assert.notEqual(await loser.locator('#biaRoutineName').inputValue(),'');
  // Falha de escrita não altera lista, marcação, ordem ou preferências.

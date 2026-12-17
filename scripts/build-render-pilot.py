@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import shutil
+import hashlib
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,6 +51,17 @@ def build():
         shutil.copy2(ROOT / name, OUTPUT / name)
     for name in DIRECTORIES:
         shutil.copytree(ROOT / name, OUTPUT / name, dirs_exist_ok=True)
+
+    # A atualização do worker depende de uma mudança nos seus bytes.
+    digest = hashlib.sha256()
+    for path in sorted(OUTPUT.rglob("*")):
+        if path.is_file() and path != OUTPUT / "sw.js":
+            digest.update(path.relative_to(OUTPUT).as_posix().encode() + b"\0")
+            digest.update(hashlib.sha256(path.read_bytes()).digest())
+    worker = OUTPUT / "sw.js"
+    source = worker.read_text(encoding="utf-8")
+    worker.write_text(source.replace("jornada-bia-sakura-", "jornada-bia-sakura-" +
+                                     digest.hexdigest()[:16] + "-", 1), encoding="utf-8")
 
 
 if __name__ == "__main__":

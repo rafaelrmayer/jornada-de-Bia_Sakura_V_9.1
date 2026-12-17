@@ -53,7 +53,7 @@
         <div class="header-container">
             <div class="header-left">
                 <div class="logo-container visual-pencil" aria-hidden="true"><img src="icons/zen-sakura-logo.svg" alt=""></div>
-                <button class="header-brand-title sakura-home-link" data-page="home" type="button" aria-label="Voltar ao início da Jornada de Bia"><strong>A Jornada de Bia</strong><small>Meu espaço de comunicação</small></button>
+                <button class="header-brand-title sakura-home-link" data-page="home" type="button" title="Voltar ao início"><strong>A Jornada de Bia</strong><small>Meu espaço de comunicação</small></button>
             </div>
             <div class="header-actions">
                 <div class="header-title"><h1 id="headerGreeting" aria-live="polite">Oi, Bia</h1></div>
@@ -81,21 +81,15 @@
     </nav>
 
     <nav class="visual-bottom-nav" aria-label="Navegação principal inferior">
-        <button class="nav-item active" data-page="home" type="button"><span aria-hidden="true">⌂</span><small>Início</small></button>
+        <button class="nav-item active" aria-current="page" data-page="home" type="button"><span aria-hidden="true">⌂</span><small>Início</small></button>
         <button class="nav-item" data-page="my-communication" type="button"><span aria-hidden="true">💬</span><small>Comunicação</small></button>
         <button class="nav-item" data-page="routine" type="button"><span aria-hidden="true">📅</span><small>Rotina</small></button>
+        <button class="nav-item" data-page="activities" type="button"><span aria-hidden="true">🎵</span><small>Música</small></button>
+        <button class="nav-item" data-page="word-goals" type="button"><span aria-hidden="true">🌷</span><small>Jardim da Bia</small></button>
+        <button class="nav-item" data-page="medical" type="button"><span aria-hidden="true">🏥</span><small>Saúde e cuidados</small></button>
         <button class="nav-item" data-page="sensory-crisis" type="button"><span aria-hidden="true">🌸</span><small>Modo Calmo</small></button>
-        <button class="nav-item" id="biaMoreToggle" type="button" aria-expanded="false" aria-controls="biaMoreMenu"><span aria-hidden="true">☰</span><small>Mais</small></button>
+        <button class="nav-item" data-page="settings" type="button"><span aria-hidden="true">⚙</span><small>Apoio</small></button>
     </nav>
-    <div id="biaMoreMenu" class="bia-more-menu" hidden role="region" aria-label="Mais opções de navegação">
-        <div class="bia-more-heading"><strong>Mais opções</strong><button id="biaMoreClose" type="button" aria-label="Fechar mais opções">×</button></div>
-        <button class="nav-item" data-page="activities" type="button">🎵 Música e atividades</button>
-        <button class="nav-item" data-page="word-goals" type="button">🌷 Jardim da Bia e relatórios</button>
-        <button class="nav-item" data-page="emotions" type="button">🌷 Emoções</button>
-        <button class="nav-item" data-page="medical" type="button">🏥 Saúde e cuidados</button>
-        <button class="nav-item" data-page="settings" type="button">⚙ Apoio</button>
-        <button class="nav-item" data-page="about" type="button">ℹ Sobre e contato</button>
-    </div>
 
     <!-- ===== CONTEÚDO PRINCIPAL ===== -->
     <main class="main-content" id="mainContent" tabindex="-1">
@@ -829,6 +823,10 @@
                     <p class="setting-help biometric-warning">ETAPA DE TESTE: esta prova de conceito usa WebAuthn local no navegador, mas ainda não tem validação por servidor. Não a use como única proteção de dados sensíveis. Publique apenas em HTTPS; a Jornada de Bia não recebe nem armazena sua impressão digital ou rosto.</p>
                 </div></details></div>
 </details>
+<section class="support-links" aria-label="Emoções e informações">
+    <button type="button" data-page="emotions">🌷 Emoções</button>
+    <button type="button" data-page="about">ℹ Sobre e contato</button>
+</section>
 <details id="supportMoreOptions" class="support-extra"><summary>Mais opções</summary><section class="support-links" aria-label="Área de apoio">
                     <button class="intent-btn create-symbol-shortcut" id="homeCreateSymbolBtn" type="button" aria-label="Criar símbolo"><span class="intent-icon" aria-hidden="true"><img src="icons/add.svg" alt=""></span><span>Criar símbolo</span><small>adicionar cartão</small></button>
                     <button type="button" data-page="assistant">🦋 Assistente</button>
