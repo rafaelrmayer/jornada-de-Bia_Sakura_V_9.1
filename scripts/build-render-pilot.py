@@ -15,20 +15,20 @@ def build():
     source = (ROOT / "index.html").read_text(encoding="utf-8")
     policy = (
         '    <meta http-equiv="Content-Security-Policy" '
-        'content="connect-src \'self\'; script-src \'self\' \'unsafe-inline\'; '
-        'img-src \'self\' data: blob:; media-src \'self\' blob: data:; font-src \'self\' data:; '
+        'content="connect-src \'self\' https://servi-o-edge-tts.onrender.com/api/tts '
+        'https://api.arasaac.org/v1/pictograms/pt/search/ https://static.arasaac.org/pictograms/; '
+        'script-src \'self\' \'unsafe-inline\'; '
+        'img-src \'self\' data: blob: https://static.arasaac.org/pictograms/; media-src \'self\' blob: data:; font-src \'self\' data:; '
         'style-src \'self\' \'unsafe-inline\'; object-src \'none\'; '
         'frame-src \'none\'; form-action \'self\'; base-uri \'self\'">\n'
         '    <meta name="robots" content="noindex, nofollow">\n'
         '    <style>\n'
-        '        [aria-labelledby="dataAccountTitle"], .support-sharing, #experimentalCardsAdmin,'
-        ' #arasaacPicker > p:first-of-type, #arasaacPicker > label, #arasaacQuery,'
-        ' #arasaacSearch, #arasaacStatus, #arasaacResults { display: none !important; }\n'
+        '        [aria-labelledby="dataAccountTitle"], .support-sharing, #experimentalCardsAdmin { display: none !important; }\n'
         '    </style>\n'
     )
     notice = (
         '\n        <p class="settings-group">Versão de testes. Use dados fictícios. '
-        'Conta Google e voz online desativadas. O WhatsApp pode receber o texto ao abrir. '
+        'Conta Google desativada. A voz online e a busca ARASAAC são opcionais e enviam dados somente quando utilizadas. O WhatsApp pode receber o texto ao abrir. '
         '<a href="privacy.html">Privacidade e contato</a></p>'
     )
     head = '    <meta charset="UTF-8">\n'
@@ -36,15 +36,12 @@ def build():
     if source.count(head) != 1 or source.count(main) != 1:
         raise RuntimeError("Revise os pontos de inserção do piloto no index.html.")
     html = source.replace(head, head + policy).replace(main, main + notice)
-    html = html.replace('id="voiceSelect"', 'id="voiceSelect" data-local-only="true"')
+    # Marcador de pacote independente da seleção de voz: nem em loopback o
+    # pacote publicado pode iniciar a conta ou o laboratório experimental.
+    html = html.replace('<html lang="pt-BR">', '<html lang="pt-BR" data-release-pilot="true">', 1)
     html = "\n".join(
         line for line in html.split("\n")
         if 'fonts.googleapis.com' not in line and 'fonts.gstatic.com' not in line
-        and '<option value="edge-francisca">' not in line
-    )
-    html = html.replace(
-        "A voz local usa o aparelho. Francisca envia cada texto ao serviço de voz online, inclusive na fala automática. Para ativá-la nesta aba, desbloqueie a administração e confirme.",
-        "O piloto usa apenas vozes locais disponíveis neste aparelho.",
     )
 
     # O pacote público não carrega login, convites ou sincronização.

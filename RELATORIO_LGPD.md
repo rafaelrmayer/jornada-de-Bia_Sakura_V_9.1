@@ -2,7 +2,7 @@
 
 **Data:** 17/12/2026  
 **Responsável pelo projeto:** Rafael Ricardo Mayer — rafael10mayer@gmail.com  
-**Escopo:** versão de homologação (Render), baseada no commit d6f7407239962d9699acb4b68a733a969a143b2f. Complementa as mudanças da main sem substituir os ajustes de interface e de minimização já existentes no piloto. Este registro não é uma certificação jurídica nem autoriza uso de dados reais no piloto.
+**Escopo:** versão de homologação (Render), atualizada após o PR #93. Complementa as mudanças da main sem substituir os ajustes de interface e de minimização já existentes no piloto. Este registro não é uma certificação jurídica nem autoriza uso de dados reais no piloto.
 
 ## Evidências técnicas
 
@@ -10,8 +10,8 @@
 |---|---|
 | Política pública | `privacy.html` detalha dados locais, terceiros, direitos, contato, limitações e licenças; termos separados em `terms.html`. Ambos integram o pacote e o cache offline. |
 | Proteção parental | O PIN/biometria preexistente é reutilizado para configurações administrativas, contatos, importação, exportação, limpeza. Links informativos externos e a abertura do e-mail no app pedem desbloqueio; o usuário precisa tocar novamente. As ações essenciais de CAA, ligações, WhatsApp para contatos e SOS não passam pela nova trava. As páginas legais permanecem públicas; e-mail e referências externas aparecem em texto. O PIN protege a interface, não os dados em repouso. |
-| Voz | O piloto restringe vozes locais com `data-local-only`, remove Francisca e aplica CSP. Preservada, no código da versão completa, a ativação temporária por aba; bloqueio administrativo/sair limpa autorização em memória. O encaminhamento histórico é via Edge TTS não oficial, não Azure Speech Brasil contratado. Região, logs e retenção externa não foram validados. |
-| ARASAAC | O piloto usa pictogramas locais; CSP restringe a rede e os controles online ficam indisponíveis. Política e aviso na versão completa explicam termo e IP enviados à Espanha. |
+| Voz | A voz local permanece inicial. A pedido do responsável pelo projeto, Francisca volta a estar disponível no piloto para testes com dados fictícios. Ativação temporária por aba exige desbloqueio e confirmação; bloquear/sair limpa autorização em memória. API Edge TTS intermediária hospedada no Render (Oregon, EUA), não Azure Speech Brasil. A rota não grava explicitamente o texto em arquivo ou banco; logs e retenção externa não foram validados. |
+| ARASAAC | Busca online reativada na edição administrativa de símbolos para testes com termos genéricos. CSP limita conexões aos endereços definidos. Política e aviso explicam termo, IP e dados técnicos do acesso. Imagens escolhidas são armazenadas no dispositivo ao salvar. |
 | Conta e laboratório | O build piloto já exclui módulos de conta e login e usa CSP. O novo controle de release remove a interface de conta, compartilhamento e laboratório externo também no frontend público; módulos de conta e sugestões experimentais não inicializam fora de teste explícito em loopback. Não se presume apagamento de dados históricos de servidores. |
 | Backup | Cópias por arquivo com AES-GCM-256, PBKDF2-SHA-256, senha mínima de 8 caracteres; configuração, completo privado e aprendizado protegido descritos. Transferência via menu do aparelho (Drive ou outro destino); o destino escolhido pode ter tratamento próprio. Ficha/perfil antigos não entram nos novos backups. |
 | IA e dados locais | Mantidos os modelos locais, controles de aprendizado, revisão de dados antigos, exclusão de contatos, lixeira e limpeza completa. A limpeza inclui tentativas do PIN persistidas; cópias baixadas não são apagadas. |
@@ -19,16 +19,16 @@
 
 ## Validação automatizada
 
-- `node --test tests/*.test.cjs`: 149 testes aprovados (0 falhas), incluindo 7 novas verificações de release e privacidade.
+- `node --test tests/*.test.cjs`: 150 testes aprovados (0 falhas), incluindo a verificação da seleção inicial de voz local mesmo com Francisca disponível.
 - `python3 scripts/build-render-pilot.py`: build concluído.
-- `python3 tests/pilot_cache_test.py`: 1 teste aprovado.
+- `python3 tests/pilot_cache_test.py`: 1 teste aprovado, incluindo a lista restrita de conexões, o pacote sem conta, a presença de Francisca/ARASAAC e a atualização de cache.
 - A suíte Playwright de interface, os fluxos reais de sistemas externos e a instalação da PWA ainda precisam de homologação em navegador/dispositivo. Não houve execução de teste com dados reais de criança.
 
 ## Antes do envio à Microsoft Store / Google Play
 
 - [ ] Revisar este registro, a política, os termos, a matriz de bases legais e a minuta de RIPD com a assessoria jurídica. Confirmar enquadramento por finalidade, atendimento a titulares e procedimentos de incidentes.
-- [ ] Confirmar qual pacote será publicado (somente local, versão de loja) e alinhar seus textos e declarações à arquitetura efetiva. O piloto ainda contém aviso de dados fictícios e não é a build final de loja.
-- [ ] Manter voz online e busca online ARASAAC desativadas enquanto não forem verificadas condições do fornecedor, retenção, logs, transferências e documentação pertinente. Não declarar Azure Speech Brasil nem ausência de retenção sem comprovação.
+- [ ] Confirmar qual pacote será publicado (versão de loja com recursos locais e opcionais online) e alinhar seus textos e declarações à arquitetura efetiva. O piloto ainda contém aviso de dados fictícios e não é a build final de loja.
+- [ ] Antes de uso com dados reais, verificar condições dos fornecedores da voz online e da busca ARASAAC, retenção, logs, transferências e documentação pertinente. No piloto, testar apenas com conteúdo fictício. Não declarar Azure Speech Brasil nem ausência de retenção sem comprovação.
 - [ ] Verificar situação e retenção de dados antigos na Data API/Neon, acesso a backups históricos e procedimento para pedidos de eliminação. Não excluir dados externos sem avaliação e autorização.
 - [ ] Testar bloqueio/desbloqueio e expiração, edição de contatos e links informativos, comunicação/SOS, importação/exportação e exclusão, navegador offline, acessibilidade e atualização do service worker com dados fictícios.
 - [ ] Publicar política e termos acessíveis por HTTPS, incluir URL correta na ficha da loja, confirmar classificação, requisitos de público infantil, declarações de privacidade e permissões segundo o pacote real.

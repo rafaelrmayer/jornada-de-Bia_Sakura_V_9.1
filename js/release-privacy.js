@@ -3,7 +3,7 @@
     'use strict';
     const development = ['localhost', '127.0.0.1', '[::1]'].includes(root.location.hostname)
         && root.__BIA_ENABLE_ACCOUNT_TESTS__ === true
-        && document.getElementById('voiceSelect')?.dataset?.localOnly !== 'true';
+        && document.documentElement?.dataset?.releasePilot !== 'true';
     root.JBReleasePrivacy = Object.freeze({ development });
     const account = document.querySelector('[aria-labelledby="dataAccountTitle"]');
     const sharing = document.querySelector('.support-sharing');
