@@ -30,11 +30,12 @@ def build(store_candidate=False):
         '    </style>\n'
     )
     legal_links = '<a href="privacy.html">Política de Privacidade</a> · <a href="terms.html">Termos de Uso</a></p>'
-    notice = (
-        '\n        <p class="settings-group">' + legal_links if store_candidate else
-        '\n        <p class="settings-group">Versão de testes. Use dados fictícios. '
-        'Conta Google desativada. A voz online e a busca ARASAAC são opcionais e enviam dados somente quando utilizadas. O WhatsApp pode receber o texto ao abrir. ' + legal_links
+    external_notice = (
+        'A voz online e a busca ARASAAC são opcionais e enviam dados somente quando utilizadas. '
+        'O WhatsApp pode receber o texto ao abrir. '
     )
+    pilot_notice = '' if store_candidate else 'Versão de testes. Use dados fictícios. Conta Google desativada. '
+    notice = '\n        <p class="settings-group">' + pilot_notice + external_notice + legal_links
     head = '    <meta charset="UTF-8">\n'
     main = '<main class="main-content" id="mainContent" tabindex="-1">'
     if source.count(head) != 1 or source.count(main) != 1:
