@@ -151,8 +151,8 @@
                     <div class="sakura-board-cards" id="intentAdditionalCards" role="group" aria-label="Mais cartões de comunicação" hidden></div>
                 </div>
                 <div class="sakura-board-meta">
-                    <p>Pictogramas de Sergio Palao, do <a href="https://arasaac.org/terms-of-use" target="_blank" rel="noopener">ARASAAC</a> (Governo de Aragão, Espanha). Pictogramas ARASAAC sob <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
-                    <p class="pictogram-credit">Copo de água: Pequenas Girafas, Rafael Ricardo Mayer. <a href="assets/pequenas-girafas/NOTICE.txt">Aviso de autoria</a> · <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener noreferrer">PolyForm Noncommercial 1.0.0</a>.</p>
+                    <p>Pictogramas de Sergio Palao, do <a data-parental-link href="https://arasaac.org/terms-of-use" target="_blank" rel="noopener">ARASAAC</a> (Governo de Aragão, Espanha). Pictogramas ARASAAC sob <a data-parental-link href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
+                    <p class="pictogram-credit">Copo de água: Pequenas Girafas, Rafael Ricardo Mayer. <a href="assets/pequenas-girafas/NOTICE.txt">Aviso de autoria</a> · <a data-parental-link href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener noreferrer">PolyForm Noncommercial 1.0.0</a>.</p>
                 </div>
                 <div class="sakura-board-shortcuts">
                     <button class="nav-item" data-page="my-communication" type="button"><img src="icons/chat.svg" alt="">Minhas frases</button>
@@ -644,8 +644,8 @@
                 </section></details></div>
 </details>
 <details id="support-account" class="support-block" name="support-sections">
- <summary><span><strong>Conta e backup</strong><small>Guardar frases e recuperar cópias.</small></span></summary>
- <div class="support-block-body "><section class="settings-group data-account" aria-labelledby="dataAccountTitle">
+ <summary><span><strong>Backup e troca de aparelho</strong><small>Desbloqueie a administração para transferir o aprendizado.</small></span></summary>
+ <div class="support-block-body "><section class="settings-group data-account" aria-labelledby="dataAccountTitle" hidden inert>
                   <h3 id="dataAccountTitle">☁️ Conta e cópia das frases</h3>
                   <p>Guarde suas frases na conta ou traga uma cópia para este aparelho. Suas frases continuam disponíveis sem internet.</p>
                   <details><summary>O que fica salvo na conta?</summary><p>Frases e categorias. Imagens, Jardim e aprendizado continuam neste aparelho. Apagar no aparelho não apaga na conta. Alterações diferentes são revisadas antes de substituir uma frase.</p></details>
@@ -683,20 +683,20 @@
                   </div>
                 </section><div class="settings-group backup-section admin-protected" hidden>
                     <div class="group-title">📦 Backup e restauração</div>
-                    <p style="font-size:.8rem;color:var(--text-light);margin:0 0 12px;font-weight:600;">O backup completo inclui símbolos, contatos, mensagens, preferências e aprendizado.</p>
+                    <p style="font-size:.8rem;color:var(--text-light);margin:0 0 12px;font-weight:600;">O backup completo inclui símbolos, contatos, mensagens, preferências e aprendizado. O arquivo é criptografado com senha de pelo menos 8 caracteres; não inclui a ficha médica ou o perfil antigo.</p>
                     <p>Para trocar de aparelho, use Exportar aprendizado protegido. Leva frequências aproximadas de cartões e combinações permitidas e acertos e erros de sete exercícios. Não leva frases originais, cartões personalizados ou palavras do Jardim. No destino, escolha Importar backup. O progresso existente é preservado. Guarde a senha separadamente.</p>
                     <div class="data-buttons"><button type="button" id="openBackupShare" aria-haspopup="dialog">Salvar no Drive ou compartilhar</button><button id="exportLearningBtn" type="button">Exportar aprendizado protegido</button><button id="exportDataBtn" type="button">⬇️ Backup completo privado</button><button id="exportConfigBtn" type="button">⚙️ Backup configuração</button><button id="importDataBtn" type="button">⬆️ Importar backup</button><input id="importDataInput" type="file" accept="application/json" hidden></div><p id="backupLocalStatus" role="status" aria-live="polite"></p>
                 </div></div>
 </details>
 <details id="support-family" class="support-block" name="support-sections">
- <summary><span><strong>Família e compartilhamento</strong><small>Contatos de apoio, PIN e convites.</small></span></summary>
+ <summary><span><strong>Família e responsáveis</strong><small>Contatos de apoio e PIN.</small></span></summary>
  <div class="support-block-body "><section class="support-links"><button type="button" data-page="guardians">👨‍👩‍👧 Responsáveis e PIN</button></section><div class="admin-protected" hidden>
   <section class="settings-group" id="oldDataPanel" hidden>
     <h3>Dados de versões anteriores</h3>
     <p>Há campos antigos neste navegador. Eles ficam fora de novos backups. Descarte-os depois de conferir o que precisa guardar. Feche abas desatualizadas antes de continuar.</p>
     <button type="button" class="btn-save" id="reviewOldData">Conferir e remover dados antigos</button>
   </section>
-</div><div class="data-account support-sharing"><p id="dataSharingStatus" role="status" aria-live="polite"></p><div id="dataSharingOffline"><p>Para compartilhar frases, conecte sua conta Google.</p><button type="button" id="dataSharingConnect">Conectar minha conta</button></div><div id="dataSharingConnected" hidden><section class="family-sharing" aria-labelledby="dataAccessTitle">
+</div><div class="data-account support-sharing" hidden inert><p id="dataSharingStatus" role="status" aria-live="polite"></p><div id="dataSharingOffline"><p>Para compartilhar frases, conecte sua conta Google.</p><button type="button" id="dataSharingConnect">Conectar minha conta</button></div><div id="dataSharingConnected" hidden><section class="family-sharing" aria-labelledby="dataAccessTitle">
                      <h4 id="dataAccessTitle">Compartilhar com alguém</h4>
                      <p>Compartilhe frases e categorias da conta. Jardim e relatórios continuam neste aparelho.</p>
                      <div id="dataAccessOwner" hidden>
@@ -785,7 +785,7 @@
                     </div>
                     <div id="learningTopList" class="learning-top-list"></div>
                     <button id="resetLearningBtn" type="button" class="data-buttons learning-reset-btn icon-only-action" aria-label="Reiniciar aprendizado" title="Reiniciar aprendizado"><span aria-hidden="true">↻</span></button>
-                </div></details><section id="experimentalCardsAdmin" class="settings-group" aria-labelledby="neuralApiTitle" hidden>
+                </div></details><section id="experimentalCardsAdmin" class="settings-group" aria-labelledby="neuralApiTitle" hidden inert>
                     <h3 id="neuralApiTitle">Laboratório — cartões experimentais</h3><p>Configuração restrita à conta administradora do projeto.</p><p>O modelo usa dados fictícios; sua ordem não representa preferências reais. A ordenação é atualizada manualmente no teste. Não há treinamento com os cliques.</p>
                     <p>Por padrão, as sugestões são calculadas neste aparelho, sem enviar contexto à API. Desbloqueie a administração para mudar. No modo API externa, ao solicitar sugestões, enviamos somente o período do dia e o último cartão deste painel escolhido nesta sessão. Sem nome ou histórico de frases.</p>
                     <form id="neuralApiForm"><fieldset id="experimentConfigFields" disabled>
@@ -810,7 +810,7 @@
                     </details>
                 </section></details>
 <details id="supportDanger" class="support-danger"><summary>Limpar dados deste aparelho</summary><div class="settings-group">
-                    <p>Apaga os dados locais da Jornada de Bia neste navegador, incluindo fichas antigas. Os arquivos de backup já baixados e os dados da conta na nuvem permanecem disponíveis.</p>
+                    <p>Apaga os dados locais da Jornada de Bia neste navegador, incluindo fichas antigas. Arquivos de backup já baixados e cópias compartilhadas não são apagados.</p>
 
                     <div class="settings-item">
                         <div class="settings-label">
@@ -823,8 +823,9 @@
                     </div>
                 </div></details>
     <section class="sakura-support-contact" aria-labelledby="supportContactTitle">
-        <h3 id="supportContactTitle">Contato</h3>
-        <a href="mailto:rafael10mayer@gmail.com">rafael10mayer@gmail.com</a>
+        <h3 id="supportContactTitle">Privacidade e contato</h3>
+        <p><a href="privacy.html">Política de Privacidade</a> · <a href="terms.html">Termos de Uso</a></p>
+        <a data-parental-link href="mailto:rafael10mayer@gmail.com">rafael10mayer@gmail.com</a>
     </section>
 </section>
         </div>
@@ -978,11 +979,11 @@
                 
                 <section id="arasaacPicker" aria-labelledby="arasaacTitle">
 <h4 id="arasaacTitle">Imagem ARASAAC (opcional)</h4>
-<p>A busca envia a palavra digitada ao ARASAAC. Use termos como “água” ou “brincar”, sem nomes nem dados pessoais. Buscar exige internet; a imagem escolhida fica neste aparelho depois de salvar.</p>
+<p>A busca envia a palavra digitada e dados técnicos da conexão (como IP) ao ARASAAC, na Espanha. Use termos como “água” ou “brincar”, sem nomes nem dados pessoais. Buscar exige internet; a imagem escolhida fica neste aparelho depois de salvar.</p>
 <label for="arasaacQuery">Buscar pictograma em português</label><input id="arasaacQuery" type="search" maxlength="60" autocomplete="off" placeholder="Ex.: água">
 <button id="arasaacSearch" type="button">Buscar imagens</button><p id="arasaacStatus" role="status" aria-live="polite"></p><div id="arasaacResults" aria-label="Pictogramas encontrados"></div>
 <div id="arasaacSelected"></div><button id="arasaacRemove" type="button">Usar somente emoji</button>
-<p>Pictogramas: Sergio Palao / ARASAAC, Governo de Aragão. <a href="https://arasaac.org/terms-of-use" target="_blank" rel="noopener noreferrer">Condições de uso</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> (uso não comercial; adaptações com a mesma licença).</p>
+<p>Pictogramas: Sergio Palao / ARASAAC, Governo de Aragão. <a data-parental-link href="https://arasaac.org/terms-of-use" target="_blank" rel="noopener noreferrer">Condições de uso</a> · <a data-parental-link href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> (uso não comercial; adaptações com a mesma licença).</p>
 </section>
                 <div class="form-group">
                     <label for="symbolLabel">Nome *</label>
@@ -1029,8 +1030,8 @@
 <h4>Meus favoritos</h4><p id="pictogramFavoritesEmpty">Marque os cartões que quer encontrar aqui com facilidade.</p><div id="pictogramFavorites" class="pictogram-grid" role="group" aria-label="Símbolos favoritos"></div><button id="pictogramManageFavorites" type="button">Escolher favoritos</button>
 <h4>Palavras para combinar</h4><div id="pictogramStarters" class="pictogram-grid" role="group" aria-label="Palavras para montar a mensagem"></div>
 <h4>Escolha um assunto</h4><div id="pictogramCategories" role="group" aria-label="Assuntos da prancha"></div><div id="pictogramCards" class="pictogram-grid" role="group" aria-label="Cartões para montar a mensagem"></div>
-<p>Os cartões mantêm a ordem. As sugestões não mudam esta prancha.</p><p class="pictogram-credit">Pictogramas: Sergio Palao / <a href="https://arasaac.org/terms-of-use" target="_blank" rel="noopener noreferrer">ARASAAC</a>, Governo de Aragão — <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>.</p>
-<p class="pictogram-credit">Copo de água: Pequenas Girafas, Rafael Ricardo Mayer. <a href="assets/pequenas-girafas/NOTICE.txt">Aviso de autoria</a> · <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener noreferrer">PolyForm Noncommercial 1.0.0</a>.</p>
+<p>Os cartões mantêm a ordem. As sugestões não mudam esta prancha.</p><p class="pictogram-credit">Pictogramas: Sergio Palao / <a data-parental-link href="https://arasaac.org/terms-of-use" target="_blank" rel="noopener noreferrer">ARASAAC</a>, Governo de Aragão — <a data-parental-link href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>.</p>
+<p class="pictogram-credit">Copo de água: Pequenas Girafas, Rafael Ricardo Mayer. <a href="assets/pequenas-girafas/NOTICE.txt">Aviso de autoria</a> · <a data-parental-link href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener noreferrer">PolyForm Noncommercial 1.0.0</a>.</p>
 </section>
         <section id="myCommMostUsed" class="my-comm-panel" aria-labelledby="myCommMostUsedTitle" hidden>
             <h3 id="myCommMostUsedTitle">Mais usados neste aparelho</h3>
@@ -1049,13 +1050,13 @@
             <p id="myCommPhraseStatus" role="status" aria-live="polite"></p>
             <details class="my-comm-bulk-clear">
                 <summary>Organizar todas as frases</summary>
-                <p>Move todas as frases deste aparelho para a lixeira. Categorias, favoritos e aprendizado são preservados. Nada é apagado da conta.</p>
+                <p>Move todas as frases deste aparelho para a lixeira. Categorias, favoritos e aprendizado são preservados.</p>
                 <button id="myCommClearAll" class="btn-secondary" type="button">Mover todas para a lixeira</button>
                 <p id="myCommClearStatus" role="status" aria-live="polite"></p>
             </details>
             <details id="myCommTrash" class="my-comm-bulk-clear">
                 <summary id="myCommTrashSummary">Lixeira deste aparelho</summary>
-                <p>As frases aqui não aparecem em Minhas frases. Toque em Restaurar para trazê-las de volta. A conta online não é alterada.</p>
+                <p>As frases aqui não aparecem em Minhas frases. Toque em Restaurar para trazê-las de volta.</p>
                 <button type="button" id="myCommTrashUnlock" hidden>🔓 Desbloquear organização</button>
                 <div id="myCommTrashList" class="my-comm-list"></div>
             </details>
@@ -1146,7 +1147,7 @@
             <p class="footer-motto">“Comunicação é amor, e o amor é infinito.” 🌻∞</p>
             <p class="footer-version">🌸∞ Sakura — V9.5.3</p>
             <p class="footer-dev">Desenvolvido por <strong>Rafael Ricardo Mayer</strong></p>
-            <p><a href="privacy.html">Privacidade e licenças</a></p>
+            <p><a href="privacy.html">Privacidade e licenças</a> · <a href="terms.html">Termos de Uso</a></p>
         </div>
     </footer>
 
@@ -1217,7 +1218,8 @@
     <script src="js/communication-usage.js"></script>
     <script src="js/arasaac.js"></script>
     <script src="js/original-pictograms.js"></script>
-    <script src="js/app.js?v=collapsed-cards"></script>
+    <script src="js/release-privacy.js"></script>
+    <script src="js/app.js?v=lgpd-piloto"></script>
     <script src="js/phrase-memory-ui.js"></script>
     <script src="js/pictogram-board.js"></script>
     <script src="js/rf-evaluation-ui.js"></script>
