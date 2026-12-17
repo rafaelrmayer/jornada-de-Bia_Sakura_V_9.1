@@ -50,6 +50,12 @@ class PilotCacheTest(unittest.TestCase):
             for marker in ['data-release-pilot', 'Versão de testes.', 'ETAPA DE TESTE', 'id="neuralApiUrl"', 'id="experimentalCardsAdmin"']:
                 self.assertNotIn(marker, final_html)
             self.assertIn('Política de Privacidade</a> · <a href="terms.html">Termos de Uso', final_html)
+            external_notice = (
+                'A voz online e a busca ARASAAC são opcionais e enviam dados somente quando utilizadas. '
+                'O WhatsApp pode receber o texto ao abrir. '
+            )
+            self.assertIn('<p class="settings-group">' + external_notice + '<a href="privacy.html">', final_html)
+            self.assertIn('Versão de testes. Use dados fictícios. Conta Google desativada. ' + external_notice, html)
             self.assertIn('Notificações manuais no dispositivo', final_html)
             self.assertIn('sem validação por servidor', final_html)
             self.assertIn('Microsoft Edge TTS', final_privacy)
