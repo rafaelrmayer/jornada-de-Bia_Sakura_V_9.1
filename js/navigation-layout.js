@@ -23,4 +23,10 @@
     }
   });
   update();
+  document.addEventListener('bia:pagechange', ({detail}) => {
+    nav?.querySelectorAll('[data-page]').forEach(button => {
+      if (button.dataset.page === detail.page) button.setAttribute('aria-current','page');
+      else button.removeAttribute('aria-current');
+    });
+  });
 })();
