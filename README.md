@@ -92,7 +92,7 @@ Esses mecanismos não constituem, por si só, certificação de conformidade com
 
 ## Acessibilidade e voz
 
-A voz automática usa apenas vozes informadas como locais pelo navegador. Na versão completa, Francisca exige desbloqueio e confirmação a cada abertura. Bloqueie a administração, volte à voz local ou saia da página para interromper novos envios. O piloto não oferece Francisca. A fonte Nunito Latin vem do pacote @fontsource-variable/nunito 5.2.6 e acompanha a [licença OFL](assets/fonts/OFL.txt).
+A voz local é o padrão. Francisca (Edge TTS) está disponível no piloto para testes com textos fictícios e exige desbloqueio e confirmação a cada abertura. Bloqueie a administração, volte à voz local ou saia da página para interromper novos envios. A busca online de pictogramas ARASAAC é explícita, na edição administrativa de símbolos; use termos genéricos, sem dados pessoais. A fonte Nunito Latin vem do pacote @fontsource-variable/nunito 5.2.6 e acompanha a [licença OFL](assets/fonts/OFL.txt).
 
 Opções de texto ampliado, contraste, redução de movimento, alvos de toque e aparência ajudam a adaptar a experiência. A voz guiada opcional permite explorar e confirmar separadamente: a prévia não registra comunicação nem aprendizado.
 
@@ -164,9 +164,9 @@ O piloto usa um site estático separado. Configure o comando de build como
 `dist-render-pilot`. Use uma branch de homologação com deploy manual.
 
 A compilação adiciona um aviso de teste e restringe conexões do aplicativo à
-origem do piloto. Controles de conta e compartilhamento ficam ocultos. Faça os
+origem do piloto e aos endereços HTTPS específicos do Edge TTS e do ARASAAC. Conta, compartilhamento por conta e laboratório continuam desativados. Faça os
 testes com dados fictícios. O piloto é acessível por URL pública.
 
 A homologação cobre comunicação por cartões, composição de frases,
-preferências, voz disponível no dispositivo e funcionamento da PWA. Após o
+preferências, voz local, Francisca opcional, busca ARASAAC e funcionamento da PWA. Após o
 deploy, confira esses fluxos no Android, incluindo navegação com TalkBack.

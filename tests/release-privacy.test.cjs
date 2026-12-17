@@ -5,17 +5,17 @@ const vm = require('node:vm');
 const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname,'..',file),'utf8');
 const release = read('js/release-privacy.js');
-function environment(host, flag, localOnly) {
+function environment(host, flag, pilot) {
   const element = () => ({ hidden:true, inert:true, removed:false, remove(){this.removed=true;},removeAttribute(){this.inert=false;} });
   const account=element(),sharing=element(),lab=element();
   const window={location:{hostname:host},__BIA_ENABLE_ACCOUNT_TESTS__:flag};
-  const document={querySelector:sel=>sel==='.support-sharing'?sharing:account,getElementById:id=>id==='voiceSelect'?{dataset:{localOnly:String(localOnly)}}:lab};
+  const document={querySelector:sel=>sel==='.support-sharing'?sharing:account,documentElement:{dataset:{releasePilot:String(pilot)}},getElementById:()=>lab};
   vm.runInNewContext(release,{window,document});
   return {account,sharing,lab,window};
 }
 test('conta, compartilhamento e laboratório não ficam disponíveis em produção',()=>{
-  for (const [host,flag,localOnly] of [['jornada-de-bia-piloto.onrender.com',true,true],['rafaelrmayer.github.io',true,false],['localhost',false,false],['127.0.0.1',true,true],['localhost',undefined,false]]) {
-    const {account,sharing,lab,window}=environment(host,flag,localOnly);
+  for (const [host,flag,pilot] of [['jornada-de-bia-piloto.onrender.com',true,true],['rafaelrmayer.github.io',true,false],['localhost',false,false],['127.0.0.1',true,true],['localhost',undefined,false]]) {
+    const {account,sharing,lab,window}=environment(host,flag,pilot);
     assert.equal(window.JBReleasePrivacy.development,false);
     for(const el of [account,sharing,lab])assert.equal(el.removed,true);
   }

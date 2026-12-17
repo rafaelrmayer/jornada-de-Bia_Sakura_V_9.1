@@ -1,6 +1,6 @@
 # Jornada de Bia — registro de privacidade do piloto
 
-**Decisão recomendada para esta etapa** — manter os testes com dados fictícios. Este documento registra o que foi verificado na versão de homologação baseada no PR #77 e as decisões pendentes. É uma minuta de trabalho para revisão jurídica e operacional. Não atesta conformidade nem substitui um relatório de impacto completo.
+**Decisão recomendada para esta etapa** — manter os testes com dados fictícios. Este documento registra o que foi verificado na versão de homologação atualizada após o PR #93 e as decisões pendentes. É uma minuta de trabalho para revisão jurídica e operacional. Não atesta conformidade nem substitui um relatório de impacto completo.
 
 **Controlador das operações que decide no piloto** — Rafael Ricardo Mayer, em nome próprio. Canal confirmado para pedidos de privacidade — rafael10mayer@gmail.com. Esse contato não equivale à nomeação formal de encarregado. Verificar a obrigação de indicação e documentação de eventual dispensa. Reavaliar os papéis de escolas, clínicas e outros parceiros antes de cada implantação.
 
@@ -15,7 +15,8 @@
 | Remover fichas antigas | Ficha desativada. Registros anteriores permanecem até exclusão confirmada. O PIN restringe a interface. Não cifra o armazenamento do navegador. | Determinar a hipótese específica do art. 11 e aplicar o art. 14 antes de qualquer tratamento real pelo projeto. Legítimo interesse não fundamenta o tratamento de dados sensíveis. |
 | Exportar e recuperar | Backup geral cifrado por senha, sem fichas médicas. Importação e exportação de fichas desativadas. Relatórios podem sair sem senha. A exportação isolada de testes foi desativada. Cópias ficam com quem as recebe. | Avaliar necessidade, acesso e descarte. Não anexar cópias a pedidos de suporte. A ficha fica fora do backup geral, mas textos livres podem conter informação médica. |
 | Contatar alguém | A abertura do WhatsApp pode transmitir número e texto antes do envio. O SOS usa uma mensagem sem o nome da criança. Telefonar aciona recursos do aparelho. | Avaliar exposição e destinatários, inclusive em aparelho compartilhado. Testar sem acionar destinatários reais. |
-| Conta, API, voz e busca online em outras versões | O piloto não oferece conta, sincronização familiar, Francisca ou pesquisa ARASAAC. A versão conectada tem fluxos distintos. | Antes da ativação, mapear separadamente Google, Render, Neon, voz, imagens e compartilhamento. Validar revogação, exclusão e cópias de segurança. |
+| Conta e laboratório | Conta Google, sincronização familiar e laboratório de API externa permanecem indisponíveis no piloto. | Antes de eventual ativação, mapear Google, Render, Neon e compartilhamento, permissões e exclusão. |
+| Voz e busca online opcionais | Francisca e ARASAAC disponíveis no piloto somente para testes com conteúdo inventado. A voz exige desbloqueio e confirmação temporária; a busca ocorre na edição administrativa de símbolos. | Antes de uso de dados reais, mapear separadamente voz, imagens e fornecedores; verificar condições, revogação, retenção, transferências e direitos. |
 
 Em cada linha registrar, fora do repositório público, responsável pela decisão, finalidade indispensável, dados mínimos, fundamento aprovado, evidência, prazo e critério de descarte. Para transferências internacionais efetivas, verificar os arts. 33 a 36 e a regulamentação da ANPD. Hospedagem e e-mail precisam dessa avaliação mesmo no piloto.
 
@@ -55,13 +56,13 @@ O benefício esperado é permitir expressão e autonomia. O maior dano previsív
 
 ## Evidências para decidir sobre a voz conectada
 
-O piloto estático restringe conexões à própria origem. A versão completa mantém a Francisca opcional. A confirmação na tela é uma escolha técnica e não comprova autorização legal. A opção local deve continuar disponível sem adesão ao serviço externo.
+O piloto estático restringe conexões à própria origem e aos endereços específicos da API de voz e do ARASAAC. Francisca permanece opcional, com voz local inicial. A confirmação na tela é uma escolha técnica e não comprova autorização legal. A opção local deve continuar disponível sem adesão ao serviço externo.
 
 | Verificação | Evidência ou pendência |
 |---|---|
 | Dados enviados pelo navegador | POST para `https://servi-o-edge-tts.onrender.com/api/tts` com texto, voz, velocidade e tom. A conexão expõe metadados como IP e origem. Sem cookies, referência da página ou redirecionamento permitido pelo cliente. |
 | Retenção no aplicativo | Até 16 frases e áudios em memória por aba. Limpeza ao trocar para voz local, bloquear administração ou sair da página. O cache offline só grava a lista estática da instalação. |
-| Testes reproduzíveis | Executar `tests/browser/voice-privacy.cjs` na versão completa com interceptação e `tests/browser/pilot-privacy.cjs` no pacote estático. Testar apenas conteúdo inventado. |
+| Testes reproduzíveis | Executar `tests/browser/voice-privacy.cjs` no piloto ou na versão completa com interceptação e `tests/browser/pilot-privacy.cjs` no pacote estático. Testar apenas conteúdo inventado. |
 | Antes de permitir textos reais | Rafael deve documentar quem opera a API e os serviços seguintes, regiões de processamento, contratos, acesso a logs e conteúdo, retenção, exclusão, eventual uso para treino e mecanismo de transferência internacional quando aplicável. Validar com assessoria a base legal por finalidade, melhor interesse, dados sensíveis e aplicação do ECA Digital. |
 | Retirada da escolha | Interromper novos envios e orientar como solicitar exclusão de conteúdo já enviado. Validar o procedimento com o operador antes da liberação. |
 
@@ -96,4 +97,4 @@ Antes da liberação, testar com arquivo fictício em aparelho físico e TalkBac
 
 O deploy Render dep-dbidqo67bikc73al7m3g corresponde ao [código da API](https://github.com/rafaelrmayer/Servi-o-Edge-TTS/blob/1e0efa05ae0d468d8ab31e7d77605565de598295/edge-tts-service/main.py). A rota recebe o texto por POST e chama edge_tts.Communicate. Monta o áudio em memória e responde com Cache-Control no-store. Não foi encontrada gravação explícita do texto em arquivo ou banco nessa rota. Não foram enviados textos de teste ao serviço.
 
-O projeto usa uma interface não oficial. A análise do código não estabelece retenção, registros de infraestrutura, termos de uso ou garantias do provedor. Manter a voz externa desativada no piloto. Antes da ativação, documentar fornecedores, países e mecanismo de transferência aplicável, finalidade, condições de uso infantil, retenção de texto e metadados e resposta a pedidos de exclusão. A revisão técnica não substitui a avaliação jurídica.
+O projeto usa uma interface não oficial. A API intermediária está configurada no Render na região Oregon (EUA). A análise do código não estabelece retenção, registros de infraestrutura, termos de uso ou garantias do provedor. Por decisão do responsável pelo projeto, a voz externa e a busca ARASAAC voltam ao piloto para testes exclusivamente com dados fictícios. Antes de permitir dados reais, documentar fornecedores, países e mecanismo de transferência aplicável, finalidade, condições de uso infantil, retenção de texto e metadados e resposta a pedidos de exclusão. A revisão técnica não substitui a avaliação jurídica.

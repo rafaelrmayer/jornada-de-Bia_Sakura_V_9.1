@@ -17,7 +17,7 @@ O uso exclusivamente particular por pessoa natural e sem fim econômico pode enq
 | Registrar saúde, relatos de dor, emoções ou inferências sensíveis | Art. 11, I, se o consentimento for válido, específico e destacado. Art. 14 para menores | Não presumir tutela da saúde. A hipótese do art. 11, II, f, tem requisitos próprios. Legítimo interesse e simples execução contratual não bastam para dado sensível. |
 | Aprendizado, histórico e sugestões | Analisar separadamente dados comuns e sensíveis pelos arts. 7º, 11 e 14 | Demonstrar benefício à criança, necessidade, prazo e possibilidade de rejeição. Distinguir sugestão de decisão automatizada que afete interesses e avaliar art. 20. Não autorizar treinamento externo por analogia. |
 | SOS e compartilhamento voluntário | Avaliar escolha informada do titular ou representante. Arts. 7º, VII, e 11, II, e, somente se necessários à proteção da vida ou integridade física | O nome “SOS” não justifica tratamento rotineiro por emergência. Avaliar separadamente número, texto, serviço, relatório e dados do destinatário. |
-| Sincronização, pesquisa de imagens e voz por terceiros | Art. 7º, I, ou V se estritamente necessário e aplicável, e art. 11 para conteúdo sensível | Desativados no piloto. Validar o fluxo conectado antes de habilitar. Definir fundamento nacional e, em separado, eventual mecanismo de transferência internacional. |
+| Sincronização, pesquisa de imagens e voz por terceiros | Art. 7º, I, ou V se estritamente necessário e aplicável, e art. 11 para conteúdo sensível | Conta e sincronização desativadas. Voz e pesquisa online reativadas para testes somente com dados fictícios. Validar cada fluxo antes de uso de dados reais. Definir fundamento nacional e, em separado, eventual mecanismo de transferência internacional. |
 
 ## Se a decisão for usar consentimento
 
@@ -35,7 +35,7 @@ O uso exclusivamente particular por pessoa natural e sem fim econômico pode enq
 | GitHub e GitHub Pages | Código, documentação e distribuição pública distinta | Revisar logs e termos da hospedagem. Manter tickets, arquivos e evidências identificáveis fora do repositório. |
 | Google e Neon | Autenticação e banco na versão conectada | Escopos, credenciais, permissões, revogação, restauração e eliminação em backups. Nunito é servida localmente. |
 | WhatsApp e telefonia | Abertura voluntária de links e chamadas | Conferir texto e destinatário com dados fictícios, inclusive conteúdo em URLs e histórico do navegador. |
-| Edge TTS, ARASAAC e laboratório experimental | Texto para síntese, busca ou solicitações de demonstração fora do piloto | Identificar a cadeia real, retenção, treinamento secundário e países. Não enviar termos com dados reais nas verificações. |
+| Edge TTS, ARASAAC e laboratório experimental | Texto fictício para síntese (relay Render em Oregon, EUA), termo genérico para busca no ARASAAC; laboratório externo desativado no piloto | Identificar a cadeia real, retenção, treinamento secundário e países. Não enviar termos com dados reais nas verificações. |
 
 Para cada prestador, registrar em controle privado a versão contratual, a data, papéis, instruções, prestação de contas, subcontratados, segurança, comunicação de incidente e descarte. País da empresa não determina por si só a ocorrência ou o destino de uma transferência. Se aplicável, verificar arts. 33 a 36 da LGPD e Resolução CD/ANPD nº 19/2024. Não assumir que o simples uso de HTTPS ou a aceitação dos termos do serviço resolve a questão.
 

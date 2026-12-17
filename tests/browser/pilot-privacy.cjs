@@ -29,8 +29,10 @@ const assert = require('node:assert/strict');
       if (!(await fetch(url)).ok) throw Error('Falha ao carregar política');
       return Boolean(await caches.match(url));
     }),false);
-    assert.equal(await page.locator('#voiceSelect').getAttribute('data-local-only'), 'true');
-    assert.equal(await page.locator('#voiceSelect option[value="edge-francisca"]').count(),0);
+    assert.equal(await page.locator('html').getAttribute('data-release-pilot'), 'true');
+    assert.equal(await page.locator('#voiceSelect option[value="edge-francisca"]').count(),1);
+    assert.notEqual(await page.locator('#voiceSelect').inputValue(),'edge-francisca');
+    assert.equal(await page.locator('#dataAccountTitle,#dataSharingConnect,#experimentalCardsAdmin').count(),0);
     // O corte dos recursos exclusivos da conta não pode deixar o rodapé
     // de Apoio visível nas outras páginas do piloto.
     assert.equal(await page.locator('#mainContent > #page-my-communication').count(),1);
@@ -142,7 +144,8 @@ const assert = require('node:assert/strict');
     await notice.click();
     await page.waitForURL('**/privacy.html');
     await page.reload();
-    assert.equal(await page.locator('a[href^="mailto:"]').getAttribute('href'),'mailto:rafael10mayer@gmail.com');
+    assert.match(await page.locator('main').innerText(),/rafael10mayer@gmail\.com/);
+    assert.equal(await page.locator('a[href^="mailto:"]').count(),0);
     assert.match(await page.locator('main').innerText(),/Use somente dados fictícios/);
     assert.ok(await page.evaluate(async () => {
       const font = await fetch('assets/fonts/nunito-latin.woff2');

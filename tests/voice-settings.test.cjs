@@ -48,10 +48,19 @@ test('inicia com voz local mesmo com preferência online antiga', () => {
   }
 });
 
-test('o piloto oferece somente vozes locais, mesmo com Francisca salva', () => {
+test('o modo restrito a vozes locais não oferece Francisca, mesmo com preferência antiga', () => {
   const local = {...localVoice, localService: true};
   const app = setup('edge-francisca', [local, {name: 'Voz remota', lang: 'pt-BR', localService: false}], true);
   app.load();
   assert.equal(app.select.value, 'default');
   assert.deepEqual(app.select.options.map(option => option.value), ['default', local.name]);
+});
+
+test('piloto conectado pode oferecer Francisca sem selecionar ou enviar pela voz online por padrão', () => {
+  const app = setup('edge-francisca', [localVoice, {name:'Remota', lang:'pt-BR', localService:false}]);
+  app.load();
+  assert.equal(app.select.value, 'default');
+  assert.equal(app.select.options.filter(option => option.value === 'edge-francisca').length, 1);
+  assert.equal(app.select.options.some(option => option.value === 'Remota'), false);
+  assert.deepEqual(app.writes, []);
 });
