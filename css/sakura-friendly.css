@@ -122,7 +122,7 @@ html:root.bia-a11y-contrast body > header[role="banner"] {background:#000!import
 .rf-test-pending button {min-height:48px;}
 
 /* Aviso de voz não cobre a navegação, inclusive quando ela ocupa duas linhas. */
-html body .bia-voice-notice:not([hidden]){bottom:calc(var(--bia-bottom-nav-height,80px) + var(--bia-install-banner-height,0px) + 28px);pointer-events:none}
+html body .bia-voice-notice:not([hidden]){bottom:calc(var(--bia-bottom-nav-height,80px) + 28px);pointer-events:none}
 
 /* Oito atalhos diretos. A altura medida reserva espaço no conteúdo. */
 html:root body .visual-bottom-nav {grid-template-columns:repeat(4,minmax(0,1fr))!important;height:auto!important;max-height:45dvh!important;overflow-y:auto!important;}
@@ -136,7 +136,7 @@ html:root body #phraseBuilderLabel + small,
 html:root body .footer-version,
 html:root body #emotionHistoryClear,
 html:root body .emotion-empty {color:var(--friendly-ink)!important;background-color:var(--friendly-paper)!important;opacity:1!important;}
-html:root body #quickContactFab {bottom:calc(var(--bia-bottom-nav-height,80px) + var(--bia-install-banner-height,0px) + 12px)!important;}
+html:root body #quickContactFab {bottom:calc(var(--bia-bottom-nav-height,80px) + 12px)!important;}
 .bia-pilot-notice {margin:4px 0 12px;padding:8px 12px;border:1px solid var(--friendly-line);border-radius:12px;color:var(--friendly-ink);background:var(--friendly-paper);font-size:.875rem;}
 .bia-pilot-notice summary {cursor:pointer;min-height:44px;display:flex;align-items:center;}
 .bia-pilot-notice p {margin:4px 0 8px;}

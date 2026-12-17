@@ -2478,33 +2478,8 @@
         // ============================================
         // PWA INSTALLATION
         // ============================================
-        let deferredPrompt;
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            document.getElementById('installBanner').style.display = 'flex';
-        });
-
-        document.getElementById('installBtn').addEventListener('click', async () => {
-            if (deferredPrompt) {
-                deferredPrompt.prompt();
-                const result = await deferredPrompt.userChoice;
-                if (result.outcome === 'accepted') {
-                    document.getElementById('installBanner').style.display = 'none';
-                    playSuccessSound();
-                }
-                deferredPrompt = null;
-            }
-        });
-
-        document.getElementById('installClose').addEventListener('click', () => {
-            document.getElementById('installBanner').style.display = 'none';
-        });
-
-        window.addEventListener('appinstalled', () => {
-            document.getElementById('installBanner').style.display = 'none';
-            playSuccessSound();
-        });
+        // A instalação fica a critério da pessoa, pelo menu do navegador.
+        window.addEventListener("beforeinstallprompt", event => event.preventDefault());
 
         // ============================================
         // SERVICE WORKER

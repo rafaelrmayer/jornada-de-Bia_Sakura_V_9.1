@@ -1,4 +1,4 @@
-const CACHE = 'jornada-bia-sakura-v9-6-71-atalhos';
+const CACHE = 'jornada-bia-sakura-v9-6-72-sem-banner';
 const CORE = [
   './', './privacy.html', './LICENSE', './NOTICE',
   './index.html', './js/original-pictograms.js',
