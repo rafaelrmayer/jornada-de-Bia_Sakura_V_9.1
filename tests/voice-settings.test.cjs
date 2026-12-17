@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync(require('node:path').join(__dirname, '../js/app.js'), 'utf8');
 
-function setup(saved, available, localOnly = false) {
+function setup(saved, available, localOnly = false, authorized = false) {
   let voices = available;
   const select = {
     value: 'default', options: [], dataset: {localOnly: String(localOnly)},
@@ -14,7 +14,7 @@ function setup(saved, available, localOnly = false) {
   const writes = [];
   const context = vm.createContext({
     voiceSelect: select, currentVoice: null,
-    StorageService: {getItem: () => saved, setItem: (...args) => writes.push(args)},
+    StorageService: {getItem: key => key === 'onlineVoiceAllowedV1' ? String(authorized) : saved, setItem: (...args) => writes.push(args)},
     window: {speechSynthesis: {getVoices: () => voices}},
     document: {createElement: () => ({})},
     updateVoiceQuality() {}
@@ -22,7 +22,7 @@ function setup(saved, available, localOnly = false) {
   vm.runInContext(source.slice(source.indexOf('        function voiceScore('), source.indexOf('        function getSelectedVoice(')), context);
   return {select, writes, load: () => context.loadVoices(), setVoices: value => {voices = value;}};
 }
-const localVoice = {name: 'Português do aparelho', lang: 'pt-BR'};
+const localVoice = {name: 'Português do aparelho', lang: 'pt-BR', localService: true};
 
 test('restaura a voz local na primeira carga e nas atualizações', () => {
   const app = setup(localVoice.name, [localVoice]);
@@ -41,11 +41,18 @@ test('respeita a seleção automática do navegador', () => {
   const app = setup('default', [localVoice]);
   app.load(); assert.equal(app.select.value, 'default');
 });
-test('mantém Francisca como preferência inicial e quando escolhida', () => {
+test('voz online não é padrão e preferência antiga não concede autorização', () => {
   for (const saved of [null, 'edge-francisca']) {
     const app = setup(saved, [localVoice]);
-    app.load(); assert.equal(app.select.value, 'edge-francisca');
+    app.load(); assert.equal(app.select.value, 'default');
   }
+  const app = setup('edge-francisca', [localVoice], false, true);
+  app.load(); assert.equal(app.select.value, 'edge-francisca');
+});
+test('vozes remotas do navegador não são oferecidas', () => {
+  const app = setup('remota', [localVoice, {name:'remota',localService:false,lang:'pt-BR'}]);
+  app.load(); assert.equal(app.select.value,'default');
+  assert.deepEqual(app.select.options.map(o => o.value), ['default','edge-francisca',localVoice.name]);
 });
 
 test('o piloto oferece somente vozes locais, mesmo com Francisca salva', () => {

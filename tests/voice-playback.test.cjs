@@ -30,7 +30,7 @@ function setup({webAudio = true, decodeGate = null} = {}) {
       setTimeout(fn, ms) {calls.timers.push(ms); return setTimeout(fn, ms);}, clearTimeout},
     document: {getElementById: () => notice}, voiceQualityText: {},
     voiceSelect: {value: 'edge-francisca'},
-    getSelectedVoice: () => null, getBestVoice: () => null,
+    getSelectedVoice: () => ({lang:'pt-BR',localService:true}), getBestVoice: () => null,
     SpeechSynthesisUtterance: class {constructor(text) {this.text = text;}},
     Audio: class {addEventListener() {} play() {calls.htmlPlay++; return Promise.resolve();}},
     URL: {createObjectURL: () => 'blob:test', revokeObjectURL() {}},
@@ -60,7 +60,7 @@ test('Francisca ativa o contexto no primeiro toque e toca após a rede', async (
   assert.equal(app.calls.htmlPlay, 0);
   assert.equal(app.calls.spoken.length, 0);
 });
-test('voz do aparelho é chamada imediatamente mesmo com lista vazia', () => {
+test('voz identificada como local é chamada imediatamente', () => {
   const app = setup(); app.api.speakWithBrowser('Quero água');
   assert.equal(app.calls.spoken[0].text, 'Quero água');
   assert.equal(app.calls.spoken[0].lang, 'pt-BR');

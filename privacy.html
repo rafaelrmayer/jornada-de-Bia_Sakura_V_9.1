@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Privacidade e licenças · Jornada de Bia</title>
+    <title>Política de Privacidade · Jornada de Bia</title>
     <style>
         :root { color-scheme: light dark; }
         body { margin: 0; font: 1rem/1.65 system-ui, sans-serif; }
@@ -15,55 +15,117 @@
 <body>
 <main>
     <p><a href="./">Voltar à Jornada de Bia</a></p>
-    <h1>Privacidade e licenças</h1>
-    <p>Você pode usar a comunicação e os recursos locais sem criar uma conta.
-        Esta página explica o que fica no aparelho e o que os recursos online podem enviar.</p>
+    <h1>Política de Privacidade — A Jornada de Bia</h1>
+    <p><strong>Atualização:</strong> 17 de dezembro de 2026.</p>
+    <p><strong>Responsável pelo projeto e canal de privacidade:</strong> Rafael Ricardo Mayer —
+        rafael10mayer@gmail.com. <a href="terms.html">Termos de Uso</a>.</p>
+    <p>A Jornada de Bia é uma ferramenta gratuita de Comunicação Aumentativa e Alternativa (CAA),
+        desenvolvida com foco na autonomia e no melhor interesse de crianças e adolescentes,
+        na minimização de dados e na transparência com pais e responsáveis. Não exige cadastro
+        ou login para utilizar os recursos disponíveis nesta versão pública.</p>
 
-    <h2>O que fica neste aparelho</h2>
-    <p>Cartões, frases, preferências, histórico de comunicação e aprendizado local
-        ficam no perfil do navegador. Dados de Saúde e cuidados ficam neste aparelho
-        e o aplicativo pede o PIN administrativo para mostrar ou editar esses dados.
-        O PIN protege a interface. Os dados locais do navegador não são criptografados pelo PIN.</p>
-    <p>As sugestões locais usam o histórico deste aparelho. Esse histórico não integra
-        uma base global de treinamento. Se o dispositivo for compartilhado, proteja o acesso
-        ao perfil do navegador.</p>
-
-    <p>A atividade opcional de prática com cartões guarda no aparelho até 50 primeiras
-        escolhas sem dica. Esses resultados descrevem apenas a atividade, servem para
-        sugerir uma revisita e são apagados com os dados locais do aplicativo.</p>
-
-    <h2>Conta Google e compartilhamento</h2>
-    <p>Entrar com o Google é opcional. Ao conectar a conta, o Google autentica a pessoa
-        e a Data API da Jornada de Bia valida a credencial e abre uma sessão do aplicativo.
-        A API é hospedada no Render e os dados da conta são armazenados em PostgreSQL no Neon.</p>
-    <p>Ao escolher guardar frases na conta, frases e categorias são enviadas à API.
-        Cartões e categorias da família podem ser compartilhados com pessoas convidadas,
-        de acordo com a permissão concedida. Saúde e cuidados, Jardim e relatórios ficam fora
-        desse compartilhamento. Revogar um convite ou acesso não apaga cópias já recebidas.</p>
-
-    <h2>Outros serviços online</h2>
+    <h2>1. Dados e finalidades</h2>
     <ul>
-        <li>Escolher a voz online Francisca Neural envia ao serviço de síntese o texto solicitado para leitura.
-            As vozes indicadas como locais usam os recursos do aparelho.</li>
-        <li>Buscar imagens no ARASAAC envia o termo digitado. Use palavras genéricas, como “água”.</li>
-        <li>Se estiver configurado, o laboratório administrativo pode enviar o período do dia
-            e o último cartão escolhido no próprio painel de demonstração ao pedir sugestões externas.</li>
-        <li>Links como WhatsApp levam a serviços de terceiros. A hospedagem e os serviços
-            acessados podem receber IP e informações técnicas da requisição. A versão pública
-            também solicita a fonte da interface ao Google Fonts.</li>
+        <li><strong>Comunicação e personalização:</strong> símbolos, cartões, frases, categorias,
+            favoritos, mensagens, histórico e preferências são armazenados no perfil local do
+            navegador. O perfil opcional pode incluir nome ou apelido, saudação e foto. Não é
+            necessário preencher dados identificáveis para comunicar.</li>
+        <li><strong>Responsáveis:</strong> nome ou apelido, vínculo, telefone, e-mail opcional,
+            observações e indicação do contato principal ficam neste aparelho para facilitar o
+            contato com as pessoas escolhidas. É possível corrigir e excluir os contatos.</li>
+        <li><strong>Saúde e cuidados:</strong> alergias, nível de suporte informado, sinais e gestos,
+            sensibilidades, orientações e observações opcionais podem incluir dados sensíveis.
+            Permanecem no aparelho; o acesso à interface exige PIN administrativo. Não informe
+            CPF, endereço, documentos nem dados desnecessários.</li>
+        <li><strong>Rotina, Jardim e atividades:</strong> atividades, registros de comunicação,
+            preferências, escolhas, acompanhamentos e observações são guardados no aparelho
+            para organizar o uso e permitir revisão pelo responsável. Os relatórios podem incluir
+            informações de saúde selecionadas expressamente na prévia, sem seleção automática.</li>
+        <li><strong>Sugestões e inteligência artificial:</strong> o aprendizado de rotina e frases,
+            Random Forest, redes neurais e prática de cartões são executados localmente no uso
+            cotidiano. As sugestões não diagnosticam, não atribuem notas e não medem a inteligência
+            ou capacidade de comunicação. O histórico não integra uma base global de treinamento.
+            O laboratório de APIs externas, o login e os convites antigos não estão disponíveis
+            na interface pública.</li>
     </ul>
-    <p>O piloto do Render desativa conta, compartilhamento e chamadas dos recursos online.
-        Use dados fictícios nesse ambiente.</p>
 
-    <h2>Apagar, exportar e restaurar</h2>
-    <p>Em <strong>Apoio</strong>, a opção de apagar os dados locais remove os registros
-        do aplicativo neste perfil. Limpar os dados do site no navegador também pode
-        removê-los. Dados da conta, arquivos já baixados e cópias compartilhadas são separados.</p>
-    <p>Os backups atuais por arquivo são protegidos por senha. A exportação geral
-        deixa Saúde e cuidados de fora. Existe um backup de saúde separado, também
-        protegido por senha. Relatórios são gerados no aparelho e podem incluir campos
-        de saúde que a pessoa responsável selecionar na prévia. Proteja e apague
-        separadamente os relatórios e arquivos que baixar.</p>
+    <h2>2. Serviços externos e conexões</h2>
+    <p>O aplicativo não é um serviço de publicidade comportamental e não vende dados pessoais.
+        O uso dos recursos online pode envolver fornecedores externos:</p>
+    <ul>
+        <li><strong>Voz:</strong> o modo local é a opção inicial. Na versão web que disponibiliza
+            Francisca Neural, o responsável pode habilitar a voz online após desbloqueio e aviso.
+            Ao reproduzir uma frase, o texto e os parâmetros de voz são transmitidos via HTTPS
+            ao serviço Edge TTS do projeto, hospedado no Render, que solicita áudio à Microsoft
+            por meio da biblioteca edge_tts. A aplicação usa um cache curto em memória na sessão;
+            o código do serviço não grava arquivos de áudio nem históricos em banco de dados.
+            Região de processamento, logs de infraestrutura, retenção e condições de tratamento
+            pelo fornecedor externo não estão confirmados para este serviço; não afirmamos que
+            é Azure Speech Brasil. Evite transmitir dados pessoais ou de saúde. Para desativar,
+            escolha uma voz local nas configurações; a disponibilidade depende do aparelho.
+            No piloto de testes no Render, a voz online fica desativada.</li>
+        <li><strong>ARASAAC:</strong> ao buscar pictogramas online na edição administrativa,
+            o termo pesquisado, o endereço IP de conexão e dados técnicos da requisição podem ser
+            recebidos pelo serviço ARASAAC, do Governo de Aragão (Espanha). A visualização e o
+            download de imagens também fazem requisições aos seus servidores. Use termos genéricos
+            como “água”, sem dados pessoais; a imagem escolhida é guardada localmente.
+            Os pictogramas já incluídos não precisam dessa busca. O piloto desativa a busca online.</li>
+        <li><strong>WhatsApp e ligação:</strong> ao escolher um responsável, o aplicativo pode
+            abrir o WhatsApp com o número e o texto da mensagem ou abrir o discador com o número
+            escolhido. O WhatsApp e o sistema de telefonia tratam esses dados segundo suas próprias
+            condições. O envio de uma mensagem deve ser confirmado no serviço de destino.
+            As funções de comunicação e pedido de ajuda continuam acessíveis à criança.</li>
+        <li><strong>Hospedagem e componentes:</strong> ao acessar o site ou baixar arquivos do
+            aplicativo, GitHub Pages ou Render podem receber IP, horário e dados técnicos de
+            acesso. A versão web pode solicitar a fonte Nunito ao Google Fonts; no piloto isso
+            está desativado. Links externos e compartilhamento de arquivos podem expor dados ao
+            serviço de destino conforme a ação do usuário.</li>
+    </ul>
+    <p>Esses serviços podem envolver tratamento fora do Brasil. Não existe garantia geral de
+        processamento exclusivo em território nacional. Para informações ou dúvidas sobre as
+        condições do tratamento externo, contate o responsável pelo projeto.</p>
+
+    <h2>3. Segurança, retenção e backups</h2>
+    <p>O PIN e a biometria opcional protegem a interface administrativa; não criptografam a
+        base de dados do navegador. A biometria é verificada pelo autenticador do aparelho; a
+        aplicação guarda a referência e a chave pública da credencial, não a imagem biométrica.
+        Proteja o aparelho e o perfil do navegador contra acesso de terceiros.</p>
+    <ul>
+        <li>O backup completo atual contém símbolos, frases, contatos, perfil, histórico,
+            favoritos, preferências, registros e aprendizado local, mas exclui os campos do
+            módulo Saúde e cuidados. Textos livres e observações podem conter dados sensíveis;
+            confira seu conteúdo.</li>
+        <li>O backup de configuração contém símbolos e preferências selecionadas de voz e tema.
+            A cópia de saúde fica em arquivo separado. Os novos arquivos de backup usam
+            criptografia AES-GCM de 256 bits com chave derivada por PBKDF2 e senha de no mínimo
+            oito caracteres. Guarde a senha separadamente. Backups antigos podem não estar
+            criptografados.</li>
+        <li>Relatórios PDF ou texto são gerados no aparelho e podem conter dados pessoais
+            selecionados pelo responsável; não são automaticamente criptografados pelo aplicativo.
+            Arquivos exportados e cópias compartilhadas ficam fora do controle do aplicativo.</li>
+    </ul>
+    <p>Os registros locais são mantidos conforme o uso, limites específicos dos históricos,
+        correções e exclusões realizadas pela pessoa responsável. A opção
+        <strong>Apoio → Limpar dados deste aparelho</strong> exige desbloqueio e confirmação
+        e remove os dados locais da aplicação. Arquivos baixados, cópias em outros dispositivos
+        e mensagens enviadas não são removidos por essa ação.</p>
+
+    <h2>4. Crianças e responsáveis</h2>
+    <p>O responsável deve configurar o aplicativo, decidir sobre dados opcionais e serviços
+        externos, revisar relatórios e proteger o PIN e as cópias. O uso deve respeitar o
+        melhor interesse da criança. A proteção parental é uma barreira de interface,
+        não substitui a supervisão, a base legal cabível nem o consentimento quando aplicável.</p>
+
+    <h2>5. Direitos e contato</h2>
+    <p>Pais, responsáveis e titulares podem solicitar informações sobre o tratamento,
+        confirmação de tratamento, acesso, correção, eliminação, portabilidade quando aplicável,
+        revogação de consentimento e demais direitos previstos na LGPD (Lei nº 13.709/2018)
+        por meio de <strong>rafael10mayer@gmail.com</strong>. Também podem procurar a ANPD.
+        Se utilizou uma versão antiga com conta e convites, solicite informações sobre
+        eventuais dados antigos; a limpeza local não é uma exclusão de dados externos.</p>
+    <p>Ao entrar em contato, envie somente os dados necessários para que possamos responder
+        e verificar sua solicitação. O conteúdo é usado para atendimento e obrigações legais,
+        quando aplicáveis. Evite publicar informações pessoais ou de saúde em espaços públicos.</p>
 
     <h2>Licenças e créditos</h2>
     <ul>
@@ -80,10 +142,6 @@
     <p>Essas licenças se aplicam aos materiais indicados. Serviços, vozes e outros
         componentes de terceiros seguem os termos de seus fornecedores.</p>
 
-    <h2>Contato</h2>
-    <p>Para dúvidas sobre os dados ou o projeto, acesse o
-        <a href="https://github.com/rafaelrmayer">perfil do responsável pelo projeto</a>.
-        Evite publicar informações pessoais ou de saúde em espaços públicos.</p>
 </main>
 </body>
 </html>

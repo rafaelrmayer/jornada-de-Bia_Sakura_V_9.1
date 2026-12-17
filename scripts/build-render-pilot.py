@@ -6,7 +6,7 @@ import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "dist-render-pilot"
-FILES = ("icon.svg", "manifest.json", "sw.js", "privacy.html", "LICENSE", "NOTICE")
+FILES = ("icon.svg", "manifest.json", "sw.js", "privacy.html", "terms.html", "LICENSE", "NOTICE")
 DIRECTORIES = ("assets", "css", "icons", "js")
 
 
@@ -40,7 +40,7 @@ def build():
         and '<option value="edge-francisca">' not in line
     )
     html = html.replace(
-        "Francisca usa internet e envia o texto ao serviço de voz. Para falar sem internet, escolha uma voz do aparelho.",
+        "A voz inicial é local. Francisca Neural usa internet e envia o texto ao serviço Edge TTS e à Microsoft; para ativá-la, desbloqueie a administração. Evite dados pessoais ou de saúde.",
         "O piloto usa apenas vozes locais disponíveis neste aparelho.",
     )
 

@@ -159,8 +159,8 @@
                     <div class="sakura-board-cards" id="intentAdditionalCards" role="group" aria-label="Mais cartões de comunicação" hidden></div>
                 </div>
                 <div class="sakura-board-meta">
-                    <p>Pictogramas de Sergio Palao, do <a href="https://arasaac.org/terms-of-use" target="_blank" rel="noopener">ARASAAC</a> (Governo de Aragão, Espanha). Pictogramas ARASAAC sob <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
-                    <p class="pictogram-credit">Copo de água: Pequenas Girafas, Rafael Ricardo Mayer. <a href="assets/pequenas-girafas/NOTICE.txt">Aviso de autoria</a> · <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener noreferrer">PolyForm Noncommercial 1.0.0</a>.</p>
+                    <p>Pictogramas de Sergio Palao, do <a data-parental-link href="https://arasaac.org/terms-of-use" target="_blank" rel="noopener">ARASAAC</a> (Governo de Aragão, Espanha). Pictogramas ARASAAC sob <a data-parental-link href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
+                    <p class="pictogram-credit">Copo de água: Pequenas Girafas, Rafael Ricardo Mayer. <a href="assets/pequenas-girafas/NOTICE.txt">Aviso de autoria</a> · <a data-parental-link href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener noreferrer">PolyForm Noncommercial 1.0.0</a>.</p>
                 </div>
                 <div class="sakura-board-shortcuts">
                     <button class="nav-item" data-page="my-communication" type="button"><img src="icons/chat.svg" alt="">Minhas frases</button>
@@ -438,7 +438,7 @@
                 <h2>Saúde e cuidados</h2>
             </div>
             <section class="medical-container">
-                <p class="medical-subtitle">Informações opcionais do responsável, somente neste aparelho. Não entram na conta, nos convites nem no backup geral. Não informe CPF, endereço ou documentos.</p>
+                <p class="medical-subtitle">Informações opcionais do responsável, somente neste aparelho. Não entram no backup geral. Há uma cópia protegida de saúde separada. Não informe CPF, endereço ou documentos.</p>
 
                 <form class="medical-form" id="medicalForm">
                     <div class="medical-section-title">🩺 Informações principais</div>
@@ -656,7 +656,7 @@
                             <option value="edge-francisca">🌷 Francisca Neural (online)</option>
                         </select>
                         <button type="button" class="voice-preview-btn" id="voicePreviewBtn">🔊 Ouvir esta voz</button>
-                        <div class="voice-helper">Francisca usa internet e envia o texto ao serviço de voz. Para falar sem internet, escolha uma voz do aparelho.</div>
+                        <div class="voice-helper">A voz inicial é local. Francisca Neural usa internet e envia o texto ao serviço Edge TTS e à Microsoft; para ativá-la, desbloqueie a administração. Evite dados pessoais ou de saúde.</div>
                         <div class="voice-quality"><span class="voice-quality-dot" id="voiceQualityDot"></span><span id="voiceQualityText">Procurando uma voz em português…</span></div>
                     </div>
 
@@ -708,8 +708,8 @@
                 </section></details></div>
 </details>
 <details id="support-account" class="support-block" name="support-sections">
- <summary><span><strong>Conta e backup</strong><small>Guardar frases e recuperar cópias.</small></span></summary>
- <div class="support-block-body "><section class="settings-group data-account" aria-labelledby="dataAccountTitle">
+ <summary><span><strong>Backup e restauração</strong><small>Guardar e recuperar cópias locais.</small></span></summary>
+ <div class="support-block-body "><section class="settings-group data-account" aria-labelledby="dataAccountTitle" hidden inert>
                   <h3 id="dataAccountTitle">☁️ Conta e cópia das frases</h3>
                   <p>Guarde suas frases na conta ou traga uma cópia para este aparelho. Suas frases continuam disponíveis sem internet.</p>
                   <details><summary>O que fica salvo na conta?</summary><p>Frases e categorias. Imagens, Jardim e aprendizado continuam neste aparelho. Apagar no aparelho não apaga na conta. Alterações diferentes são revisadas antes de substituir uma frase.</p></details>
@@ -747,12 +747,12 @@
                   </div>
                 </section><div class="settings-group backup-section admin-protected" hidden>
                     <div class="group-title">📦 Backup e restauração</div>
-                    <p style="font-size:.8rem;color:var(--text-light);margin:0 0 12px;font-weight:600;">Guarde símbolos, responsáveis, histórico, preferências e aprendizado local.</p>
+                    <p style="font-size:.8rem;color:var(--text-light);margin:0 0 12px;font-weight:600;">O backup completo inclui símbolos, frases, perfil, contatos, histórico, preferências e aprendizado local, sem os campos de Saúde e cuidados. Os arquivos novos são criptografados com senha de pelo menos 8 caracteres.</p>
                     <div class="data-buttons"><button id="exportDataBtn" type="button">⬇️ Exportar backup</button><button id="exportConfigBtn" type="button">⚙️ Backup configuração</button><button id="importDataBtn" type="button">⬆️ Importar backup</button><input id="importDataInput" type="file" accept="application/json" hidden></div><p id="backupLocalStatus" role="status" aria-live="polite"></p>
                 </div></div>
 </details>
 <details id="support-family" class="support-block" name="support-sections">
- <summary><span><strong>Família e compartilhamento</strong><small>Responsáveis, PIN, perfil e convites.</small></span></summary>
+ <summary><span><strong>Família e responsáveis</strong><small>Responsáveis, PIN e perfil.</small></span></summary>
  <div class="support-block-body "><section class="support-links"><button type="button" data-page="guardians">👨‍👩‍👧 Responsáveis e PIN</button></section><div class="settings-group profile-section admin-protected" hidden>
                     <div class="group-title">🌻 Perfil da criança</div>
                     <div class="profile-photo-row">
@@ -765,7 +765,7 @@
                         <div class="settings-item full"><label for="childPhotoInput">Foto</label><input id="childPhotoInput" type="file" accept="image/*"></div>
                     </div>
                     <div class="profile-actions"><button id="saveProfileBtn" type="button" class="data-buttons profile-action-btn icon-only-action" aria-label="Salvar perfil" title="Salvar perfil"><span aria-hidden="true">💾</span></button><button id="resetProfileBtn" type="button" class="data-buttons profile-action-btn icon-only-action" aria-label="Restaurar perfil" title="Restaurar perfil"><span aria-hidden="true">⟲</span></button></div>
-                </div><div class="data-account support-sharing"><p id="dataSharingStatus" role="status" aria-live="polite"></p><div id="dataSharingOffline"><p>Para compartilhar frases, conecte sua conta Google.</p><button type="button" id="dataSharingConnect">Conectar minha conta</button></div><div id="dataSharingConnected" hidden><section class="family-sharing" aria-labelledby="dataAccessTitle">
+                </div><div class="data-account support-sharing" hidden inert><p id="dataSharingStatus" role="status" aria-live="polite"></p><div id="dataSharingOffline"><p>Para compartilhar frases, conecte sua conta Google.</p><button type="button" id="dataSharingConnect">Conectar minha conta</button></div><div id="dataSharingConnected" hidden><section class="family-sharing" aria-labelledby="dataAccessTitle">
                      <h4 id="dataAccessTitle">Compartilhar com alguém</h4>
                      <p>Compartilhe frases e categorias da conta. Jardim e relatórios continuam neste aparelho.</p>
                      <div id="dataAccessOwner" hidden>
@@ -854,7 +854,7 @@
                     </div>
                     <div id="learningTopList" class="learning-top-list"></div>
                     <button id="resetLearningBtn" type="button" class="data-buttons learning-reset-btn icon-only-action" aria-label="Reiniciar aprendizado" title="Reiniciar aprendizado"><span aria-hidden="true">↻</span></button>
-                </div></details><section id="experimentalCardsAdmin" class="settings-group" aria-labelledby="neuralApiTitle" hidden>
+                </div></details><section id="experimentalCardsAdmin" class="settings-group" aria-labelledby="neuralApiTitle" hidden inert>
                     <h3 id="neuralApiTitle">Laboratório — cartões experimentais</h3><p>Configuração restrita à conta administradora do projeto.</p><p>O modelo usa dados fictícios; sua ordem não representa preferências reais. A ordenação é atualizada manualmente no teste. Não há treinamento com os cliques.</p>
                     <p>Por padrão, as sugestões são calculadas neste aparelho, sem enviar contexto à API. Desbloqueie a administração para mudar. No modo API externa, ao solicitar sugestões, enviamos somente o período do dia e o último cartão deste painel escolhido nesta sessão. Sem nome ou histórico de frases.</p>
                     <form id="neuralApiForm"><fieldset id="experimentConfigFields" disabled>
@@ -878,8 +878,9 @@
         </section>
                     </details>
                 </section></details>
+<p><a href="privacy.html">Política de Privacidade</a> · <a href="terms.html">Termos de Uso</a></p>
 <details id="supportDanger" class="support-danger"><summary>Limpar dados deste aparelho</summary><div class="settings-group">
-                    <p>Apaga os dados locais da Jornada de Bia neste navegador, incluindo Saúde e cuidados. Os arquivos de backup já baixados e os dados da conta na nuvem permanecem disponíveis.</p>
+                    <p>Apaga os dados locais da Jornada de Bia neste navegador, incluindo Saúde e cuidados. Os arquivos já exportados e compartilhados não são apagados automaticamente.</p>
 
                     <div class="settings-item">
                         <div class="settings-label">
@@ -903,7 +904,8 @@
             <section class="about-container">
                 <div class="about-content"><section class="sakura-support-contact" aria-labelledby="supportContactTitle">
         <h3 id="supportContactTitle">Contato</h3>
-        <a href="mailto:rafael10mayer@gmail.com">rafael10mayer@gmail.com</a>
+        <a href="mailto:rafael10mayer@gmail.com" data-parental-link>rafael10mayer@gmail.com</a>
+        <p><a href="privacy.html">Política de Privacidade</a> · <a href="terms.html">Termos de Uso</a></p>
     </section>
                     <p><strong>A Jornada de Bia</strong> é um aplicativo de Comunicação Aumentativa e Alternativa (CAA). Use cartões com símbolos e frases para fazer pedidos, escolhas e comentários.</p>
                     <br>
@@ -1066,7 +1068,7 @@
 <label for="arasaacQuery">Buscar pictograma em português</label><input id="arasaacQuery" type="search" maxlength="60" autocomplete="off" placeholder="Ex.: água">
 <button id="arasaacSearch" type="button">Buscar imagens</button><p id="arasaacStatus" role="status" aria-live="polite"></p><div id="arasaacResults" aria-label="Pictogramas encontrados"></div>
 <div id="arasaacSelected"></div><button id="arasaacRemove" type="button">Usar somente emoji</button>
-<p>Pictogramas: Sergio Palao / ARASAAC, Governo de Aragão. <a href="https://arasaac.org/terms-of-use" target="_blank" rel="noopener noreferrer">Condições de uso</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> (uso não comercial; adaptações com a mesma licença).</p>
+<p>Pictogramas: Sergio Palao / ARASAAC, Governo de Aragão. <a data-parental-link href="https://arasaac.org/terms-of-use" target="_blank" rel="noopener noreferrer">Condições de uso</a> · <a data-parental-link href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> (uso não comercial; adaptações com a mesma licença).</p>
 </section>
                 <div class="form-group">
                     <label for="symbolLabel">Nome *</label>
@@ -1138,8 +1140,8 @@
 <h4>Meus favoritos</h4><p id="pictogramFavoritesEmpty">Marque os cartões que quer encontrar aqui com facilidade.</p><div id="pictogramFavorites" class="pictogram-grid" role="group" aria-label="Símbolos favoritos"></div><button id="pictogramManageFavorites" type="button">Escolher favoritos</button>
 <h4>Palavras para combinar</h4><div id="pictogramStarters" class="pictogram-grid" role="group" aria-label="Palavras para montar a mensagem"></div>
 <h4>Escolha um assunto</h4><div id="pictogramCategories" role="group" aria-label="Assuntos da prancha"></div><div id="pictogramCards" class="pictogram-grid" role="group" aria-label="Cartões para montar a mensagem"></div>
-<p>Os cartões mantêm a ordem. As sugestões não mudam esta prancha.</p><p class="pictogram-credit">Pictogramas: Sergio Palao / <a href="https://arasaac.org/terms-of-use" target="_blank" rel="noopener noreferrer">ARASAAC</a>, Governo de Aragão — <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>.</p>
-<p class="pictogram-credit">Copo de água: Pequenas Girafas, Rafael Ricardo Mayer. <a href="assets/pequenas-girafas/NOTICE.txt">Aviso de autoria</a> · <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener noreferrer">PolyForm Noncommercial 1.0.0</a>.</p>
+<p>Os cartões mantêm a ordem. As sugestões não mudam esta prancha.</p><p class="pictogram-credit">Pictogramas: Sergio Palao / <a data-parental-link href="https://arasaac.org/terms-of-use" target="_blank" rel="noopener noreferrer">ARASAAC</a>, Governo de Aragão — <a data-parental-link href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>.</p>
+<p class="pictogram-credit">Copo de água: Pequenas Girafas, Rafael Ricardo Mayer. <a href="assets/pequenas-girafas/NOTICE.txt">Aviso de autoria</a> · <a data-parental-link href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener noreferrer">PolyForm Noncommercial 1.0.0</a>.</p>
 </section>
         <section id="myCommMostUsed" class="my-comm-panel" aria-labelledby="myCommMostUsedTitle" hidden>
             <h3 id="myCommMostUsedTitle">Mais usados neste aparelho</h3>
@@ -1158,7 +1160,7 @@
             <p id="myCommPhraseStatus" role="status" aria-live="polite"></p>
             <details class="my-comm-bulk-clear">
                 <summary>Organizar todas as frases</summary>
-                <p>Move todas as frases deste aparelho para a lixeira. Categorias, favoritos e aprendizado são preservados. Nada é apagado da conta.</p>
+                <p>Move todas as frases deste aparelho para a lixeira. Categorias, favoritos e aprendizado são preservados.</p>
                 <button id="myCommClearAll" class="btn-secondary" type="button">Mover todas para a lixeira</button>
                 <p id="myCommClearStatus" role="status" aria-live="polite"></p>
             </details>
@@ -1256,7 +1258,7 @@
             <p class="footer-motto">“Comunicação é amor, e o amor é infinito.” 🌻∞</p>
             <p class="footer-version">🌸∞ Sakura — V9.5.3</p>
             <p class="footer-dev">Desenvolvido por <strong>Rafael Ricardo Mayer</strong></p>
-            <p><a href="privacy.html">Privacidade e licenças</a></p>
+            <p><a href="privacy.html">Política de Privacidade e licenças</a> · <a href="terms.html">Termos de Uso</a></p>
         </div>
     </footer>
 
@@ -1274,6 +1276,7 @@
      </div>
      <button id="guidedVoiceDisable" type="button">Desativar voz guiada</button>
     </section>
+    <script src="js/release-privacy.js"></script>
     <script src="js/module-data.js"></script>
     <script src="js/security.js"></script>
     <script src="js/storage.js?v=health-backup"></script>
@@ -1287,7 +1290,7 @@
     <script src="js/communication-usage.js"></script>
     <script src="js/arasaac.js"></script>
     <script src="js/original-pictograms.js"></script>
-    <script src="js/app.js?v=collapsed-cards"></script>
+    <script src="js/app.js?v=lgpd-20261217"></script>
     <script src="js/pictogram-board.js"></script>
     <script src="js/rf-evaluation-ui.js"></script>
     <script src="js/card-model-data.js"></script>

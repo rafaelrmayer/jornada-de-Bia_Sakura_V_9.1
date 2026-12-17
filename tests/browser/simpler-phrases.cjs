@@ -8,6 +8,7 @@ let rfRequests=0,rfFail=false;
 let accountRole='owner',experimentAdmin=false,multipleFamilies=false;let invites=[],members=[{id:ownerId,user_id:ownerId,email:'owner@gmail.com',role:'owner'},{id:memberId,user_id:memberId,email:'guest@gmail.com',role:'viewer'}];
 const c=await browser.newContext({viewport:{width:390,height:900},serviceWorkers:'block'});
 await c.addInitScript(()=>{
+window.__BIA_ENABLE_ACCOUNT_TESTS__ = true;
 const voice={voiceURI:'local-test',name:'Voz local de teste',lang:'pt-BR',localService:true,default:true};
 Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class{constructor(text){this.text=text;}},configurable:true});
 Object.defineProperty(window,'speechSynthesis',{value:{speaking:false,getVoices:()=>[voice],addEventListener(){},speak(u){queueMicrotask(()=>u.onend?.());},cancel(){},resume(){},pause(){}},configurable:true});
