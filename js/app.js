@@ -2072,7 +2072,7 @@
         function clearAllData() {
             if (!requireAdminAccess()) return;
             if (!confirm('Apagar todos os dados locais da Jornada de Bia neste navegador?')) return;
-            if (!confirm('Isso apaga dados de saúde, histórico, símbolos, responsáveis, preferências e aprendizado local. A conta na nuvem e os backups baixados permanecem. Confirmar?')) return;
+            if (!confirm('Isso apaga dados de saúde, histórico, símbolos, responsáveis, preferências e aprendizado local. Os backups baixados e as cópias compartilhadas não são apagados. Confirmar?')) return;
             // Apaga somente dados pertencentes à Jornada de Bia; preserva outras aplicações
             // que compartilhem a mesma origem. Também encerra a sessão de responsáveis.
             withHealthLock(() => withHistoryLock(clearConfirmedData))
@@ -3124,6 +3124,23 @@
             return guardianUnlockRequest;
         };
 
+        // Links informativos externos e e-mail exigem desbloqueio; comunicação
+        // com responsáveis (inclusive SOS) permanece disponível à criança.
+        function guardInformationalLinks(event) {
+            const link = event.target.closest?.('a[data-parental-link]');
+            if (!link || (guardianUnlocked && SecurityService.isUnlocked())) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            if (event.type !== 'click') return;
+            window.requestGuardianUnlock().then(unlocked => {
+                if (unlocked) showToast('Link liberado. Toque novamente para abrir.');
+            });
+        }
+        document.addEventListener('click', guardInformationalLinks, true);
+        document.addEventListener('auxclick', guardInformationalLinks, true);
+        document.addEventListener('contextmenu', guardInformationalLinks, true);
+
+
         // ============================================
         // V15: FLUXOS DE COMUNICAÇÃO E CONTEXTO
         // ============================================
@@ -3447,7 +3464,7 @@
         if(!window.SecurityService?.isUnlocked?.()){feedback.textContent='Desbloqueie a organização para mover todas as frases para a lixeira.';return;}
         if(!data.phrases.length)return;
         try{assertCloudState();}catch(error){feedback.textContent=error.message;return;}
-        const message='Mover as '+data.phrases.length+' frases deste aparelho para a lixeira? Você poderá restaurá-las. A conta online não será alterada.';
+        const message='Mover as '+data.phrases.length+' frases deste aparelho para a lixeira? Você poderá restaurá-las.';
         if(!confirm(message))return;
         const next={...data,phrases:[],trash:[...(data.trash||[]),...data.phrases.map(p=>({...p,deletedAt:new Date().toISOString()}))]};
         if(JSON.stringify(next).length>1000000||StorageService.setItem(STORE_KEY,JSON.stringify(next))===false){feedback.textContent='Não foi possível mover as frases. Elas foram preservadas.';return;}
@@ -3470,7 +3487,7 @@
                 assertCloudState();
                 const restore=!!b.dataset.restorePhrase,id=restore?b.dataset.restorePhrase:b.dataset.delete;
                 const phrase=(restore?data.trash:data.phrases).find(x=>x.id===id);if(!phrase)return;
-                if(!restore&&!confirm(`Mover “${phrase.text}” para a lixeira deste aparelho? Você poderá restaurar. A conta online não será alterada.`))return;
+                if(!restore&&!confirm(`Mover “${phrase.text}” para a lixeira deste aparelho? Você poderá restaurar.`))return;
                 const next=JSON.parse(JSON.stringify(data));
                 if(restore){
                     if(!next.phrases.some(p=>p.id===id)){const {deletedAt,...saved}=phrase;next.phrases.push(saved);if(!next.categories.includes(saved.category||'Geral'))next.categories.push(saved.category||'Geral');}

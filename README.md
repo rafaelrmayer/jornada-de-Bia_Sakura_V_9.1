@@ -17,7 +17,7 @@ O aplicativo respeita diferentes formas de comunicação, incluindo símbolos, f
 3. Em **Apoio**, ajuste aparência, acessibilidade e voz. A administração utiliza um PIN local.
 4. No piloto, desbloqueie a administração e abra **Apoio → Backup e troca de aparelho → Exportar aprendizado protegido**. Transfira por cabo e escolha **Importar backup** no destino. Para usar o Google Drive, escolha **Salvar no Drive ou compartilhar**, crie uma senha e toque em **Preparar arquivo → Escolher aplicativo**. Se o Drive não estiver disponível, use **Baixar arquivo** e faça o upload pelo Drive. Confira a conta e a pasta privada. A Jornada não verifica a conclusão do upload. A senha é indispensável. O arquivo leva apenas faixas de uso de cartões e pares permitidos e respostas dos sete exercícios. Mantém o progresso já existente no destino. A cópia completa privada pode conter mensagens, frases aprendidas e contatos.
 
-A aplicação é uma PWA: pode ser instalada em navegadores compatíveis. Após o carregamento e cache dos recursos, as funções locais podem ser usadas offline. A disponibilidade da voz offline depende das vozes instaladas no dispositivo. Conta online e serviços externos exigem conexão.
+A aplicação é uma PWA: pode ser instalada em navegadores compatíveis. Após o carregamento e cache dos recursos, as funções locais podem ser usadas offline. A disponibilidade da voz offline depende das vozes instaladas no dispositivo. O acesso por conta e o laboratório externo estão desativados nesta versão; serviços externos autorizados exigem conexão.
 
 ## O que o aplicativo oferece
 
@@ -29,7 +29,7 @@ A aplicação é uma PWA: pode ser instalada em navegadores compatíveis. Após 
 | **Jardim da Bia** | Até cinco expressões em acompanhamento, flores, registros do adulto, contextos, apoio observado e variedade de funções comunicativas. |
 | **Relatório para a fono** | Resumo semanal visual, contagens por expressão, contexto e função, observações e revisão antes de imprimir em PDF ou compartilhar texto. |
 | **Modo Calmo** | Ambiente e recursos voltados ao conforto sensorial. |
-| **Apoio** | Quatro blocos: Aparência e acessibilidade, Voz, Conta e backup e Família e compartilhamento. |
+| **Apoio** | Quatro blocos: Aparência e acessibilidade, Voz, Backup e troca de aparelho e Família e responsáveis. |
 
 Cartões, símbolos e frases estão reunidos em Comunicação.
 
@@ -41,30 +41,21 @@ As flores representam o acompanhamento, sem ranking ou notas. A consolidação d
 
 Os relatórios não consultam fichas médicas antigas.
 
-## Conta Google e compartilhamento
+## Conta e compartilhamento
 
-O Google é usado para **entrada opcional na conta**, substituindo os formulários de senha e recuperação do aplicativo. Isso não move o banco para o Google Cloud: a API está no Render e o PostgreSQL no Neon.
-
-- **Guardar minhas frases na conta** e **Trazer frases da conta** são ações explícitas.
-- Não há sincronização automática em segundo plano. Edições conflitantes são revisadas por frase; exclusões não são propagadas automaticamente.
-- Convites permitem **Só visualizar** ou **Pode editar** os cartões e categorias da família. O código é compartilhado manualmente e vale por 48 horas.
-- Somente o responsável da família gerencia pessoas e consulta o histórico dos cartões da conta.
-- Saúde, Jardim e relatórios não são disponibilizados aos convidados por esses convites.
-- Revogar acesso à conta não apaga cópias que alguém já tenha importado ou recebido.
-
-O login Google e o PIN administrativo local são mecanismos diferentes. O token da API fica apenas na memória da sessão, não no backup ou no armazenamento persistente do navegador.
+A conta Google, a sincronização e o laboratório de API externa foram desativados na versão pública; o código histórico fica restrito a testes explícitos em ambiente local. O PIN administrativo não exige login. Para transferir dados, use a exportação por arquivo criptografado; não há acesso direto à conta Drive. Registros legados de serviços anteriores exigem atendimento específico de privacidade.
 
 ## APIs e arquitetura
 
 | Componente | Papel e limites |
 |---|---|
 | **Aplicativo web / GitHub Pages** | HTML, CSS e JavaScript; interface, dados locais e cache PWA. |
-| **Data API / Render** | Backend Python com FastAPI: autenticação Google, famílias, categorias, cartões, revisão de edições, lixeira, convites, permissões e histórico. |
-| **PostgreSQL / Neon** | Persistência dos dados da conta. A conexão do banco existe somente no backend. |
-| **Google Identity Services** | Login com Google; a API valida a credencial antes de emitir a sessão própria do aplicativo. |
+| **Data API / Render** | Backend histórico, desativado na versão pública: autenticação Google, famílias, categorias, cartões, revisão de edições, lixeira, convites, permissões e histórico. |
+| **PostgreSQL / Neon** | Persistência histórica dos dados da conta. A conexão do banco existe somente no backend. |
+| **Google Identity Services** | Login desativado na versão pública; a API valida a credencial antes de emitir a sessão própria do aplicativo. |
 | **Web Speech API** | Vozes disponíveis no navegador/dispositivo. |
 | **Serviço Edge TTS** | Opção de voz online; o texto solicitado é enviado ao serviço de voz. |
-| **Neural API** | Demonstração opcional de ordenação de cartões, separada do uso cotidiano e restrita ao laboratório administrativo na interface. |
+| **Neural API** | Demonstração externa desativada na versão pública. |
 
 **Data API:** https://jornada-de-bia-data-api.onrender.com
 
@@ -74,9 +65,9 @@ O navegador não recebe credenciais PostgreSQL, segredo JWT ou chaves privadas d
 
 ### Aprendizado e laboratório
 
-O projeto contém aprendizado local, sugestões contextuais e experimentos com Random Forest e rede neural. A demonstração neural usa pesos sintéticos e pode executar no navegador; a consulta externa é opcional e explícita. Não é um modelo clinicamente validado nem determina a intenção da pessoa.
+O projeto contém aprendizado local, sugestões contextuais e experimentos com Random Forest e rede neural. A demonstração neural usa pesos sintéticos e pode executar no navegador; a consulta externa fica desativada na versão pública. Não é um modelo clinicamente validado nem determina a intenção da pessoa.
 
-O laboratório fica oculto para contas comuns e depende da autorização específica do backend, além do desbloqueio local. Essa restrição da interface não torna o JavaScript público privado nem substitui controles próprios da API externa.
+O laboratório fica desativado fora dos testes locais explícitos e depende da autorização específica do backend. Essa restrição da interface não torna o JavaScript público privado nem substitui controles próprios da API externa.
 
 ## Privacidade, saúde e backups
 
@@ -84,16 +75,16 @@ A [minuta de RIPD](docs/ripd-piloto.md) e a [matriz de bases legais](docs/bases-
 
 Consulte o [registro de privacidade do piloto](docs/privacidade-piloto.md) para revisar o uso de dados fictícios, o atendimento de pedidos e a resposta a incidentes.
 
-A [página de privacidade e licenças](https://rafaelrmayer.github.io/jornada-de-Bia_Sakura_V_9.1/privacy.html) explica
+A [Política de Privacidade](privacy.html) e os [Termos de Uso](terms.html) explicam
 quais dados ficam no aparelho, quais serviços recebem dados e como apagar ou exportar informações.
 O código e os materiais próprios usam a [PolyForm Noncommercial 1.0.0](LICENSE),
 com [aviso de autoria](NOTICE). Pictogramas e demais componentes de terceiros
 mantêm suas condições próprias.
 
-- A ficha médica foi retirada até a avaliação jurídica. Para conferir e remover dados anteriores, desbloqueie a administração e abra Apoio → Família e compartilhamento → Conferir e remover dados antigos.
+- A ficha médica foi retirada até a avaliação jurídica. Para conferir e remover dados anteriores, desbloqueie a administração e abra Apoio → Família e responsáveis → Conferir e remover dados antigos.
 - O importador descarta saúde de backups antigos. Arquivos já exportados anteriormente não são alterados por uma atualização do app.
 - O backup local por arquivo é protegido com senha e criptografia. Essa senha não é o PIN e não é recuperada pelo Google.
-- O banco da conta possui rotina de backup criptografado, separada do backup local. A restauração foi exercitada em ambiente separado; a primeira execução diária agendada foi conferida.
+- Registros de contas de versões anteriores e backups externos não são apagados pela limpeza local; fale com o controlador pelo contato da política.
 - O PIN protege a interface, mas não criptografa os dados locais do navegador. Limpar o navegador ou perder o aparelho pode eliminar informações locais, inclusive saúde, que não entra no backup geral.
 - Um PDF ou texto exportado fica fora do controle do aplicativo. Compartilhe apenas o necessário com pessoas escolhidas pelo responsável.
 

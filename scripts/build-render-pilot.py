@@ -7,7 +7,7 @@ import hashlib
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "dist-render-pilot"
-FILES = ("icon.svg", "manifest.json", "sw.js", "privacy.html", "LICENSE", "NOTICE")
+FILES = ("icon.svg", "manifest.json", "sw.js", "privacy.html", "terms.html", "LICENSE", "NOTICE")
 DIRECTORIES = ("assets", "css", "icons", "js")
 
 
@@ -49,8 +49,8 @@ def build():
 
     # O pacote público não carrega login, convites ou sincronização.
     for start, end in [
-        ('<section class="settings-group data-account" aria-labelledby="dataAccountTitle">', '<div class="settings-group backup-section'),
-        ('<div class="data-account support-sharing">', '<details class="support-option admin-protected" hidden><summary>Biometria'),
+        ('<section class="settings-group data-account" aria-labelledby="dataAccountTitle" hidden inert>', '<div class="settings-group backup-section'),
+        ('<div class="data-account support-sharing" hidden inert>', '<details class="support-option admin-protected" hidden><summary>Biometria'),
     ]:
         left = html.index(start)
         right = html.index(end, left)

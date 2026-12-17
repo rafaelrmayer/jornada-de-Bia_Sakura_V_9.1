@@ -1,0 +1,36 @@
+# Jornada de Bia — registro técnico de adequações LGPD (homologação)
+
+**Data:** 17/12/2026  
+**Responsável pelo projeto:** Rafael Ricardo Mayer — rafael10mayer@gmail.com  
+**Escopo:** versão de homologação (Render), baseada no commit d6f7407239962d9699acb4b68a733a969a143b2f. Complementa as mudanças da main sem substituir os ajustes de interface e de minimização já existentes no piloto. Este registro não é uma certificação jurídica nem autoriza uso de dados reais no piloto.
+
+## Evidências técnicas
+
+| Item | Evidência / decisão |
+|---|---|
+| Política pública | `privacy.html` detalha dados locais, terceiros, direitos, contato, limitações e licenças; termos separados em `terms.html`. Ambos integram o pacote e o cache offline. |
+| Proteção parental | O PIN/biometria preexistente é reutilizado para configurações administrativas, contatos, importação, exportação, limpeza. Links informativos externos e a abertura do e-mail no app pedem desbloqueio; o usuário precisa tocar novamente. As ações essenciais de CAA, ligações, WhatsApp para contatos e SOS não passam pela nova trava. As páginas legais permanecem públicas; e-mail e referências externas aparecem em texto. O PIN protege a interface, não os dados em repouso. |
+| Voz | O piloto restringe vozes locais com `data-local-only`, remove Francisca e aplica CSP. Preservada, no código da versão completa, a ativação temporária por aba; bloqueio administrativo/sair limpa autorização em memória. O encaminhamento histórico é via Edge TTS não oficial, não Azure Speech Brasil contratado. Região, logs e retenção externa não foram validados. |
+| ARASAAC | O piloto usa pictogramas locais; CSP restringe a rede e os controles online ficam indisponíveis. Política e aviso na versão completa explicam termo e IP enviados à Espanha. |
+| Conta e laboratório | O build piloto já exclui módulos de conta e login e usa CSP. O novo controle de release remove a interface de conta, compartilhamento e laboratório externo também no frontend público; módulos de conta e sugestões experimentais não inicializam fora de teste explícito em loopback. Não se presume apagamento de dados históricos de servidores. |
+| Backup | Cópias por arquivo com AES-GCM-256, PBKDF2-SHA-256, senha mínima de 8 caracteres; configuração, completo privado e aprendizado protegido descritos. Transferência via menu do aparelho (Drive ou outro destino); o destino escolhido pode ter tratamento próprio. Ficha/perfil antigos não entram nos novos backups. |
+| IA e dados locais | Mantidos os modelos locais, controles de aprendizado, revisão de dados antigos, exclusão de contatos, lixeira e limpeza completa. A limpeza inclui tentativas do PIN persistidas; cópias baixadas não são apagadas. |
+| Avisos clínicos | Mantidos Modo Calmo, aviso do Jardim e ausência da ficha médica; o aplicativo não é ferramenta diagnóstica. |
+
+## Validação automatizada
+
+- `node --test tests/*.test.cjs`: 149 testes aprovados (0 falhas), incluindo 7 novas verificações de release e privacidade.
+- `python3 scripts/build-render-pilot.py`: build concluído.
+- `python3 tests/pilot_cache_test.py`: 1 teste aprovado.
+- A suíte Playwright de interface, os fluxos reais de sistemas externos e a instalação da PWA ainda precisam de homologação em navegador/dispositivo. Não houve execução de teste com dados reais de criança.
+
+## Antes do envio à Microsoft Store / Google Play
+
+- [ ] Revisar este registro, a política, os termos, a matriz de bases legais e a minuta de RIPD com a assessoria jurídica. Confirmar enquadramento por finalidade, atendimento a titulares e procedimentos de incidentes.
+- [ ] Confirmar qual pacote será publicado (somente local, versão de loja) e alinhar seus textos e declarações à arquitetura efetiva. O piloto ainda contém aviso de dados fictícios e não é a build final de loja.
+- [ ] Manter voz online e busca online ARASAAC desativadas enquanto não forem verificadas condições do fornecedor, retenção, logs, transferências e documentação pertinente. Não declarar Azure Speech Brasil nem ausência de retenção sem comprovação.
+- [ ] Verificar situação e retenção de dados antigos na Data API/Neon, acesso a backups históricos e procedimento para pedidos de eliminação. Não excluir dados externos sem avaliação e autorização.
+- [ ] Testar bloqueio/desbloqueio e expiração, edição de contatos e links informativos, comunicação/SOS, importação/exportação e exclusão, navegador offline, acessibilidade e atualização do service worker com dados fictícios.
+- [ ] Publicar política e termos acessíveis por HTTPS, incluir URL correta na ficha da loja, confirmar classificação, requisitos de público infantil, declarações de privacidade e permissões segundo o pacote real.
+- [ ] Manter registro das evidências de revisão jurídica e aprovação do controlador.
+
