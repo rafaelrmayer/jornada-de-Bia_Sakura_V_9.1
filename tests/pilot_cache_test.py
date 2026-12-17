@@ -13,7 +13,7 @@ class PilotCacheTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             project = Path(directory) / "project"
             shutil.copytree(root, project, ignore=shutil.ignore_patterns(
-                ".git", "node_modules", "dist-render-pilot", ".env*"))
+                ".git", "node_modules", "dist-render-pilot", "dist-store-candidate", ".env*"))
             build = runpy.run_path(str(project / "scripts/build-render-pilot.py"))["build"]
             worker = project / "dist-render-pilot/sw.js"
             build()
@@ -34,11 +34,33 @@ class PilotCacheTest(unittest.TestCase):
             self.assertEqual(directives['img-src'], ["'self'", "data:", "blob:", "https://static.arasaac.org/pictograms/"])
             self.assertNotIn('id="dataGoogleStart"', html)
             self.assertNotIn('id="dataSharingConnect"', html)
-            for path in ['google-access','data-api-client','data-account']:
+            for path in ['google-access','data-api-client','data-account','card-suggestions']:
                 self.assertFalse((project / f"dist-render-pilot/js/{path}.js").exists())
                 self.assertNotIn(f'./js/{path}.js', first.decode())
             self.assertNotIn('https://servi-o-edge-tts', first.decode())
             self.assertNotIn('https://api.arasaac.org', first.decode())
+            for marker in ['id="experimentalCardsAdmin"', 'id="neuralApiUrl"', 'id="neuralCardsMode"']:
+                self.assertNotIn(marker, html)
+            self.assertIn('Versão de testes. Use dados fictícios.', html)
+            build(store_candidate=True)
+            candidate = project / 'dist-store-candidate'
+            final_html = (candidate / 'index.html').read_text()
+            final_privacy = (candidate / 'privacy.html').read_text()
+            self.assertIn('data-release-store="true"', final_html)
+            for marker in ['data-release-pilot', 'Versão de testes.', 'ETAPA DE TESTE', 'id="neuralApiUrl"', 'id="experimentalCardsAdmin"']:
+                self.assertNotIn(marker, final_html)
+            self.assertIn('Política de Privacidade</a> · <a href="terms.html">Termos de Uso', final_html)
+            self.assertIn('Notificações manuais no dispositivo', final_html)
+            self.assertIn('sem validação por servidor', final_html)
+            self.assertIn('Microsoft Edge TTS', final_privacy)
+            self.assertIn('Governo de Aragão, Espanha', final_privacy)
+            self.assertIn('somente com frases fictícias', final_privacy)
+            self.assertIn('WhatsApp', final_privacy)
+            self.assertNotIn('Antes de testar no piloto do Render', final_privacy)
+            self.assertFalse((candidate / 'js/card-suggestions.js').exists())
+            self.assertFalse((candidate / 'js/data-account.js').exists())
+            self.assertEqual(first, worker.read_bytes())
+
 
             build()
             self.assertEqual(first, worker.read_bytes())

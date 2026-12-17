@@ -50,13 +50,13 @@ async function testNotification(){
  if(!prefs.notifications){updateStatus('Ative as notificações primeiro.');return;}
  if(!notificationSupported()){updateStatus('Notificações indisponíveis aqui. Use uma página HTTPS ou localhost em navegador compatível.');return;}
  if(Notification.permission!=='granted'){updateStatus('Permissão não concedida.');return;}
- try{new Notification('Jornada de Bia',{body:'🌸 Notificação de teste. Nenhuma atividade foi iniciada automaticamente.',tag:'bia-habit-test'});updateStatus('Notificação de teste solicitada ao navegador.');}
+ try{new Notification('Jornada de Bia',{body:'🌸 Notificação de demonstração. Nenhuma atividade foi iniciada automaticamente.',tag:'bia-habit-test'});updateStatus('Notificação de demonstração solicitada ao navegador.');}
  catch{updateStatus('Não foi possível mostrar a notificação neste dispositivo.');}
 }
 async function changeNotification(enabled){
  if(!enabled){prefs.notifications=false;savePrefs();updateStatus('Notificações desativadas.');return;}
  if(!notificationSupported()){prefs.notifications=false;$('biaHabitNotify').checked=false;updateStatus('É necessário HTTPS ou localhost e suporte do navegador.');return;}
- try{const permission=await Notification.requestPermission();prefs.notifications=permission==='granted';$('biaHabitNotify').checked=prefs.notifications;savePrefs();updateStatus(prefs.notifications?'Permissão concedida. Use o botão de teste. Avisos com o app fechado ainda não estão disponíveis.':'Permissão não concedida.');}
+ try{const permission=await Notification.requestPermission();prefs.notifications=permission==='granted';$('biaHabitNotify').checked=prefs.notifications;savePrefs();updateStatus(prefs.notifications?'Permissão concedida. Envie uma notificação de demonstração. Avisos com o app fechado ainda não estão disponíveis.':'Permissão não concedida.');}
  catch{prefs.notifications=false;$('biaHabitNotify').checked=false;updateStatus('Não foi possível solicitar a permissão.');}
 }
 function init(){

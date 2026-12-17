@@ -5,11 +5,11 @@ const vm = require('node:vm');
 const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname,'..',file),'utf8');
 const release = read('js/release-privacy.js');
-function environment(host, flag, pilot) {
+function environment(host, flag, pilot, store=false) {
   const element = () => ({ hidden:true, inert:true, removed:false, remove(){this.removed=true;},removeAttribute(){this.inert=false;} });
   const account=element(),sharing=element(),lab=element();
   const window={location:{hostname:host},__BIA_ENABLE_ACCOUNT_TESTS__:flag};
-  const document={querySelector:sel=>sel==='.support-sharing'?sharing:account,documentElement:{dataset:{releasePilot:String(pilot)}},getElementById:()=>lab};
+  const document={querySelector:sel=>sel==='.support-sharing'?sharing:account,documentElement:{dataset:{releasePilot:String(pilot),releaseStore:String(store)}},getElementById:()=>lab};
   vm.runInNewContext(release,{window,document});
   return {account,sharing,lab,window};
 }
@@ -27,6 +27,11 @@ test('teste explícito em loopback preserva a interface experimental sem ativá-
   assert.equal(sharing.hidden,false);
   assert.equal(lab.hidden,true);
   assert.equal(lab.inert,false);
+});
+test('candidato de loja não habilita laboratório nem conta mesmo em loopback',()=>{
+  const {account,sharing,lab,window}=environment('127.0.0.1',true,false,true);
+  assert.equal(window.JBReleasePrivacy.development,false);
+  for(const el of [account,sharing,lab]) assert.equal(el.removed,true);
 });
 test('política e termos são públicos e incluídos no cache e build piloto',()=>{
   const html=read('index.html'),sw=read('sw.js'),pilot=read('scripts/build-render-pilot.py'),privacy=read('privacy.html');
@@ -78,4 +83,16 @@ test('voz online não mantém autorização persistente e encerra a sessão admi
   assert.match(source,/let onlineVoiceEnabled = false/);
   assert.match(source,/if \(!unlocked\) endOnlineVoice\(\)/);
   assert.match(source,/addEventListener\('pagehide', endOnlineVoice\)/);
+});
+
+test('política e termos identificam fornecedores, armazenamento e limites da voz',()=>{
+  for(const file of ['privacy.html','terms.html']){
+    const html=read(file);
+    for(const ref of ['Microsoft Edge TTS','Francisca Neural','ARASAAC','Espanha','WhatsApp']) assert.ok(html.includes(ref),file+' '+ref);
+    assert.match(html,/locais|localmente|dispositivo|aparelho/i);
+  }
+  const policy=read('privacy.html');
+  assert.match(policy,/API intermediária.*Render \(Oregon, Estados Unidos\)/);
+  assert.match(policy,/texto pode conter informações que a identifiquem/);
+  assert.match(policy,/retenção, os logs/);
 });
