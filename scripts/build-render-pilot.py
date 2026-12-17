@@ -29,7 +29,7 @@ def build():
     notice = (
         '\n        <p class="settings-group">Versão de testes. Use dados fictícios. '
         'Conta Google desativada. A voz online e a busca ARASAAC são opcionais e enviam dados somente quando utilizadas. O WhatsApp pode receber o texto ao abrir. '
-        '<a href="privacy.html">Privacidade e contato</a></p>'
+        '<a href="privacy.html">Política de Privacidade</a> · <a href="terms.html">Termos de Uso</a></p>'
     )
     head = '    <meta charset="UTF-8">\n'
     main = '<main class="main-content" id="mainContent" tabindex="-1">'

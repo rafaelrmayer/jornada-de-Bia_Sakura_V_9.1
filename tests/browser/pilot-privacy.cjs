@@ -138,7 +138,8 @@ const assert = require('node:assert/strict');
       }
       showPage('home');
     });
-    const notice = page.getByRole('link',{name:'Privacidade e contato'});
+    const notice = page.locator('#mainContent > p.settings-group').getByRole('link',{name:'Política de Privacidade',exact:true});
+    assert.ok(await page.locator('#mainContent > p.settings-group').getByRole('link',{name:'Termos de Uso',exact:true}).isVisible());
     assert.ok(await notice.isVisible());
     await context.setOffline(true);
     await notice.click();
