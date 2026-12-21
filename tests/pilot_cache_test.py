@@ -13,7 +13,7 @@ class PilotCacheTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             project = Path(directory) / "project"
             shutil.copytree(root, project, ignore=shutil.ignore_patterns(
-                ".git", "node_modules", "dist-render-pilot", "dist-store-candidate", ".env*"))
+                ".git", "node_modules", "dist-render-pilot", "dist-store-candidate", "dist-production", ".env*"))
             build = runpy.run_path(str(project / "scripts/build-render-pilot.py"))["build"]
             worker = project / "dist-render-pilot/sw.js"
             build()
@@ -67,6 +67,31 @@ class PilotCacheTest(unittest.TestCase):
             self.assertFalse((candidate / 'js/data-account.js').exists())
             self.assertEqual(first, worker.read_bytes())
 
+
+            build(production=True)
+            production = project / 'dist-production'
+            prod_html = (production / 'index.html').read_text()
+            prod_privacy = (production / 'privacy.html').read_text()
+            prod_terms = (production / 'terms.html').read_text()
+            self.assertIn('data-release-store="true" data-release-production="true"', prod_html)
+            self.assertIn('<p class="settings-group">' + external_notice + '<a href="privacy.html">', prod_html)
+            for marker in ['data-release-pilot', 'Versão de testes.', 'onlineVoiceTestNotice',
+                           'noindex', 'id="experimentalCardsAdmin"', 'id="dataAccountTitle"', 'id="dataSharingConnect"']:
+                self.assertNotIn(marker, prod_html)
+            for document in [prod_privacy, prod_terms]:
+                self.assertNotIn('fictícias', document)
+                self.assertNotIn('piloto do Render', document)
+                self.assertIn('Francisca Neural', document)
+                self.assertIn('ARASAAC', document)
+                self.assertIn('WhatsApp', document)
+            self.assertIn('autorização expressa', prod_privacy)
+            self.assertIn('não é possível garantir a ausência de retenção', prod_privacy)
+            self.assertFalse((production / 'js/card-suggestions.js').exists())
+            self.assertFalse((production / 'js/data-account.js').exists())
+            self.assertNotEqual((production / 'sw.js').read_bytes(), (candidate / 'sw.js').read_bytes())
+            self.assertEqual(first, worker.read_bytes())
+            with self.assertRaises(ValueError):
+                build(store_candidate=True, production=True)
 
             build()
             self.assertEqual(first, worker.read_bytes())

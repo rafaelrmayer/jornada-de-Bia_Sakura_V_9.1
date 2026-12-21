@@ -170,3 +170,17 @@ testes com dados fictícios. O piloto é acessível por URL pública.
 A homologação cobre comunicação por cartões, composição de frases,
 preferências, voz local, Francisca opcional, busca ARASAAC e funcionamento da PWA. Após o
 deploy, confira esses fluxos no Android, incluindo navegação com TalkBack.
+
+## Versão definitiva (produção)
+
+Para gerar a versão definitiva separada do piloto e do candidato de homologação:
+
+```sh
+python3 scripts/build-render-pilot.py --production
+```
+
+Publique somente `dist-production` em um site estático separado. O comando
+padrão do piloto não mudou. A produção mantém a voz local como padrão,
+solicita autorização expressa para a Francisca Neural online e disponibiliza
+links para Política de Privacidade e Termos de Uso sem login.
+Veja [o procedimento de release e os testes](docs/release-production.md).

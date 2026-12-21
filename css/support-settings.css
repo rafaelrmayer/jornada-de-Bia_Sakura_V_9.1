@@ -72,3 +72,17 @@
   margin:.5rem 0; padding:.65rem; border-radius:.75rem; font:inherit;
 }
 :is(#backupShare,#backupPasswordDialog) [hidden] {display:none!important}
+
+/* Autorização explícita: diálogo acessível, com cancelamento sempre disponível. */
+#onlineVoiceConsentDialog {
+  box-sizing:border-box; width:min(34rem,94vw); max-height:90vh; margin:auto;
+  padding:1.25rem; border:1px solid currentColor; border-radius:1rem;
+  background:Canvas; color:CanvasText; overflow:auto; overflow-wrap:anywhere; line-height:1.5;
+}
+#onlineVoiceConsentDialog::backdrop {background:rgba(0,0,0,.55)}
+#onlineVoiceConsentDialog p {margin:.75rem 0}
+#onlineVoiceConsentDialog [hidden] {display:none!important}
+.online-voice-consent-check {display:flex; align-items:flex-start; gap:.75rem; padding:.75rem 0; cursor:pointer}
+#onlineVoiceConsentCheck {width:1.4rem; height:1.4rem; flex:none; margin:.2rem 0}
+#onlineVoiceConsentDialog button {display:block; width:100%; min-height:48px; margin:.5rem 0; font:inherit}
+#onlineVoiceActivate:disabled {opacity:.55; cursor:not-allowed}

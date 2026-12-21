@@ -1,4 +1,4 @@
-"""Build the isolated Render pilot, or a separate, unpublished store candidate."""
+"""Build the isolated pilot, internal store candidate, or public production package."""
 
 from pathlib import Path
 import shutil
@@ -12,9 +12,12 @@ FILES = ("icon.svg", "manifest.json", "sw.js", "privacy.html", "terms.html", "LI
 DIRECTORIES = ("assets", "css", "icons", "js")
 
 
-def build(store_candidate=False):
+def build(store_candidate=False, production=False):
     # The default Render command must always keep the pilot and its warning.
-    output = ROOT / "dist-store-candidate" if store_candidate else OUTPUT
+    if store_candidate and production:
+        raise ValueError("Selecione apenas um modo de build.")
+    public_package = store_candidate or production
+    output = ROOT / "dist-production" if production else ROOT / "dist-store-candidate" if store_candidate else OUTPUT
     source = (ROOT / "index.html").read_text(encoding="utf-8")
     policy = (
         '    <meta http-equiv="Content-Security-Policy" '
@@ -29,12 +32,14 @@ def build(store_candidate=False):
         '        [aria-labelledby="dataAccountTitle"], .support-sharing, #experimentalCardsAdmin { display: none !important; }\n'
         '    </style>\n'
     )
+    if production:
+        policy = policy.replace('    <meta name="robots" content="noindex, nofollow">\n', "")
     legal_links = '<a href="privacy.html">Política de Privacidade</a> · <a href="terms.html">Termos de Uso</a></p>'
     external_notice = (
         'A voz online e a busca ARASAAC são opcionais e enviam dados somente quando utilizadas. '
         'O WhatsApp pode receber o texto ao abrir. '
     )
-    pilot_notice = '' if store_candidate else 'Versão de testes. Use dados fictícios. Conta Google desativada. '
+    pilot_notice = '' if public_package else 'Versão de testes. Use dados fictícios. Conta Google desativada. '
     notice = '\n        <p class="settings-group">' + pilot_notice + external_notice + legal_links
     head = '    <meta charset="UTF-8">\n'
     main = '<main class="main-content" id="mainContent" tabindex="-1">'
@@ -43,7 +48,11 @@ def build(store_candidate=False):
     html = source.replace(head, head + policy).replace(main, main + notice)
     # Marcador de pacote independente da seleção de voz: nem em loopback o
     # pacote publicado pode iniciar a conta ou o laboratório experimental.
-    marker = 'data-release-store="true"' if store_candidate else 'data-release-pilot="true"'
+    marker = 'data-release-store="true"' if public_package else 'data-release-pilot="true"'
+    if production:
+        marker += ' data-release-production="true"'
+    if production:
+        html = html.replace('        <p id="onlineVoiceTestNotice"><strong>Use somente frases fictícias nesta versão de testes.</strong></p>\n', '')
     html = html.replace('<html lang="pt-BR">', f'<html lang="pt-BR" {marker}>', 1)
     html = "\n".join(
         line for line in html.split("\n")
@@ -85,9 +94,9 @@ def build(store_candidate=False):
     (output / "index.html").write_text(html, encoding="utf-8")
     for name in FILES:
         shutil.copy2(ROOT / name, output / name)
-    if store_candidate:
-        # This is a candidate for internal review, not authorization to publish
-        # or to enable real-data processing with the optional voice provider.
+    if public_package:
+        # Only the explicit production build removes the fictional-data restriction.
+        # Pilot and store candidate retain their distinct review instructions.
         privacy = (output / "privacy.html").read_text(encoding="utf-8")
         privacy = privacy.replace(
             'Na versão de teste, invente\n        nomes e histórias. Não coloque sua foto, seu telefone ou informações sobre sua saúde.',
@@ -103,6 +112,27 @@ def build(store_candidate=False):
             '    <p>Rafael Ricardo Mayer, em nome próprio, é o controlador das operações que decide. '
             '<a href="#direitos">Veja como fazer um pedido de privacidade</a>.</p>\n\n'
         ) + privacy[right:]
+        if production:
+            privacy = privacy.replace(
+                'A voz online ainda deve ser usada somente com frases fictícias até a validação das condições dos fornecedores. ',
+                'A voz online fica desativada por padrão e requer autorização expressa do responsável nesta sessão. ')
+            privacy = privacy.replace(
+                'Use somente frases fictícias enquanto as condições dos fornecedores não forem validadas.',
+                'Evite enviar nomes, dados de saúde ou outras informações pessoais desnecessárias. '
+                'Autorize a transferência internacional de forma expressa na confirmação da voz online.')
+            privacy = privacy.replace(
+                'a retenção, os logs, as condições de processamento e transferências internacionais pelos fornecedores ainda precisam ser verificados antes de permitir textos reais.',
+                'não é possível garantir a ausência de retenção ou registros nos serviços externos.')
+            privacy = privacy.replace('17 de dezembro de 2026.', '21 de dezembro de 2026.', 1)
+            privacy = privacy.replace('<meta name="robots" content="noindex, nofollow">', '')
+            terms = (output / "terms.html").read_text(encoding="utf-8")
+            terms = terms.replace(
+                'Use a voz online apenas com frases fictícias enquanto suas condições de tratamento não forem validadas.',
+                'A voz online é opcional e depende da autorização expressa do responsável; evite enviar informações pessoais desnecessárias. '
+                'Para encerrar a autorização, selecione uma voz local, bloqueie a administração ou saia da página.')
+            terms = terms.replace('17 de dezembro de 2026.', '21 de dezembro de 2026.', 1)
+            terms = terms.replace('<meta name="robots" content="noindex, nofollow">', '')
+            (output / "terms.html").write_text(terms, encoding="utf-8")
         (output / "privacy.html").write_text(privacy, encoding="utf-8")
     (output / "sw.js").write_text(offline, encoding="utf-8")
     for name in DIRECTORIES:
@@ -125,7 +155,10 @@ def build(store_candidate=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--store-candidate", action="store_true",
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--store-candidate", action="store_true",
                         help="Gera candidato de loja separado, somente para homologação interna.")
+    mode.add_argument("--production", action="store_true",
+                      help="Gera o pacote definitivo em dist-production, sem alterar o piloto.")
     args = parser.parse_args()
-    build(store_candidate=args.store_candidate)
+    build(store_candidate=args.store_candidate, production=args.production)

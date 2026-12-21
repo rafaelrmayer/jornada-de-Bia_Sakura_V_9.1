@@ -2366,20 +2366,66 @@
             playClickSound();
         });
 
+        const voiceConsentDialog = document.getElementById('onlineVoiceConsentDialog');
+        const voiceConsentCheck = document.getElementById('onlineVoiceConsentCheck');
+        const voiceConsentActivate = document.getElementById('onlineVoiceActivate');
+        let voiceConsentRevision = null;
+
+        function closeOnlineVoiceConsent() {
+            voiceConsentRevision = null;
+            if (voiceConsentDialog?.open) voiceConsentDialog.close();
+            if (voiceConsentCheck) voiceConsentCheck.checked = false;
+            if (voiceConsentActivate) voiceConsentActivate.disabled = true;
+        }
+
+        function openOnlineVoiceConsent() {
+            loadVoices();
+            if (voiceSelect.dataset.localOnly === 'true' || !requireAdminAccess() ||
+                !voiceConsentDialog?.showModal || !voiceConsentCheck || !voiceConsentActivate ||
+                voiceConsentDialog.open) return;
+            voiceConsentRevision = guardianAccessRevision;
+            voiceConsentCheck.checked = false;
+            voiceConsentActivate.disabled = true;
+            const testNotice = document.getElementById('onlineVoiceTestNotice');
+            if (testNotice) testNotice.hidden = document.documentElement.dataset.releaseProduction === 'true';
+            try { voiceConsentDialog.showModal(); }
+            catch { closeOnlineVoiceConsent(); }
+        }
+
+        voiceConsentCheck?.addEventListener('change', () => {
+            voiceConsentActivate.disabled = !voiceConsentCheck.checked;
+        });
+        document.getElementById('onlineVoiceCancel')?.addEventListener('click', closeOnlineVoiceConsent);
+        voiceConsentDialog?.addEventListener('cancel', event => {
+            event.preventDefault();
+            closeOnlineVoiceConsent();
+        });
+        document.getElementById('onlineVoiceConsentForm')?.addEventListener('submit', event => {
+            event.preventDefault();
+            if (!voiceConsentDialog.open || !voiceConsentCheck.checked ||
+                voiceSelect.dataset.localOnly === 'true' ||
+                !requireAdminAccess() || voiceConsentRevision !== guardianAccessRevision) {
+                closeOnlineVoiceConsent();
+                return;
+            }
+            closeOnlineVoiceConsent();
+            onlineVoiceEnabled = true;
+            voiceSelect.value = 'edge-francisca';
+            currentVoice = 'edge-francisca';
+            updateVoiceQuality();
+            previewVoice();
+            playClickSound();
+        });
+
         voiceSelect.addEventListener('change', () => {
             const selected = voiceSelect.value;
             if (selected === 'edge-francisca') {
-                if (voiceSelect.dataset.localOnly === 'true' || !requireAdminAccess() ||
-                    !confirm('Ativar Francisca até bloquear a administração ou sair da página? A API Edge TTS hospedada no Render receberá o texto de cada leitura, inclusive automática, e poderá ver seu IP. Use textos fictícios. Para parar antes, selecione uma voz local. Cancelar mantém a voz local.')) {
-                    loadVoices();
-                    return;
-                }
-                onlineVoiceEnabled = true;
-            } else {
-                endOnlineVoice();
-                voiceSelect.value = selected;
-                StorageService.setItem('selectedVoice', selected);
+                openOnlineVoiceConsent();
+                return;
             }
+            endOnlineVoice();
+            voiceSelect.value = selected;
+            StorageService.setItem('selectedVoice', selected);
             currentVoice = selected;
             updateVoiceQuality();
             previewVoice();
@@ -3043,6 +3089,7 @@
         document.addEventListener('visibilitychange', () => { if (document.hidden) closeOldData(); });
 
         function endOnlineVoice() {
+            closeOnlineVoiceConsent();
             if (!onlineVoiceEnabled) return;
             onlineVoiceEnabled = false;
             stopCurrentSpeech();
@@ -3343,7 +3390,7 @@
             biometricSetupBtn.disabled = true;
             try {
                 await SecurityService.registerBiometric();
-                showToast('✅ Biometria configurada neste aparelho para teste');
+                showToast('✅ Biometria configurada neste aparelho');
             } catch (error) {
                 showToast('⚠️ ' + (error?.message || 'Não foi possível configurar a biometria.'));
             } finally { await refreshBiometricSettings(); }
