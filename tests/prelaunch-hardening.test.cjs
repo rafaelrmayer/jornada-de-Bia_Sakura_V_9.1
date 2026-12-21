@@ -16,7 +16,7 @@ test('backup válido mantém texto livre; rejeita identificadores hostis, nulos 
   {history:[null]},{history:[{...full.history[0],id:'1" onfocus="marker'}]},{history:[{...full.history[0],symbols:[null]}]},
   {myCommunicationData:{phrases:[null]}},{myCommunicationData:{categories:{}}},{myCommunicationData:{favoriteSymbols:null}},
   {guardians:[null]},{predictivePhraseData:{a:null}},{predictorData:{sequences:[null]}},{symbolUsage:{a:'5'}},
-  {moduleData:{jornadaBiaEmotionHistoryV1:'[null]'}},{moduleData:{'bia_sakura_activity_habits_v92':'[null]'}}]){
+  {moduleData:{jornadaBiaEmotionHistoryV1:'[null]'}},{moduleData:{'bia-routine-sakura-v1':'{}'}},{moduleData:{'bia_sakura_activity_habits_v92':'[null]'}}]){
   await assert.rejects(api.readAndValidate(file({data:{...full,...change}})));
  }
  await assert.rejects(api.readAndValidate(file({type:'configuration',data:{symbolsData:[null]}})));

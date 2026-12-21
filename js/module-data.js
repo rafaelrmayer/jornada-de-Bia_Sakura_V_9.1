@@ -23,7 +23,7 @@
     const objectList=v=>list(v,record);
     const shape={
       'jornadaBia:phraseMemoryV2': v=>list(v,r=>record(r)&&text(r.id)&&text(r.env)&&text(r.period)&&finite(r.time)&&optional(r.activity,text)),
-      'bia-routine-sakura-v1': v=>record(v)&&optional(v.items,rows=>list(rows,r=>record(r)&&text(r.id)&&text(r.name)&&['Manhã','Tarde','Noite'].includes(r.period)&&optional(r.icon,text)&&optional(r.time,text)&&optional(r.done,bool)))&&optional(v.completions,objectList),
+      'bia-routine-sakura-v1': v=>record(v)&&list(v.items,r=>record(r)&&text(r.id)&&text(r.name)&&['Manhã','Tarde','Noite'].includes(r.period)&&optional(r.icon,text)&&optional(r.time,text)&&optional(r.done,bool))&&new Set(v.items.map(r=>r.id)).size===v.items.length&&optional(v.completions,rows=>list(rows,r=>record(r)&&text(r.id)&&text(r.date)&&Number.isInteger(r.minute)&&r.minute>=0&&r.minute<1440)),
       'jornadaBiaEmotionHistoryV1': v=>list(v,r=>record(r)&&text(r.phrase)&&finite(r.at)&&optional(r.emotion,text)&&optional(r.intensity,x=>text(x)||finite(x))),
       'bia_sakura_activity_habits_v92': v=>list(v,r=>record(r)&&text(r.tab)&&finite(r.time)),
       'bia_sakura_activity_preferences_v92': v=>record(v)&&Object.values(v).every(bool),
