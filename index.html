@@ -591,7 +591,7 @@
                             <option value="edge-francisca">🌷 Francisca Neural (online)</option>
                         </select>
                         <button type="button" class="voice-preview-btn" id="voicePreviewBtn">🔊 Ouvir esta voz</button>
-                        <div class="voice-helper">A voz local usa o aparelho. Francisca envia cada texto ao serviço de voz online, inclusive na fala automática. Para ativá-la nesta aba, desbloqueie a administração e confirme.</div>
+                        <div class="voice-helper">A voz local usa o aparelho. Francisca envia cada texto ao serviço de voz online, inclusive na fala automática. Para ativá-la nesta aba, desbloqueie a administração e confirme o envio de dados. Escolha uma voz local para desativar.</div>
                         <div class="voice-quality"><span class="voice-quality-dot" id="voiceQualityDot"></span><span id="voiceQualityText">Procurando uma voz em português…</span></div>
                     </div>
 
@@ -1165,6 +1165,18 @@
      <button id="guidedVoiceDisable" type="button">Desativar voz guiada</button>
     </section>
     <script src="js/module-data.js"></script>
+    <dialog id="onlineVoiceConsentDialog" aria-labelledby="onlineVoiceConsentTitle" aria-describedby="onlineVoiceConsentInfo">
+        <h2 id="onlineVoiceConsentTitle">Ativar voz Francisca Neural?</h2>
+        <p id="onlineVoiceConsentInfo">A voz online é opcional. Ao ativá-la, cada texto lido, inclusive na fala automática, e os parâmetros da voz serão enviados por HTTPS à API no Render (Estados Unidos) e ao serviço Microsoft Edge TTS, para gerar áudio. Os serviços podem receber seu IP e tratar dados no exterior.</p>
+        <p>Evite nomes, informações de saúde e outros dados pessoais desnecessários. A voz local continua disponível. Escolha uma voz local, bloqueie a administração ou saia da página para desativar a voz online.</p>
+        <p id="onlineVoiceTestNotice"><strong>Use somente frases fictícias nesta versão de testes.</strong></p>
+        <p>Leia a <a href="privacy.html">Política de Privacidade</a>.</p>
+        <form id="onlineVoiceConsentForm">
+            <label class="online-voice-consent-check" for="onlineVoiceConsentCheck"><input type="checkbox" id="onlineVoiceConsentCheck" required> Sou responsável e autorizo expressamente o envio dos textos e o tratamento no exterior para gerar áudio enquanto a voz online estiver ativada.</label>
+            <button class="btn-save" id="onlineVoiceActivate" type="submit" disabled>Ativar voz online</button>
+            <button class="btn-cancel" id="onlineVoiceCancel" type="button">Continuar com voz local</button>
+        </form>
+    </dialog>
     <dialog id="backupPasswordDialog" aria-labelledby="backupPasswordLabel">
         <form id="backupPasswordForm">
             <label id="backupPasswordLabel" for="backupPasswordField">Senha do backup</label>
