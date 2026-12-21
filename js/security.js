@@ -46,7 +46,7 @@
     try {
       const value = JSON.parse(ATTEMPTS_STORAGE.getItem(ATTEMPTS_KEY) || '{}');
       return {
-        count: Math.max(0, Math.min(1000, Number(value.count) || 0)),
+        count: Math.max(0, Math.min(1000, Math.floor(Number(value.count) || 0))),
         lockUntil: Math.max(0, Number(value.lockUntil) || 0)
       };
     } catch { return {count: 0, lockUntil: 0}; }
@@ -182,7 +182,7 @@
       try {
         const now = Date.now();
         const previous = attempts();
-        const a = previous.lockUntil && now >= previous.lockUntil ? {count:0, lockUntil:0} : previous;
+        const a = previous;
         if (a.lockUntil && now < a.lockUntil) return {ok:false, reason:'locked', remaining:0};
         await this.hasPin();
         const stored = localStorage.getItem(PIN_KEY);
@@ -190,16 +190,16 @@
         const validFormat = /^\d{4}$/.test(pin || '');
         const ok = validFormat && await verifyHash(pin, stored);
         if (ok) { saveAttempts({count:0, lockUntil:0}); return {ok:true, remaining:MAX_ATTEMPTS}; }
-        const count = a.count + 1;
+        const count = Math.min(1000, a.count + 1);
         // Penalidade crescente: 30s, 60s, 120s ... até 15 minutos.
-        if (count >= MAX_ATTEMPTS) {
+        if (count % MAX_ATTEMPTS === 0) {
           const level = Math.floor((count - MAX_ATTEMPTS) / MAX_ATTEMPTS);
           const delay = Math.min(MAX_LOCK_MS, LOCK_MS * (2 ** Math.min(level, 10)));
           saveAttempts({count, lockUntil:now + delay});
           return {ok:false, reason:'locked', remaining:0};
         }
         saveAttempts({count, lockUntil:0});
-        return {ok:false, reason:validFormat ? 'wrong' : 'invalid', remaining:MAX_ATTEMPTS-count};
+        return {ok:false, reason:validFormat ? 'wrong' : 'invalid', remaining:MAX_ATTEMPTS-(count % MAX_ATTEMPTS)};
       } finally {
         verificationInProgress = false;
       }

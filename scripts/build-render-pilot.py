@@ -23,7 +23,7 @@ def build(store_candidate=False, production=False):
         '    <meta http-equiv="Content-Security-Policy" '
         'content="connect-src \'self\' https://servi-o-edge-tts.onrender.com/api/tts '
         'https://api.arasaac.org/v1/pictograms/pt/search/ https://static.arasaac.org/pictograms/; '
-        'script-src \'self\' \'unsafe-inline\'; '
+        'script-src \'self\'; script-src-attr \'none\'; '
         'img-src \'self\' data: blob: https://static.arasaac.org/pictograms/; media-src \'self\' blob: data:; font-src \'self\' data:; '
         'style-src \'self\' \'unsafe-inline\'; object-src \'none\'; '
         'frame-src \'none\'; form-action \'self\'; base-uri \'self\'">\n'

@@ -1,4 +1,4 @@
-const CACHE = 'jornada-bia-sakura-v9-6-97-lgpd';
+const CACHE = 'jornada-bia-sakura-v9-6-98-hardening';
 const CORE = [
   './assets/fonts/nunito-latin.woff2', './assets/fonts/OFL.txt',
   './', './privacy.html', './terms.html', './LICENSE', './NOTICE',
@@ -34,7 +34,7 @@ const CORE = [
   './js/security-advanced.js',
   './js/sakura-ui.js', './js/random-forest.js', './js/neural-assistant.js', './js/release-privacy.js', './js/app.js?v=lgpd-piloto-tema', './js/routine-activities.js?v=safe-save', './js/experience.js', './js/sakura-activities-v9.js', './js/sakura-habits-v9-2.js',
   './manifest.json',
-  './icon.svg', './icons/zen-sakura-logo.svg', './assets/sakura-prototipo.png', './assets/zen-landscape.svg',
+  './icon.svg', './icons/pwa-192.png', './icons/pwa-512.png', './icons/pwa-maskable-512.png', './assets/sakura-ramo-limpo.png', './icons/zen-sakura-logo.svg', './assets/sakura-prototipo.png', './assets/zen-landscape.svg',
   './icons/zen-heart.svg', './icons/zen-hands.svg', './icons/zen-smile.svg', './icons/zen-heart-rays.svg', './icons/chat.svg',
   './icons/routine.svg',
   './icons/activities.svg',
