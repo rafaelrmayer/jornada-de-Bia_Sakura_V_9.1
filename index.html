@@ -211,7 +211,7 @@
             </button>
 
             <div class="sensory-crisis-entry sakura-duplicate-calm">
-                <button class="sensory-crisis-btn" type="button" onclick="openSensoryCrisis()">🌸 Modo de crise sensorial</button>
+                <button class="sensory-crisis-btn" type="button" data-bia-control="open-sensory">🌸 Modo de crise sensorial</button>
             </div>
 
             <!-- Categorias -->
@@ -346,18 +346,18 @@
             <section class="sensory-crisis-page">
                 <div class="sensory-crisis-card">
                     <div class="sensory-crisis-grid">
-                        <button class="sensory-option" type="button" onclick="speakSensory('Preciso de silêncio')">🤫<strong>Silêncio</strong><small>Preciso de menos sons</small></button>
-                        <button class="sensory-option" type="button" onclick="speakSensory('Preciso de um lugar tranquilo')">🌙<strong>Lugar calmo</strong><small>Quero diminuir os estímulos</small></button>
-                        <button class="sensory-option" type="button" onclick="speakSensory('Não quero ser tocado')">✋<strong>Não me toque</strong><small>Preciso de espaço pessoal</small></button>
-                        <button class="sensory-option" type="button" onclick="speakSensory('Preciso sair daqui')">🚪<strong>Quero sair</strong><small>Preciso ir para outro lugar</small></button>
-                        <button class="sensory-option" type="button" onclick="speakSensory('Preciso do meu responsável')">❤️<strong>Responsável</strong><small>Quero uma pessoa de confiança</small></button>
-                        <button class="sensory-option sensory-help-option" type="button" onclick="speakSensory('Estou em crise sensorial e preciso de ajuda')">🆘<strong>Preciso de ajuda</strong><small>Comunicar a necessidade</small></button>
+                        <button class="sensory-option" type="button" data-bia-sensory-text="Preciso de silêncio">🤫<strong>Silêncio</strong><small>Preciso de menos sons</small></button>
+                        <button class="sensory-option" type="button" data-bia-sensory-text="Preciso de um lugar tranquilo">🌙<strong>Lugar calmo</strong><small>Quero diminuir os estímulos</small></button>
+                        <button class="sensory-option" type="button" data-bia-sensory-text="Não quero ser tocado">✋<strong>Não me toque</strong><small>Preciso de espaço pessoal</small></button>
+                        <button class="sensory-option" type="button" data-bia-sensory-text="Preciso sair daqui">🚪<strong>Quero sair</strong><small>Preciso ir para outro lugar</small></button>
+                        <button class="sensory-option" type="button" data-bia-sensory-text="Preciso do meu responsável">❤️<strong>Responsável</strong><small>Quero uma pessoa de confiança</small></button>
+                        <button class="sensory-option sensory-help-option" type="button" data-bia-sensory-text="Estou em crise sensorial e preciso de ajuda">🆘<strong>Preciso de ajuda</strong><small>Comunicar a necessidade</small></button>
                     </div>
                     <div class="sensory-crisis-actions">
-                        <button class="sensory-contact" type="button" onclick="callSensoryResponsible()">❤️ CHAMAR RESPONSÁVEL</button>
-                        <button class="sensory-here" type="button" onclick="speakSensory('Estou aqui e preciso que venham até mim')">📍 ESTOU AQUI</button>
+                        <button class="sensory-contact" type="button" data-bia-control="call-sensory">❤️ CHAMAR RESPONSÁVEL</button>
+                        <button class="sensory-here" type="button" data-bia-sensory-text="Estou aqui e preciso que venham até mim">📍 ESTOU AQUI</button>
                     </div>
-                    <button class="sensory-exit" type="button" onclick="closeSensoryCrisis()">✓ Voltar</button>
+                    <button class="sensory-exit" type="button" data-bia-control="close-sensory">✓ Voltar</button>
                 </div>
             </section>
         </div>
@@ -861,15 +861,15 @@
         <!-- ===== MODAL DE CONTATO WHATSAPP ===== -->
         <div class="contact-modal" id="contactModal">
             <div class="contact-modal-content">
-                <button class="contact-modal-close" onclick="closeContactModal()" aria-label="Fechar">✕</button>
+                <button class="contact-modal-close" data-bia-control="close-contact" aria-label="Fechar">✕</button>
                 <h3>💬 Contatar Responsável</h3>
                 <p class="modal-subtitle">Escolha um responsável para entrar em contato</p>
                 
                 <div class="quick-messages">
-                    <button class="quick-message-btn" onclick="sendQuickMessageToSelected('Estou bem! 💪')" aria-label="Enviar mensagem: Estou bem">✅ Estou bem!</button>
-                    <button class="quick-message-btn" onclick="sendQuickMessageToSelected('Preciso de ajuda! 🆘')" aria-label="Enviar mensagem: Preciso de ajuda">🆘 Ajuda!</button>
-                    <button class="quick-message-btn" onclick="sendQuickMessageToSelected('Estou com saudades! ❤️')" aria-label="Enviar mensagem: Estou com saudades">❤️ Saudades!</button>
-                    <button class="quick-message-btn" onclick="sendQuickMessageToSelected('Vou chegar atrasado! ⏰')" aria-label="Enviar mensagem: Vou chegar atrasado">⏰ Atraso!</button>
+                    <button class="quick-message-btn" data-bia-quick-message="Estou bem! 💪" aria-label="Enviar mensagem: Estou bem">✅ Estou bem!</button>
+                    <button class="quick-message-btn" data-bia-quick-message="Preciso de ajuda! 🆘" aria-label="Enviar mensagem: Preciso de ajuda">🆘 Ajuda!</button>
+                    <button class="quick-message-btn" data-bia-quick-message="Estou com saudades! ❤️" aria-label="Enviar mensagem: Estou com saudades">❤️ Saudades!</button>
+                    <button class="quick-message-btn" data-bia-quick-message="Vou chegar atrasado! ⏰" aria-label="Enviar mensagem: Vou chegar atrasado">⏰ Atraso!</button>
                 </div>
                 
                 <div id="contactList"></div>

@@ -25,15 +25,56 @@
     const url = URL.createObjectURL(blob); const a=document.createElement('a');
     a.href=url; a.download=filename; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
+  const record = value => !!value && typeof value === 'object' && !Array.isArray(value);
+  const text = value => typeof value === 'string';
+  const integer = value => Number.isSafeInteger(value) && value >= 0;
+  const id = value => text(value) && /^[a-zA-Z0-9_-]{1,128}$/.test(value);
+  const numericId = value => Number.isSafeInteger(value) && value > 0;
+  const finite = value => typeof value === 'number' && Number.isFinite(value);
+  const optional = (value, test) => value === undefined || test(value);
+  const list = (value, test, max=5000) => Array.isArray(value) && value.length <= max && value.every(test);
+  const unique = (rows, key) => new Set(rows.map(key)).size === rows.length;
+  const dict = (value, test) => record(value) && Object.values(value).every(test);
+  const counts = value => dict(value, integer);
+  const picture = p => p === null || (record(p) && numericId(p.id) && p.id<10000000 &&
+    text(p.image) && p.image.length<=252000 && /^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]+$/.test(p.image));
+  const symbol = s => record(s) && id(s.id) && text(s.label) && text(s.emoji) && text(s.category) &&
+    optional(s.pictogram,picture) && optional(s.custom,v=>typeof v==='boolean');
+  const guardian = g => record(g) && (numericId(g.id) || (text(g.id) && /^\d+$/.test(g.id) && numericId(Number(g.id)))) &&
+    text(g.name) && (text(g.phone)||integer(g.phone)) && optional(g.isPrimary,v=>typeof v==='boolean');
+  const historyRow = h => record(h) && numericId(h.id) && text(h.text) && text(h.emojis) &&
+    text(h.timestamp) && list(h.symbols,symbol,2000);
+  const phrase = p => record(p) && id(p.id) && text(p.text) && optional(p.category,text) &&
+    optional(p.deletedAt,text) && optional(p.cloudSources,v=>list(v,record));
+  const personal = p => record(p) && optional(p.phrases,v=>list(v,phrase)&&unique(v,r=>r.id)) &&
+    optional(p.trash,v=>list(v,phrase)&&unique(v,r=>r.id)) && optional(p.categories,v=>list(v,text)) &&
+    optional(p.favoriteSymbols,v=>list(v,id));
+  const predictor = p => record(p) && optional(p.sequences,v=>list(v,r=>record(r)&&text(r.sequence)&&finite(r.timestamp)&&integer(r.hour)&&r.hour<24)) &&
+    optional(p.frequency,counts) && optional(p.phraseUsage,counts) && optional(p.interactions,integer);
+  const predictive = p => dict(p,r=>record(r)&&text(r.text)&&text(r.emoji)&&integer(r.count)&&
+    optional(r.lastUsed,finite)&&optional(r.hours,v=>list(v,h=>integer(h)&&h<24))&&optional(r.contexts,counts));
+  const context = p => dict(p,r=>record(r)&&text(r.text)&&optional(r.seq,text)&&
+    optional(r.contextKey,text)&&optional(r.count,integer)&&optional(r.lastUsed,finite)&&optional(r.recordVersion,integer));
+  const feedback = p => record(p)&&optional(p.like,integer)&&optional(p.dislike,integer)&&
+    optional(p.votes,v=>dict(v,r=>record(r)&&typeof r.like==='boolean'&&optional(r.time,finite)&&optional(r.lastUsed,finite)));
+  function validateConfiguration(d) {
+    if (!record(d) || !list(d.symbolsData,symbol,2000) || !unique(d.symbolsData,s=>s.id) ||
+      !optional(d.voiceRate,v=>finite(v)&&v>=0.6&&v<=1.5) ||
+      !optional(d.voicePitch,v=>finite(v)&&v>=0.7&&v<=1.4) ||
+      !optional(d.autoSpeak,v=>typeof v==='boolean') ||
+      !optional(d.theme,v=>v===null||text(v))) throw new Error('Configuração ou cartões inválidos');
+  }
   function validateData(d) {
-    if (!d || typeof d !== 'object') throw new Error('Dados ausentes');
-    if (!Array.isArray(d.symbolsData) || !Array.isArray(d.guardians)) throw new Error('Estrutura principal inválida');
-    if (d.symbolsData.length > 2000 || d.guardians.length > 50) throw new Error('Quantidade de registros excedida');
-    if (d.history && !Array.isArray(d.history)) throw new Error('Histórico inválido');
-    if (d.favoriteIds && !Array.isArray(d.favoriteIds)) throw new Error('Favoritos inválidos');
-    if (d.symbolUsage && typeof d.symbolUsage !== 'object') throw new Error('Uso de símbolos inválido');
-    if(d.phraseUsage!==undefined&&(!d.phraseUsage||typeof d.phraseUsage!=='object'||Array.isArray(d.phraseUsage)||Object.values(d.phraseUsage).some(n=>!Number.isSafeInteger(n)||n<0)))throw new Error('Uso de frases inválido');
-    if(d.moduleData!==undefined)JornadaModuleData.validate(d.moduleData);
+    validateConfiguration(d);
+    if (!list(d.guardians,guardian,50) || !unique(d.guardians,g=>Number(g.id))) throw new Error('Contatos inválidos');
+    if (!optional(d.history,v=>list(v,historyRow,2000)&&unique(v,h=>h.id))) throw new Error('Histórico inválido');
+    if (!optional(d.favoriteIds,v=>list(v,id))) throw new Error('Favoritos inválidos');
+    for (const [key,validate] of Object.entries({symbolUsage:counts,phraseUsage:counts,aiFeedback:feedback,
+      predictorData:predictor,predictivePhraseData:predictive,myCommunicationData:personal,contextBrainData:context,
+      environmentContext:text})) {
+      if (!optional(d[key],validate)) throw new Error('Campo inválido: '+key);
+    }
+    if (d.moduleData!==undefined) JornadaModuleData.validate(d.moduleData);
     return true;
   }
   function minimalContact(row) {
@@ -59,7 +100,8 @@
       payload.integrity = await digest(JSON.stringify(payload));
       if (typeof opts.password !== 'string' || opts.password.length < 8) throw new Error('Backup protegido exige uma senha com pelo menos 8 caracteres');
       if(opts.learningOnly)JornadaModuleData.validateLearning(clean);
-      else if(!opts.configurationOnly)validateData(clean);
+      else if(opts.configurationOnly)validateConfiguration(clean);
+      else validateData(clean);
       checkPayload(payload);
       const text=JSON.stringify(await BackupCrypto.encrypt(payload, opts.password),null,2);
       checkSize(text.length,MAX_ENCRYPTED_BYTES);
@@ -73,18 +115,19 @@
       checkSize(file.size,MAX_ENCRYPTED_BYTES);
       const text=await file.text(); checkSize(text.length,MAX_ENCRYPTED_BYTES);
       let p=JSON.parse(text);
+      if (!record(p) || (p.encrypted!==undefined && p.encrypted!==true)) throw new Error('Formato inválido');
       const protectedFile=p.encrypted===true;
-      if(p.encrypted){
+      if(protectedFile){
         if(!window.BackupCrypto) throw new Error('Módulo de criptografia indisponível');
         const password=await requestPassword();
         if(password===null)return null;
         p=await BackupCrypto.decrypt(p,password);
         checkPayload(p);
       } else checkSize(file.size);
-      if (!p || typeof p!=='object' || !p.data) throw new Error('Formato inválido');
+      if (!record(p) || !record(p.data)) throw new Error('Formato inválido');
       if (!['full','configuration','learning'].includes(p.type || 'full')) throw new Error('Tipo de backup inválido');
-      if (p.backupVersion && p.backupVersion > BACKUP_VERSION) throw new Error('Versão de backup não suportada');
-      if (p.integrity) {
+      if (p.backupVersion!==undefined && (!numericId(p.backupVersion) || p.backupVersion > BACKUP_VERSION)) throw new Error('Versão de backup não suportada');
+      if (p.integrity!==undefined) {
         const copy={...p}; delete copy.integrity;
         if (await digest(JSON.stringify(copy)) !== p.integrity) throw new Error('Integridade inválida');
       }
@@ -94,7 +137,7 @@
         return p;
       }
       if (p.type === 'configuration') {
-        if (!Array.isArray(p.data.symbolsData)) throw new Error('Configuração inválida');
+        validateConfiguration(p.data);
         p.data=Object.fromEntries(Object.entries(p.data).filter(([key])=>CONFIG_KEYS.has(key)));
       } else { validateData(p.data); }
       p.data = minimizeGeneral(p.data);

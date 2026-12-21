@@ -19,12 +19,13 @@ test('backup criptografado maior que 5 MiB pode ser reaberto e limites não gera
  ctx.window.BackupCrypto=ctx.BackupCrypto;
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/backup.js'),'utf8'),ctx);
  const api=ctx.window.BackupService,mb=1024*1024;
- const data={symbolsData:[],guardians:[],history:['🌸'.repeat(mb)]};
+ const largeHistory=n=>Array.from({length:50},(_,i)=>({id:i+1,text:'🌸'.repeat(n),emojis:'',symbols:[],timestamp:'21/12/2026'}));
+ const data={symbolsData:[],guardians:[],history:largeHistory(21000)};
  await api.export(data,{password});
  assert.ok(file.size>5*mb&&file.size<7*mb);
  const copy=await api.readAndValidate(file,()=>password);
- assert.equal(copy.data.history[0],data.history[0]);
- data.history=['🌸'.repeat(1.5*mb)];
+ assert.equal(copy.data.history[0].text,data.history[0].text);
+ data.history=largeHistory(31500);
  await assert.rejects(api.export(data,{password}),{code:'BACKUP_TOO_LARGE'});
  assert.equal(downloads,1);
  await assert.rejects(api.readAndValidate({size:7*mb+1}),{code:'BACKUP_TOO_LARGE'});

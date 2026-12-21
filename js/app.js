@@ -638,8 +638,22 @@
         // ============================================
         
         let audioContext = null;
+        function feedbackMuted() {
+            return sensoryModeActive || currentPage === 'sensory-crisis';
+        }
+        function vibrateFeedback(pattern) {
+            if (!feedbackMuted()) { try { navigator.vibrate?.(pattern); } catch {} }
+        }
+        function stopFeedback() {
+            try { navigator.vibrate?.(0); } catch {}
+            // Close only the short feedback effects, never the communication voice.
+            const previous = audioContext;
+            audioContext = null;
+            try { previous?.close()?.catch(()=>{}); } catch {}
+        }
         
         function playClickSound() {
+            if (feedbackMuted()) return;
             try {
                 if (!audioContext) {
                     audioContext = new (window.AudioContext || window.webkitAudioContext)();
@@ -655,11 +669,12 @@
                 gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.08);
                 oscillator.start(audioContext.currentTime);
                 oscillator.stop(audioContext.currentTime + 0.08);
-                if (navigator.vibrate) navigator.vibrate(8);
+                vibrateFeedback(8);
             } catch (e) {}
         }
         
         function playSuccessSound() {
+            if (feedbackMuted()) return;
             try {
                 if (!audioContext) {
                     audioContext = new (window.AudioContext || window.webkitAudioContext)();
@@ -681,6 +696,7 @@
         }
         
         function playErrorSound() {
+            if (feedbackMuted()) return;
             try {
                 if (!audioContext) {
                     audioContext = new (window.AudioContext || window.webkitAudioContext)();
@@ -965,8 +981,7 @@
         function renderCategories() {
             categoriesGrid.innerHTML = categories.map(cat => `
                 <div class="category-card ${cat.id === currentCategory ? 'active' : ''}" 
-                     data-category="${cat.id}" 
-                     onclick="filterCategory('${cat.id}')"
+                     data-category="${cat.id}"
                      role="button"
                      tabindex="0"
                      aria-label="Filtrar por categoria ${cat.label}">
@@ -976,6 +991,7 @@
             `).join('');
             
             document.querySelectorAll('.category-card').forEach(el => {
+                el.addEventListener('click', () => filterCategory(el.dataset.category));
                 el.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
@@ -1056,7 +1072,7 @@
         function symbolVisual(symbol) {
             const picture=window.JBArasaac?.validPicture(symbol?.pictogram);
             const image = picture?.image || window.JBOriginalPictogram?.(symbol);
-            return image ? `<img class="symbol-pictogram" src="${image}" alt="">` : escapeHtml(symbol?.emoji || '🔣');
+            return image ? `<img class="symbol-pictogram" src="${escapeHtml(image)}" alt="">` : escapeHtml(symbol?.emoji || '🔣');
         }
 
         function renderSymbols() {
@@ -1112,10 +1128,12 @@
                     <span class="label">${escapeHtml(symbol.label)}</span>
                     <span class="category-badge">${escapeHtml(symbol.category)}</span>
                     <div class="edit-actions">
-                        <button class="edit-btn" data-edit-symbol-id="${escapeHtml(symbol.id)}" onclick="openEditSymbol('${symbol.id}', this)" title="Editar" aria-label="Editar símbolo ${escapeHtml(symbol.label)}">✏️</button>
-                        <button class="delete-btn" onclick="deleteSymbol('${symbol.id}')" title="Excluir" aria-label="Excluir símbolo ${escapeHtml(symbol.label)}">🗑️</button>
+                        <button class="edit-btn" data-edit-symbol-id="${escapeHtml(symbol.id)}" title="Editar" aria-label="Editar símbolo ${escapeHtml(symbol.label)}">✏️</button>
+                        <button class="delete-btn" title="Excluir" aria-label="Excluir símbolo ${escapeHtml(symbol.label)}">🗑️</button>
                     </div>
                 `;
+                item.querySelector('.edit-btn').addEventListener('click', e => openEditSymbol(symbol.id, e.currentTarget));
+                item.querySelector('.delete-btn').addEventListener('click', () => deleteSymbol(symbol.id));
                 editSymbolsGrid.appendChild(item);
             });
             
@@ -1129,7 +1147,7 @@
             renderPredictivePhrases();
             contextBrain.render();
 
-            if (navigator.vibrate) navigator.vibrate(10);
+            vibrateFeedback(10);
             predictor.updateStats();
             playSuccessSound();
             if (autoSpeak) speakMessage(false);
@@ -1185,7 +1203,7 @@
                 selectedSymbols=r.symbols.map(s=>({...s}));
                 updateFeedback(); updateSuggestions();
                 speakText(r.text); confirmSymbols(r.text);
-                playSuccessSound(); if(navigator.vibrate)navigator.vibrate([15,30,15]);
+                playSuccessSound(); vibrateFeedback([15,30,15]);
             }));
         }
 
@@ -1282,7 +1300,7 @@
                 return;
             }
             suggestionsList.innerHTML = suggestions.map((sug, index) => `
-                <div class="suggestion-item" style="animation-delay: ${index * 0.05}s" data-type="${sug.type}" data-guided-label="${escapeHtml(sug.label)}" role="listitem" tabindex="0" aria-label="Sugestão: ${escapeHtml(sug.label)}">
+                <div class="suggestion-item" style="animation-delay: ${index * 0.05}s" data-type="${escapeHtml(sug.type)}" data-guided-label="${escapeHtml(sug.label)}" role="listitem" tabindex="0" aria-label="Sugestão: ${escapeHtml(sug.label)}">
                     <span class="suggestion-emoji">${escapeHtml(sug.emoji)}</span>
                     <span>${escapeHtml(sug.label)}</span>
                     <span class="suggestion-context">${escapeHtml(sug.context)}</span>
@@ -1300,7 +1318,7 @@
                     } else if (sug.symbol) {
                         addSymbol(sug.symbol);
                     }
-                    if (navigator.vibrate) navigator.vibrate(10);
+                    vibrateFeedback(10);
                 });
                 item.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
@@ -1313,7 +1331,7 @@
                         } else if (sug.symbol) {
                             addSymbol(sug.symbol);
                         }
-                        if (navigator.vibrate) navigator.vibrate(10);
+                        vibrateFeedback(10);
                     }
                 });
             });
@@ -1530,7 +1548,7 @@
             updateFeedback();
             updateSuggestions();
             renderPredictivePhrases();
-            if (navigator.vibrate) navigator.vibrate(5);
+            vibrateFeedback(5);
             playErrorSound();
         }
 
@@ -1620,7 +1638,7 @@
                     }
                     displayHistory(next);
                     clearMessage();
-                    if (navigator.vibrate) navigator.vibrate(15);
+                    vibrateFeedback(15);
                     playSuccessSound();
                 });
             } catch {
@@ -1637,7 +1655,7 @@
                     return;
                 }
                 targetList.innerHTML = history.map(item => `
-                    <div class="history-item" data-id="${item.id}" role="listitem" tabindex="0" aria-label="Mensagem: ${escapeHtml(item.text)}">
+                    <div class="history-item" data-id="${escapeHtml(item.id)}" role="listitem" tabindex="0" aria-label="Mensagem: ${escapeHtml(item.text)}">
                         <span class="history-text">${escapeHtml(item.emojis)} ${escapeHtml(item.text)}</span>
                         <span class="history-time">${escapeHtml(item.timestamp)}</span>
                     </div>
@@ -1680,7 +1698,7 @@
             renderCategories();
             renderSymbols();
             showPage('home');
-            if (navigator.vibrate) navigator.vibrate(8);
+            vibrateFeedback(8);
         }
 
         const PAGE_MAP = Object.freeze({
@@ -1718,6 +1736,9 @@
             }
 
             currentPage = requestedPage;
+            sensoryModeActive = requestedPage === 'sensory-crisis';
+            document.body.classList.toggle('sensory-mode-active', sensoryModeActive);
+            if (sensoryModeActive) stopFeedback();
             // Cada destino deve abrir no início, nunca abaixo do conteúdo anterior.
             window.scrollTo(0, 0);
             document.body.classList.toggle('sakura-on-home', requestedPage === 'home');
@@ -1768,7 +1789,7 @@
                 return;
             }
             container.innerHTML = guardians.map(g => `
-                <div class="guardian-card" data-id="${g.id}">
+                <div class="guardian-card" data-id="${escapeHtml(g.id)}">
                     <div class="guardian-info">
                         <div class="name">
                             ${escapeHtml(g.name)}
@@ -1777,14 +1798,22 @@
                         <div class="phone">📞 ${escapeHtml(g.phone)}</div>
                     </div>
                     <div class="guardian-actions">
-                        <button class="whatsapp-btn" onclick="contactGuardian('${g.id}', 'whatsapp')" title="WhatsApp" aria-label="Enviar WhatsApp para ${escapeHtml(g.name)}">💬</button>
-                        <button class="call-btn" onclick="contactGuardian('${g.id}', 'call')" title="Ligar" aria-label="Ligar para ${escapeHtml(g.name)}">📞</button>
-                        <button class="primary-btn" onclick="togglePrimary(${g.id})" title="Marcar como principal" aria-label="Marcar ${escapeHtml(g.name)} como principal">⭐</button>
-                        <button class="edit-btn" onclick="openEditGuardian(${g.id})" title="Editar" aria-label="Editar ${escapeHtml(g.name)}">✏️</button>
-                        <button class="delete-btn" onclick="deleteGuardian(${g.id})" title="Excluir" aria-label="Excluir ${escapeHtml(g.name)}">🗑️</button>
+                        <button class="whatsapp-btn" title="WhatsApp" aria-label="Enviar WhatsApp para ${escapeHtml(g.name)}">💬</button>
+                        <button class="call-btn" title="Ligar" aria-label="Ligar para ${escapeHtml(g.name)}">📞</button>
+                        <button class="primary-btn" title="Marcar como principal" aria-label="Marcar ${escapeHtml(g.name)} como principal">⭐</button>
+                        <button class="edit-btn" title="Editar" aria-label="Editar ${escapeHtml(g.name)}">✏️</button>
+                        <button class="delete-btn" title="Excluir" aria-label="Excluir ${escapeHtml(g.name)}">🗑️</button>
                     </div>
                 </div>
             `).join('');
+            container.querySelectorAll('.guardian-card').forEach((card, index) => {
+                const g = guardians[index];
+                card.querySelector('.whatsapp-btn').addEventListener('click', () => contactGuardian(g.id, 'whatsapp'));
+                card.querySelector('.call-btn').addEventListener('click', () => contactGuardian(g.id, 'call'));
+                card.querySelector('.primary-btn').addEventListener('click', () => togglePrimary(g.id));
+                card.querySelector('.edit-btn').addEventListener('click', () => openEditGuardian(g.id));
+                card.querySelector('.delete-btn').addEventListener('click', () => deleteGuardian(g.id));
+            });
             updateFabOptions();
         }
 
@@ -1958,10 +1987,15 @@
                         <div class="name">${escapeHtml(g.name)}${g.isPrimary ? '<span class="emergency-badge">⭐ Principal</span>' : ''}</div>
                         <div class="phone-display">📞 ${escapeHtml(g.phone)}</div>
                     </div>
-                    <button class="contact-action whatsapp-action" onclick="contactGuardian('${g.id}', 'whatsapp')" title="WhatsApp" aria-label="Enviar WhatsApp para ${escapeHtml(g.name)}">💬</button>
-                    <button class="contact-action phone-action" onclick="contactGuardian('${g.id}', 'call')" title="Ligar" aria-label="Ligar para ${escapeHtml(g.name)}">📞</button>
+                    <button class="contact-action whatsapp-action" title="WhatsApp" aria-label="Enviar WhatsApp para ${escapeHtml(g.name)}">💬</button>
+                    <button class="contact-action phone-action" title="Ligar" aria-label="Ligar para ${escapeHtml(g.name)}">📞</button>
                 </div>
             `).join('');
+            contactList.querySelectorAll('.contact-option').forEach((row, index) => {
+                const g = guardians[index];
+                row.querySelector('.whatsapp-action').addEventListener('click', () => contactGuardian(g.id, 'whatsapp'));
+                row.querySelector('.phone-action').addEventListener('click', () => contactGuardian(g.id, 'call'));
+            });
             contactModal.classList.add('active');
         }
 
@@ -1993,18 +2027,19 @@
 
         function toggleFab() {
             setFabOpen(!fabOptions.classList.contains('active'));
-            if (navigator.vibrate) navigator.vibrate(8);
+            vibrateFeedback(8);
         }
 
         function updateFabOptions() {
             if (guardians.length === 0) {
                 quickContactFab.style.display = 'flex';
                 fabOptions.innerHTML = `
-                    <button class="fab-option emergency" onclick="openContactModal()" aria-label="Cadastrar ou ver responsáveis">
+                    <button class="fab-option emergency" aria-label="Cadastrar ou ver responsáveis">
                         ➕
                         <span class="tooltip">Cadastrar responsável</span>
                     </button>
                 `;
+                fabOptions.querySelector('.emergency').addEventListener('click', openContactModal);
                 return;
             }
             quickContactFab.style.display = 'flex';
@@ -2012,16 +2047,20 @@
             const others = guardians.filter(g => g.id !== primary.id).slice(0, 2);
             const contacts = [primary, ...others];
             fabOptions.innerHTML = contacts.map(g => `
-                <button class="fab-option whatsapp" onclick="contactGuardian('${g.id}', 'whatsapp')" aria-label="Enviar WhatsApp para ${escapeHtml(g.name)}">
+                <button class="fab-option whatsapp" aria-label="Enviar WhatsApp para ${escapeHtml(g.name)}">
                     💬
                     <span class="tooltip">${escapeHtml(g.name)}</span>
                 </button>
             `).join('') + `
-                <button class="fab-option emergency" onclick="openContactModal()" aria-label="Ver todos os contatos">
+                <button class="fab-option emergency" aria-label="Ver todos os contatos">
                     🆘
                     <span class="tooltip">Ver todos</span>
                 </button>
             `;
+            fabOptions.querySelectorAll('.whatsapp').forEach((button, index) => {
+                button.addEventListener('click', () => contactGuardian(contacts[index].id, 'whatsapp'));
+            });
+            fabOptions.querySelector('.emergency').addEventListener('click', openContactModal);
         }
 
         // ============================================
@@ -2038,7 +2077,7 @@
             if (!isVisible) {
                 renderStatistics();
                 statsSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                if (navigator.vibrate) navigator.vibrate(8);
+                vibrateFeedback(8);
             }
         }
 
@@ -2259,27 +2298,27 @@
         
         document.getElementById('showAllCategories').addEventListener('click', () => {
             filterCategory('all');
-            if (navigator.vibrate) navigator.vibrate(8);
+            vibrateFeedback(8);
         });
         document.getElementById('showAllCategories').addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
                 filterCategory('all');
-                if (navigator.vibrate) navigator.vibrate(8);
+                vibrateFeedback(8);
             }
         });
 
         toggleSymbolsView.addEventListener('click', () => {
             showAllSymbols = !showAllSymbols;
             renderSymbols();
-            if (navigator.vibrate) navigator.vibrate(8);
+            vibrateFeedback(8);
         });
         toggleSymbolsView.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
                 showAllSymbols = !showAllSymbols;
                 renderSymbols();
-                if (navigator.vibrate) navigator.vibrate(8);
+                vibrateFeedback(8);
             }
         });
 
@@ -2297,7 +2336,7 @@
             const arrow = suggestionsToggle.querySelector('.suggestions-arrow');
             const isCollapsed = list.classList.toggle('collapsed');
             arrow.classList.toggle('collapsed', isCollapsed);
-            if (navigator.vibrate) navigator.vibrate(5);
+            vibrateFeedback(5);
         });
         suggestionsToggle.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === ' ') {
@@ -2306,7 +2345,7 @@
                 const arrow = suggestionsToggle.querySelector('.suggestions-arrow');
                 const isCollapsed = list.classList.toggle('collapsed');
                 arrow.classList.toggle('collapsed', isCollapsed);
-                if (navigator.vibrate) navigator.vibrate(5);
+                vibrateFeedback(5);
             }
         });
 
@@ -2314,7 +2353,7 @@
         navItems.forEach(btn => {
             btn.addEventListener('click', () => {
                 showPage(btn.dataset.page);
-                if (navigator.vibrate) navigator.vibrate(8);
+                vibrateFeedback(8);
             });
         });
 
@@ -2434,6 +2473,17 @@
 
         voiceRateInput.addEventListener('input', updateVoiceSettings);
         voicePitchInput.addEventListener('input', updateVoiceSettings);
+
+        const staticControls = {'open-sensory':openSensoryCrisis,'close-sensory':closeSensoryCrisis,
+            'call-sensory':callSensoryResponsible,'close-contact':closeContactModal};
+        document.querySelectorAll('[data-bia-control]').forEach(button => {
+            const action = staticControls[button.dataset.biaControl];
+            if (typeof action === 'function') button.addEventListener('click', action);
+        });
+        document.querySelectorAll('[data-bia-sensory-text]').forEach(button =>
+            button.addEventListener('click', () => speakSensory(button.dataset.biaSensoryText)));
+        document.querySelectorAll('[data-bia-quick-message]').forEach(button =>
+            button.addEventListener('click', () => sendQuickMessageToSelected(button.dataset.biaQuickMessage)));
 
         autoSpeakToggle.addEventListener('change', () => {
             autoSpeak = autoSpeakToggle.checked;
@@ -2619,7 +2669,7 @@
             recordPhraseUse(text);
             predictor.recordPhrase(text);
             playClickSound();
-            navigator.vibrate?.(10);
+            vibrateFeedback(10);
         }
 
         function collapseIntentExpansion(returnFocus=true) {
@@ -2688,7 +2738,7 @@
             if (!dialog.open) dialog.showModal();
             playErrorSound();
             repeat.click();
-            navigator.vibrate?.([80,60,120,60,180]);
+            vibrateFeedback([80,60,120,60,180]);
         }
         function rateAI(kind){
             if(BiaMemory.blocked())return showToast('O aprendizado está pausado.');
@@ -2996,7 +3046,7 @@
                 .sort((a,b) => b.count - a.count)
                 .slice(0, 8);
             grid.innerHTML = ranked.length ? ranked.map(x => `
-                <button class="most-used-card" type="button" data-id="${x.s.id}" aria-label="Adicionar ${escapeHtml(x.s.label)}. Usado ${x.count} vezes">
+                <button class="most-used-card" type="button" data-id="${escapeHtml(x.s.id)}" aria-label="Adicionar ${escapeHtml(x.s.label)}. Usado ${x.count} vezes">
                     <span class="emoji">${escapeHtml(x.s.emoji)}</span><span class="label">${escapeHtml(x.s.label)}</span><span class="usage-count">${x.count} uso${x.count===1?'':'s'}</span>
                 </button>`).join('') : '<div style="grid-column:1/-1;color:var(--text-light);font-size:.85rem;font-weight:600;padding:10px 0;">Os símbolos mais usados aparecerão aqui conforme a Jornada de Bia for utilizada.</div>';
             grid.querySelectorAll('.most-used-card').forEach(btn => btn.addEventListener('click', () => {
@@ -3219,7 +3269,7 @@
             choices.querySelectorAll('.adaptive-choice').forEach(btn=>btn.addEventListener('click',()=>{
                 const item=HUB_OPTIONS[hub][Number(btn.dataset.choice)];
                 const text=item[1]; showAdaptivePhrase(text); playClickSound();
-                if(navigator.vibrate)navigator.vibrate(12);
+                vibrateFeedback(12);
             }));
         }
         function showAdaptivePhrase(text){
@@ -3344,7 +3394,7 @@
         document.getElementById('phraseBuilderToggle')?.addEventListener('click',()=>toggleHomePhraseBuilder());
         document.getElementById('phraseBuilderClose')?.addEventListener('click',()=>toggleHomePhraseBuilder(false));
 
-        document.getElementById('hereBtn')?.addEventListener('click',()=>{ selectedIntent=''; StorageService.removeItem('selectedIntent'); speakText('Eu estou aqui.'); recordPhraseUse('Eu estou aqui.'); predictor.recordPhrase('Eu estou aqui.'); playClickSound(); if(navigator.vibrate)navigator.vibrate(12); });
+        document.getElementById('hereBtn')?.addEventListener('click',()=>{ selectedIntent=''; StorageService.removeItem('selectedIntent'); speakText('Eu estou aqui.'); recordPhraseUse('Eu estou aqui.'); predictor.recordPhrase('Eu estou aqui.'); playClickSound(); vibrateFeedback(12); });
         document.querySelectorAll('.comm-btn').forEach(btn=>btn.addEventListener('click',()=>openHub(btn.dataset.hub)));
         document.getElementById('speakAdaptiveBtn')?.addEventListener('click',speakAdaptivePhrase);
         document.getElementById('sosBtn')?.addEventListener('click',emergencyHelp);
@@ -3493,7 +3543,7 @@
         syncCategorySelect();
         const visible=activeCategory==='*'?data.phrases:data.phrases.filter(p=>(p.category||'Geral')===activeCategory);
         list.innerHTML=visible.length?visible.map(p=>`<article class="my-comm-item"><div class="my-comm-item-text"><strong>${safe(p.text)}</strong><small>${safe(p.category||'Geral')}</small></div><div class="my-comm-actions"><button type="button" data-speak="${safe(p.id)}" aria-label="Falar frase: ${safe(p.text)}">🔊</button><button type="button" data-edit="${safe(p.id)}" aria-label="Editar frase">✏️</button><button type="button" data-delete="${safe(p.id)}" aria-label="Mover frase para a lixeira">🗑️</button></div></article>`).join(''):`<p class="my-comm-empty">${activeCategory==='*'?'Ainda não há frases personalizadas. Adicione a primeira!':`Ainda não há frases em “${safe(activeCategory)}”. Você pode adicionar uma nova frase nessa categoria.`}</p>`;
-        cats.innerHTML=data.categories.map(name=>{const count=data.phrases.filter(p=>(p.category||'Geral')===name).length;const selected=activeCategory===name;const removable=!['Geral','Necessidades','Alimentação','Rotina','Sentimentos','Pessoas','Atividades'].includes(name);return `<div class="my-comm-category-wrap"><button type="button" class="my-comm-category-card${selected?' is-active':''}" data-category="${safe(name)}" aria-pressed="${selected}"><span class="my-comm-category-emoji" aria-hidden="true">${categoryEmoji[name]||'✨'}</span><span class="my-comm-category-name">${safe(name)}</span><span class="my-comm-category-count">${count} ${count===1?'frase':'frases'}</span></button>${removable?`<button type="button" class="my-comm-category-remove" data-remove-category="${safe(name)}" aria-label="Excluir categoria ${safe(name)}">×</button>`:''}</div>`}).join('');
+        cats.innerHTML=data.categories.map(name=>{const count=data.phrases.filter(p=>(p.category||'Geral')===name).length;const selected=activeCategory===name;const removable=!['Geral','Necessidades','Alimentação','Rotina','Sentimentos','Pessoas','Atividades'].includes(name);return `<div class="my-comm-category-wrap"><button type="button" class="my-comm-category-card${selected?' is-active':''}" data-category="${safe(name)}" aria-pressed="${selected}"><span class="my-comm-category-emoji" aria-hidden="true">${safe(Object.hasOwn(categoryEmoji,name)?categoryEmoji[name]:'✨')}</span><span class="my-comm-category-name">${safe(name)}</span><span class="my-comm-category-count">${count} ${count===1?'frase':'frases'}</span></button>${removable?`<button type="button" class="my-comm-category-remove" data-remove-category="${safe(name)}" aria-label="Excluir categoria ${safe(name)}">×</button>`:''}</div>`}).join('');
         const symbols=Array.isArray(symbolsData)?symbolsData:[];
         syms.innerHTML=symbols.map(s=>{const fav=data.favoriteSymbols.includes(String(s.id));return `<div class="my-comm-symbol"><span class="emoji">${symbolVisual(s)}</span><strong>${safe(s.label||'Símbolo')}</strong><button type="button" data-favorite-symbol="${safe(s.id)}" aria-pressed="${fav}" aria-label="${fav?'Retirar':'Adicionar'} ${safe(s.label)} ${fav?'dos':'aos'} favoritos">${fav?'★ Favorito':'☆ Favoritar'}</button></div>`}).join('');
         const filterStatus=el('myCommFilterStatus');if(filterStatus)filterStatus.textContent=activeCategory==='*'?'Todas as frases deste aparelho.':'Categoria: '+activeCategory;

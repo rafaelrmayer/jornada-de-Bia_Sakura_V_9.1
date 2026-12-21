@@ -14,10 +14,34 @@
     for(const [key,value] of Object.entries(data)){
       if(!keys.includes(key)||typeof value!=='string'||value.length>200000)throw new Error('Campo adicional inválido');
     }
-    for(const key of practice){
-      if(!Object.hasOwn(data,key)) continue;
-      const attempts=JSON.parse(data[key]);
-      if(!Array.isArray(attempts)||attempts.length>50||attempts.some(v=>typeof v!=='boolean'))throw new Error('Tentativas inválidas');
+    const record=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+    const text=v=>typeof v==='string';
+    const finite=v=>typeof v==='number'&&Number.isFinite(v);
+    const bool=v=>typeof v==='boolean';
+    const optional=(v,test)=>v===undefined||test(v);
+    const list=(v,test)=>Array.isArray(v)&&v.every(test);
+    const objectList=v=>list(v,record);
+    const shape={
+      'jornadaBia:phraseMemoryV2': v=>list(v,r=>record(r)&&text(r.id)&&text(r.env)&&text(r.period)&&finite(r.time)&&optional(r.activity,text)),
+      'bia-routine-sakura-v1': v=>record(v)&&list(v.items,r=>record(r)&&text(r.id)&&text(r.name)&&['Manhã','Tarde','Noite'].includes(r.period)&&optional(r.icon,text)&&optional(r.time,text)&&optional(r.done,bool))&&new Set(v.items.map(r=>r.id)).size===v.items.length&&optional(v.completions,rows=>list(rows,r=>record(r)&&text(r.id)&&text(r.date)&&Number.isInteger(r.minute)&&r.minute>=0&&r.minute<1440)),
+      'jornadaBiaEmotionHistoryV1': v=>list(v,r=>record(r)&&text(r.phrase)&&finite(r.at)&&optional(r.emotion,text)&&optional(r.intensity,x=>text(x)||finite(x))),
+      'bia_sakura_activity_habits_v92': v=>list(v,r=>record(r)&&text(r.tab)&&finite(r.time)),
+      'bia_sakura_activity_preferences_v92': v=>record(v)&&Object.values(v).every(bool),
+      'bia-experience-v1': v=>record(v)&&Object.values(v).every(bool),
+      'bia-guided-voice-v1': v=>record(v)&&optional(v.enabled,bool)&&optional(v.focus,bool)&&optional(v.rate,finite)&&optional(v.volume,finite)&&optional(v.voice,text),
+      'jornadaBia:rfEvaluationData': objectList,
+      'jb_word_goals_v2': v=>record(v)&&list(v.goals,g=>record(g)&&text(g.word)&&list(g.logs,l=>record(l)&&finite(l.ts))&&optional(g.taps,t=>list(t,r=>record(r)&&text(r.id)&&finite(r.ts)))),
+    };
+    shape.jb_word_goals_v1=shape.jb_word_goals_v2;
+    for(const [key,value] of Object.entries(data)){
+      if(practice.includes(key)){
+        const attempts=JSON.parse(value);
+        if(!list(attempts,bool)||attempts.length>50)throw new Error('Tentativas inválidas');
+      }else if(Object.hasOwn(shape,key)){
+        if(!shape[key](JSON.parse(value)))throw new Error('Dados adicionais inválidos: '+key);
+      }else if(key.startsWith('bia-a11y-v929-')&&!['true','false'].includes(value)){
+        throw new Error('Preferência de acessibilidade inválida');
+      }
     }
     return true;
   }

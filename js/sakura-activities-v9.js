@@ -43,6 +43,7 @@ function play(freq,label){
 document.querySelectorAll('[data-garden-note]').forEach(b=>b.addEventListener('click',()=>play(Number(b.dataset.gardenNote),b.innerText.trim())));
 $('biaGardenStop')?.addEventListener('click',silence);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silence();});
+document.addEventListener('bia:pagechange',e=>{if(e.detail?.page==='sensory-crisis')silence();});
 document.addEventListener('bia:activity-selected',e=>{if(e.detail.tab!=='garden')silence();});
 // Associação de formas e cores: apresentação sem avaliação, pontos ou limite de tempo.
 const examples=[

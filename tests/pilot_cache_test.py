@@ -1,5 +1,7 @@
 """Verifica o cache do piloto sem alterar a pasta publicada."""
 import runpy
+import json
+import struct
 import re
 import shutil
 import tempfile
@@ -27,6 +29,17 @@ class PilotCacheTest(unittest.TestCase):
             self.assertNotIn('#arasaacSearch', re.search(r'<style>(.*?)</style>', html, re.S).group(1))
             csp = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', html).group(1)
             directives = dict((parts[0], parts[1:]) for line in csp.split(';') if (parts := line.split()))
+            self.assertEqual(directives['script-src'], ["'self'"])
+            self.assertEqual(directives['script-src-attr'], ["'none'"])
+            self.assertNotRegex(html, r'\sonclick=')
+            self.assertIn('./assets/sakura-ramo-limpo.png', first.decode())
+            manifest=json.loads((project / 'dist-render-pilot/manifest.json').read_text())
+            for icon in manifest['icons']:
+                if icon['type']!='image/png': continue
+                icon_path=project / 'dist-render-pilot' / icon['src']
+                self.assertIn(icon['src'], first.decode())
+                size=struct.unpack('>II',icon_path.read_bytes()[16:24])
+                self.assertEqual(icon['sizes'], f'{size[0]}x{size[1]}')
             self.assertEqual(directives['connect-src'], [
                 "'self'", "https://servi-o-edge-tts.onrender.com/api/tts",
                 "https://api.arasaac.org/v1/pictograms/pt/search/",

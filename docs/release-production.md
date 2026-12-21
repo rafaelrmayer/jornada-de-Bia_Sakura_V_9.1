@@ -51,3 +51,26 @@ produção não publica automaticamente, não cria conta na loja e não é um MS
 4. Preparar a distribuição PWA na Microsoft Store com o endereço definitivo,
    preencher público-alvo, privacidade e demais declarações de acordo com o
    comportamento efetivo do pacote; submeter à revisão da loja.
+
+## Reforços de segurança da auditoria de 21/12/2026
+
+- Validar os registros internos dos backups antes de restaurar (inclusive o
+  formato legado não criptografado). Identificadores de cartões são strings
+  alfanuméricas com hífen/underscore; contatos e históricos têm IDs numéricos.
+  Arquivos malformados são recusados, sem substituir os dados atuais.
+- Os botões não contêm comandos JavaScript interpolados. O pacote público
+  usa CSP com `script-src 'self'; script-src-attr 'none'`; estilos inline
+  continuam permitidos para preservar o visual. Configurar também cabeçalhos
+  HTTP na hospedagem (`Content-Security-Policy: frame-ancestors 'none'`,
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`).
+  `frame-ancestors` não funciona via meta tag.
+- Cinco erros do PIN iniciam bloqueio de 30 segundos; o ciclo seguinte de
+  cinco erros inicia 60 segundos, depois 120, até 15 minutos. O PIN permanece
+  uma barreira local de administração, não autenticação de servidor.
+- O Modo Calmo interrompe efeitos sonoros e vibração, preservando a
+  vocalização dos cartões solicitados. O cache inicial inclui o ramo da
+  Sakura e ícones PNG de 192/512 px, inclusive variante maskable.
+- Homologar importação de cópia própria e cópia de versão anterior com dados
+  fictícios, verificar a aparência rosa clara em perfil novo e confirmar
+  funcionamento offline, PIN, contatos e fala em navegador real antes de
+  distribuir a versão definitiva. Não apagar dados reais para testar.
